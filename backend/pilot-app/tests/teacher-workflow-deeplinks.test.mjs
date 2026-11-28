@@ -27,7 +27,7 @@ test('Assignment deep link must be in RLS-scoped curriculum topics and assigned 
  assert.doesNotMatch(assignment,/\.from\('assignments'\)\.insert/);
 });
 test('Teacher overview shows a guided but non-automatic publishing workflow',()=>{
- assert.match(overview,/Подготовка урока — три шага/);
- assert.match(overview,/className="teacher-workflow"/);
- assert.match(overview,/href="\/curriculum"/);
+ assert.match(overview,/Мой учебный маршрут/);
+ assert.match(overview,/className="teacher-workflow teacher-workflow-five"/);
+ assert.match(overview,/href:'\/curriculum'/);
 });
