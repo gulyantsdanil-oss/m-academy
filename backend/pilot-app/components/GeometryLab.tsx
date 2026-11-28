@@ -4,6 +4,8 @@ import {useState} from 'react';
 export function GeometryLab(){
  const [a,setA]=useState(6),[b,setB]=useState(8);
  const c=Math.sqrt(a*a+b*b);
+ const top=285-a*17;
+ const right=88+b*24;
  const round=(n:number)=>Number(n.toFixed(2)).toLocaleString('ru-RU');
  return <section id="math-geometry" className="geometry-lab" aria-labelledby="geometry-title">
   <div className="geometry-lab-inner">
@@ -12,12 +14,12 @@ export function GeometryLab(){
      <svg viewBox="0 0 460 350" role="img" aria-label="Треугольник с прямым углом и подписанными сторонами" xmlns="http://www.w3.org/2000/svg">
       <defs><linearGradient id="triangle-surface" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#75bbff" stopOpacity=".62"/><stop offset="1" stopColor="#4178e0" stopOpacity=".13"/></linearGradient></defs>
       <g stroke="#bed7fb" strokeWidth=".65" opacity=".2">{Array.from({length:11},(_,i)=><g key={i}><path d={'M '+(25+i*40)+' 25 V 325'}/><path d={'M 25 '+(25+i*30)+' H 425'}/></g>)}</g>
-      <polygon points="88,285 88,65 385,285" fill="url(#triangle-surface)" stroke="#a7d9ff" strokeWidth="3.5" strokeLinejoin="round"/>
+      <polygon points={`88,285 88,${top} ${right},285`} fill="url(#triangle-surface)" stroke="#a7d9ff" strokeWidth="3.5" strokeLinejoin="round"/>
       <path d="M88 261 H112 V285" fill="none" stroke="#d7ffb2" strokeWidth="3"/>
-      <circle cx="88" cy="285" r="5" fill="#d7ffb2"/><circle cx="88" cy="65" r="5" fill="#d7ffb2"/><circle cx="385" cy="285" r="5" fill="#d7ffb2"/>
-      <text x="55" y="180" textAnchor="middle" fill="#d2e8ff" fontSize="20" fontWeight="800">a = {a}</text>
-      <text x="240" y="317" textAnchor="middle" fill="#d2e8ff" fontSize="20" fontWeight="800">b = {b}</text>
-      <text x="266" y="152" textAnchor="middle" fill="#d7ffb2" fontSize="24" fontWeight="900">c ≈ {round(c)}</text>
+      <circle cx="88" cy="285" r="5" fill="#d7ffb2"/><circle cx="88" cy={top} r="5" fill="#d7ffb2"/><circle cx={right} cy="285" r="5" fill="#d7ffb2"/>
+      <text x="55" y={(285+top)/2} textAnchor="middle" fill="#d2e8ff" fontSize="20" fontWeight="800">a = {a}</text>
+      <text x={(88+right)/2} y="317" textAnchor="middle" fill="#d2e8ff" fontSize="20" fontWeight="800">b = {b}</text>
+      <text x={(88+right)/2+20} y={(top+285)/2-10} textAnchor="middle" fill="#d7ffb2" fontSize="24" fontWeight="900">c ≈ {round(c)}</text>
      </svg>
     </div>
     <p className="geometry-note">a² + b² = c² · 90°</p>
