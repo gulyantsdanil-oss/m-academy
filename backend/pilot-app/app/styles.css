@@ -371,3 +371,14 @@ a:hover{color:#17459e}
 .explore-progress{background:#eaf3ff;color:#2456a1;border:1px solid #d1e3fa;border-radius:12px;padding:12px 14px;font-size:12px;margin:5px 0 15px}
 @media(max-width:830px){.geometry-lab-inner{grid-template-columns:1fr;gap:36px}.geometry-lab{padding:65px 22px}.geometry-lab-visual{max-width:650px;width:100%;margin:0 auto}.geometry-lab-copy{max-width:650px;margin:auto}}
 @media(max-width:480px){.geometry-lab{padding:50px 13px}.geometry-lab-visual{padding:7px}.geometry-formula{padding:13px 17px}.geometry-lab-copy h2{letter-spacing:-1px}}
+
+/* Expert visual review: keep the invitation and primary CTA visible in the first screen. */
+@media(min-width:1051px){
+ .math-cover{min-height:545px}
+ .math-cover-text{padding-top:64px;padding-bottom:64px}
+ .math-cover-text>h1{font-size:clamp(48px,4.4vw,69px);max-width:760px;line-height:1.065;letter-spacing:-2px;margin:18px 0 15px}
+ .math-cover-text>p{max-width:580px;line-height:1.7}
+ .math-cover-proof{margin-top:26px}
+ .math-intro{padding-top:75px;padding-bottom:35px}
+ .math-intro+.math-section{padding-top:60px}
+}
