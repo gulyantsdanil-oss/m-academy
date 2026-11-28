@@ -143,18 +143,8 @@ export default function PilotHome(){
  return <div className="home-shell"><header className="home-header"><div className="home-header-inner">
   <Link className="home-wordmark" href="/" aria-label="M-academy — главная"><span className="home-logo">M</span><span className="home-wordmark-text">M-academy<small>Математика · возможности · мастерство</small></span></Link>
   <span className="home-stage"><span className="home-stage-dot"/> Тестовая платформа</span>
-  <div className="home-header-right"><Link href="/help" className="home-help-link">Помощь</Link>{user&&<button className="home-logout" onClick={()=>void signOut()}>Выйти <span aria-hidden="true">↗</span></button>}</div>
- </div><nav className="home-navigation" aria-label="Разделы платформы"><div className="home-navigation-inner">
-  <Link className="home-nav-item home-nav-current" href="/">⌂ <span>Главная</span></Link>
-  <Link className="home-nav-item" href="/overview"><span>◫</span> Обзор</Link>
-  <Link className="home-nav-item" href="/curriculum"><span>▤</span> КТП и темы</Link>
-  <Link className="home-nav-item" href="/lessons"><span>✎</span> Уроки</Link>
-  <Link className="home-nav-item" href="/classes"><span>▦</span> Классы</Link>
-  <Link className="home-nav-item" href="/admin/roster"><span>♙</span> Участники</Link>
-  <Link className="home-nav-item" href="/assignments"><span>☑</span> Задания</Link>
-  <Link className="home-nav-item" href="/results"><span>▥</span> Результаты</Link>
-  <Link className="home-nav-item" href="/auth-check"><span>◇</span> Доступ</Link>
- </div></nav></header>
+  <div className="home-header-right"><Link href="#academy-access" className="home-help-link">Личный кабинет</Link><Link href="/help" className="home-help-link">Помощь</Link>{user&&<button className="home-logout" onClick={()=>void signOut()}>Выйти <span aria-hidden="true">↗</span></button>}</div>
+ </div></header>
  <main className="container home-main math-home-main">
  <MathLanding/>
  <section className="math-account-section" id="academy-access"><span className="math-account-eyebrow">M-ACADEMY / PRIVATE WORKSPACE</span><h2>Личный кабинет</h2><p>Личные инструменты, классы и учебные материалы доступны после входа. Учащиеся и преподаватели получают только назначенные роли.</p></section>
