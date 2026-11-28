@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import Link from 'next/link';
+import {GeometryLab} from '@/components/GeometryLab';
 
 const text={
  ru:{
@@ -112,6 +113,7 @@ export function MathLanding(){
     <p>{t.formula}: a<sub>n</sub> = a<sub>1</sub> + (n − 1)d; S<sub>n</sub> = n(a<sub>1</sub> + a<sub>n</sub>) / 2.</p>
    </div>
   </section>
+  <GeometryLab/>
   <section className="math-section" id="math-activity"><div className="math-eyebrow">{t.activity}</div><h2>{t.activityTitle}</h2>
    <div className="math-activities">{activities.map(x=><Link key={x.num} href={x.href} className="math-activity"><span>{x.num}</span><b className="math-activity-icon">{x.icon}</b><h3>{lang==='ru'?x.ru:x.kz}</h3><p>{lang==='ru'?x.descriptionRu:x.descriptionKz}</p><span className="math-activity-arrow" aria-hidden="true">↗</span></Link>)}</div>
   </section>
