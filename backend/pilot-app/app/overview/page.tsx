@@ -88,7 +88,7 @@ export default function OverviewPage(){
  const countPublished=snapshot.assignments.filter(a=>a.published).length;
  return <><SiteHeader />
  <main className="container inner-main">
-  <h1>Единая рабочая панель 4.0</h1><p className="muted">Классы, КТП, документы и задания из одной базы. Состав данных ограничивается действующей ролью и политиками доступа Supabase.</p>
+  <h1>Рабочее пространство</h1><p className="muted">Классы, КТП, документы и задания из одной базы. Состав данных ограничивается действующей ролью и политиками доступа Supabase.</p>
   <div className="warning"><b>Не для реальных данных детей до проверки безопасности.</b> Серверный пилот требует развёртывания, проверки RLS, соответствия требованиям хранения данных и резервного копирования. Публичный GitHub Pages не подключён к этому серверу.</div>
   {loading&&<p role="status">Проверка сеанса и ролей…</p>}
   {error&&<p className="error" role="alert">{error}</p>}
@@ -102,14 +102,23 @@ export default function OverviewPage(){
   <div className="grid"><section className="card"><h2>Мои классы</h2>{ownClasses.length===0?<p className="muted">Назначенных классов нет.</p>:ownClasses.map(c=><div className="item" key={c.id}><b>{c.label}</b> · {c.academic_year}{active.membership.role==='teacher'&&<p className="muted">{snapshot.teachers.filter(t=>t.class_id===c.id).map(t=>t.subject).join(', ')}</p>}</div>)}<p><Link href="/classes">Открыть классы →</Link></p></section>
   <section className="card"><h2>Последние задания</h2>{!snapshot.assignments.length?<p className="muted">Нет доступных работ.</p>:snapshot.assignments.slice(0,8).map(a=><div className="item" key={a.id}><Link href={'/assignments/'+a.id}><b>{a.topic}</b></Link><p className="muted">{nameFor(ownClasses,a.class_id)} · {a.published?'Опубликовано':'Черновик'}</p></div>)}<p><Link href="/assignments">Все задания →</Link></p></section></div>
   {active.membership.role==='teacher'&&<section className="card">
-   <h2>Подготовка урока — три шага</h2>
-   <p className="muted">Начните с КТП, свяжите тему с уроком и подготовьте задания. Каждое действие проверяется правами вашего аккаунта.</p>
-   <div className="teacher-workflow">
-    <Link href="/"><b>01 · Загрузить КТП</b><small>Откройте редактор КТП / КСП, импортируйте Excel или создайте план вручную.</small></Link>
-    <Link href="/curriculum"><b>02 · Выбрать тему</b><small>Согласуйте темы и создайте черновик связанного урока.</small></Link>
-    <Link href="/lessons"><b>03 · Подготовить урок</b><small>Заполните этапы и оценивание, сохраните новую редакцию.</small></Link>
+   <h2>Мой учебный маршрут</h2>
+   <p className="muted">Состояния рассчитываются по доступным вам данным Supabase, а не проставляются вручную. Они отражают наличие материалов, но не заменяют проверку их качества.</p>
+   {ownClasses.length===0&&<div className="warning">Пока нет закреплённых классов. Администратор должен назначить вам предмет и класс, прежде чем появится возможность сохранять КТП и задания.</div>}
+   <div className="teacher-workflow teacher-workflow-five">
+    {([
+     {href:'/classes',title:'01 · Мои классы',description:'Проверьте назначенные классы и предметы.',done:ownClasses.length>0,count:ownClasses.length},
+     {href:'/',title:'02 · КТП и КСП',description:'Импортируйте Excel, проверьте и сохраните КТП.',done:snapshot.plans.length>0,count:snapshot.plans.length},
+     {href:'/curriculum',title:'03 · Темы КТП',description:'Согласуйте темы плана и создайте связанный черновик.',done:snapshot.drafts.length>0,count:snapshot.drafts.length},
+     {href:'/lessons',title:'04 · Конструктор урока',description:'Редактируйте этапы урока и формы оценивания.',done:snapshot.ksp.length>0,count:snapshot.ksp.length},
+     {href:'/assignments',title:'05 · Задания',description:'Создайте задания, затем опубликуйте их для класса.',done:countPublished>0,count:countPublished}
+    ] as const).map((step,i)=><Link key={step.href} href={step.href} className={'teacher-workflow-step'+(step.done?' teacher-workflow-done':'')}>
+     <span className="workflow-step-status">{step.done?'Есть материалы':i===0?'Нет назначений':'Следующий этап'}</span>
+     <b>{step.title}</b><small>{step.description}</small>
+     <span className="workflow-step-count">{step.count} {step.count===1?'запись':'записей'} <span aria-hidden="true">↗</span></span>
+    </Link>)}
    </div>
-   <p><Link href="/curriculum">Перейти к планированию →</Link></p>
+   <div className="actions"><Link className="btn primary" href="/curriculum">Продолжить подготовку урока</Link><Link className="btn" href="/results">Проверить результаты</Link></div>
   </section>}
   {active.membership.role==='teacher'&&<div className="grid"><section className="card"><h2>КТП и проекты уроков</h2><p>Сохранённых КТП: <strong>{snapshot.plans.length}</strong></p><p>Черновиков уроков: <strong>{snapshot.drafts.length}</strong></p>{snapshot.plans.slice(0,6).map(p=><div key={p.id} className="item">{nameFor(ownClasses,p.class_id)} · {p.subject}<small className="muted"> · редакция {p.revision}</small></div>)}<p className="muted">Редактирование КТП и КСП доступно на главной странице серверного кабинета.</p></section>
   <section className="card"><h2>КСП</h2><p>Документов: <strong>{snapshot.ksp.length}</strong></p>{snapshot.ksp.slice(0,7).map(k=><div key={k.id} className="item"><b>{k.topic}</b><p className="muted">{nameFor(ownClasses,k.class_id)} · редакция {k.revision}</p></div>)}</section></div>}
