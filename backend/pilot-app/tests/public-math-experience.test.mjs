@@ -24,6 +24,9 @@ test('numerical checking rejects invalid strings and allows decimal comma',()=>{
 });
 test('two mathematics experiments are locally computed with real formulas',()=>{
  assert.match(geo,/Math\.sqrt\(a\*a\+b\*b\)/);
+ assert.match(geo,/const top=285-a\*17/);
+ assert.match(geo,/const right=88\+b\*24/);
+ assert.match(geo,/<polygon points=\{/);
  assert.match(geo,/id="triangle-a"/);
  assert.match(geo,/id="triangle-b"/);
  assert.match(landing,/<GeometryLab\/>/);
