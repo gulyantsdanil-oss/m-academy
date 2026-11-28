@@ -114,7 +114,7 @@ export default function OverviewPage(){
      {href:'/#teacher-materials',title:'02 · Сохранить КТП',description:'Импортируйте Excel, проверьте и сохраните план.',done:snapshot.plans.length>0,count:snapshot.plans.length},
      {href:'/curriculum',title:'03 · Темы КТП',description:'Согласуйте и проверьте темы учебного плана.',done:snapshot.topics.length>0,count:snapshot.topics.length},
      {href:'/lessons',title:'04 · Конструктор урока',description:'Подготовьте и сохраните черновик урока.',done:snapshot.drafts.length>0,count:snapshot.drafts.length},
-     {href:'/assignments',title:'05 · Задания',description:'Создайте задания, затем опубликуйте их для класса.',done:countPublished>0,count:countPublished}
+     {href:'/#teacher-assignments',title:'05 · Задания',description:'Создайте задания, затем опубликуйте их для класса.',done:countPublished>0,count:countPublished}
     ] as const).map((step,i)=><Link key={step.href} href={step.href} className={'teacher-workflow-step'+(step.done?' teacher-workflow-done':'')}>
      <span className="workflow-step-status">{step.done?'Есть материалы':i===0?'Нет назначений':'Следующий этап'}</span>
      <b>{step.title}</b><small>{step.description}</small>
