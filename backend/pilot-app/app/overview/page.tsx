@@ -9,11 +9,12 @@ type Workspace={membership:Membership;school:School};
 type Entry={class_id:string;subject?:string};
 type Plan={id:string;class_id:string;subject:string;revision:number;updated_at:string};
 type Draft={id:string;class_id:string;topic:string;revision:number;updated_at:string};
+type TopicRecord={id:string;class_id:string;topic:string};
 type AssignmentRow={id:string;class_id:string;topic:string;published:boolean;created_at:string};
 type KspRow={id:string;class_id:string;topic:string;revision:number;updated_at:string};
-type Snapshot={classes:ClassRoom[];teachers:TeacherAssignment[];students:StudentEnrollment[];plans:Plan[];drafts:Draft[];ksp:KspRow[];assignments:AssignmentRow[]};
+type Snapshot={classes:ClassRoom[];teachers:TeacherAssignment[];students:StudentEnrollment[];plans:Plan[];topics:TopicRecord[];drafts:Draft[];ksp:KspRow[];assignments:AssignmentRow[]};
 const sb=getSupabase();
-const empty:Snapshot={classes:[],teachers:[],students:[],plans:[],drafts:[],ksp:[],assignments:[]};
+const empty:Snapshot={classes:[],teachers:[],students:[],plans:[],topics:[],drafts:[],ksp:[],assignments:[]};
 const roleName:Record<Role,string>={admin:'Администратор',teacher:'Учитель',student:'Ученик'};
 function Stat({value,label}:{value:number;label:string}){return <div className="stat4"><strong>{value}</strong><span>{label}</span></div>}
 function nameFor(classes:ClassRoom[],id:string){return classes.find(c=>c.id===id)?.label||'Класс недоступен'}
@@ -63,13 +64,14 @@ export default function OverviewPage(){
    const teacherRequest=role==='teacher'?sb.from('class_teachers').select('school_id,class_id,subject').eq('school_id',school).eq('teacher_id',identity).limit(500):Promise.resolve({data:[],error:null});
    const studentRequest=role==='student'?sb.from('class_students').select('school_id,class_id').eq('school_id',school).eq('student_id',identity).limit(500):Promise.resolve({data:[],error:null});
    const plansRequest=role==='teacher'?sb.from('curriculum_plans').select('id,class_id,subject,revision,updated_at').eq('school_id',school).eq('teacher_id',identity).limit(500):Promise.resolve({data:[],error:null});
+   const topicsRequest=role==='teacher'?sb.from('curriculum_topics').select('id,class_id,topic').eq('school_id',school).eq('teacher_id',identity).limit(1000):Promise.resolve({data:[],error:null});
    const draftsRequest=role==='teacher'?sb.from('lesson_drafts').select('id,class_id,topic,revision,updated_at').eq('school_id',school).eq('teacher_id',identity).limit(500):Promise.resolve({data:[],error:null});
    const kspRequest=role==='teacher'?sb.from('ksp_documents').select('id,class_id,topic,revision,updated_at').eq('school_id',school).eq('teacher_id',identity).limit(500):Promise.resolve({data:[],error:null});
    const assignmentsRequest=sb.from('assignments').select('id,class_id,topic,published,created_at').eq('school_id',school).order('created_at',{ascending:false}).limit(500);
-   const [cr,tr,sr,pr,dr,kr,ar]=await Promise.all([classesRequest,teacherRequest,studentRequest,plansRequest,draftsRequest,kspRequest,assignmentsRequest]);
+   const [cr,tr,sr,pr,tp,dr,kr,ar]=await Promise.all([classesRequest,teacherRequest,studentRequest,plansRequest,topicsRequest,draftsRequest,kspRequest,assignmentsRequest]);
    if(!live)return;
    setPending(false);
-   const errors=[cr,tr,sr,pr,dr,kr,ar].flatMap(x=>x.error?[x.error.message]:[]);
+   const errors=[cr,tr,sr,pr,tp,dr,kr,ar].flatMap(x=>x.error?[x.error.message]:[]);
    if(errors.length){setError('Не все данные доступны: '+errors.join(' / '));return}
    const classes=(cr.data||[]) as ClassRoom[],teachers=(tr.data||[]) as TeacherAssignment[],students=(sr.data||[]) as StudentEnrollment[];
    const permitted=new Set(role==='admin'?classes.map(c=>c.id):role==='teacher'?teachers.map(t=>t.class_id):students.map(s=>s.class_id));
@@ -77,6 +79,7 @@ export default function OverviewPage(){
     classes:classes.filter(c=>permitted.has(c.id)),
     teachers,students,
     plans:(pr.data||[]) as Plan[],
+    topics:(tp.data||[]) as TopicRecord[],
     drafts:(dr.data||[]) as Draft[],
     ksp:(kr.data||[]) as KspRow[],
     assignments:((ar.data||[]) as AssignmentRow[]).filter(a=>permitted.has(a.class_id))
@@ -108,9 +111,9 @@ export default function OverviewPage(){
    <div className="teacher-workflow teacher-workflow-five">
     {([
      {href:'/classes',title:'01 · Мои классы',description:'Проверьте назначенные классы и предметы.',done:ownClasses.length>0,count:ownClasses.length},
-     {href:'/',title:'02 · КТП и КСП',description:'Импортируйте Excel, проверьте и сохраните КТП.',done:snapshot.plans.length>0,count:snapshot.plans.length},
-     {href:'/curriculum',title:'03 · Темы КТП',description:'Согласуйте темы плана и создайте связанный черновик.',done:snapshot.drafts.length>0,count:snapshot.drafts.length},
-     {href:'/lessons',title:'04 · Конструктор урока',description:'Редактируйте этапы урока и формы оценивания.',done:snapshot.ksp.length>0,count:snapshot.ksp.length},
+     {href:'/',title:'02 · Сохранить КТП',description:'Импортируйте Excel, проверьте и сохраните план.',done:snapshot.plans.length>0,count:snapshot.plans.length},
+     {href:'/curriculum',title:'03 · Темы КТП',description:'Согласуйте и проверьте темы учебного плана.',done:snapshot.topics.length>0,count:snapshot.topics.length},
+     {href:'/lessons',title:'04 · Конструктор урока',description:'Подготовьте и сохраните черновик урока.',done:snapshot.drafts.length>0,count:snapshot.drafts.length},
      {href:'/assignments',title:'05 · Задания',description:'Создайте задания, затем опубликуйте их для класса.',done:countPublished>0,count:countPublished}
     ] as const).map((step,i)=><Link key={step.href} href={step.href} className={'teacher-workflow-step'+(step.done?' teacher-workflow-done':'')}>
      <span className="workflow-step-status">{step.done?'Есть материалы':i===0?'Нет назначений':'Следующий этап'}</span>
