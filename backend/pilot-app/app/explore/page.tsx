@@ -1,5 +1,5 @@
 'use client';
-import {useState} from 'react';
+import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {SiteHeader} from '@/components/SiteHeader';
 import {gradeSubjects,practice,checkNumber} from '@/lib/math-practice';
@@ -17,7 +17,7 @@ export default function ExplorePage(){
  const correct=checked&&checkNumber(answer,task.answer);
  const next=()=>{setIndex(v=>(v+1)%tasks.length);setAnswer('');setChecked(false);setHint(false)};
  const changeGrade=(g:number)=>{setGrade(g);setIndex(0);setAnswer('');setChecked(false);setHint(false)};
- const submit=(e:React.FormEvent)=>{e.preventDefault();if(!answer.trim())return;const ok=checkNumber(answer,task.answer);if(!attempted.includes(task.id)){setAttempted(old=>[...old,task.id]);if(ok)setCorrectCount(v=>v+1)}setChecked(true)};
+ const submit=(e:FormEvent)=>{e.preventDefault();if(!answer.trim())return;const ok=checkNumber(answer,task.answer);if(!attempted.includes(task.id)){setAttempted(old=>[...old,task.id]);if(ok)setCorrectCount(v=>v+1)}setChecked(true)};
  return <><SiteHeader/>
  <main id="main-content" className="explore-page">
   <section className="explore-hero"><div className="explore-hero-inner">
@@ -37,6 +37,7 @@ export default function ExplorePage(){
   <section className="explore-workshop" id="explore-workshop" aria-labelledby="workshop-heading">
    <div className="explore-workshop-copy"><div className="math-eyebrow">МИНИ-ТРЕНАЖЁР</div><h2 id="workshop-heading">Попробуй решить сам</h2><p>Математика становится понятнее через практику. Здесь можно ошибаться, видеть подсказку и разбирать правильное решение.</p>
     <div className="explore-status"><strong>{grade}</strong><span>класс · {gradeSubjects[grade]}</span></div>
+    <div className="explore-progress" role="status">Правильно с первой попытки: <b>{correctCount}</b> из <b>{attempted.length}</b> проверенных заданий</div>
     <div className="explore-steps" aria-label="Номер задачи">{tasks.map((t,i)=><button type="button" key={t.id} aria-label={'Задача '+(i+1)} aria-pressed={index===i} onClick={()=>{setIndex(i);setAnswer('');setChecked(false);setHint(false)}} className={index===i?'selected':''}>{i+1}</button>)}</div>
    </div>
    <div className="explore-task">
