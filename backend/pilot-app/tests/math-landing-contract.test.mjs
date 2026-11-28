@@ -41,3 +41,11 @@ test('redesign preserves Google auth and teacher/admin/student tools',()=>{
  assert.match(css,/\.math-lab/);
  assert.match(css,/@media\(max-width:520px\)/);
 });
+
+test('teacher screenshots: KTP import appears only in KTP mode and editors stay constrained',()=>{
+ const teacher=get('components/TeacherMaterials.tsx');
+ assert.match(teacher,/\{kind==='ktp'&&<section className="card">\s*<h3>Импорт КТП из Excel/);
+ assert.match(css,/\.math-home-main>#teacher-materials/);
+ assert.match(css,/\.math-home-main>#teacher-assignments/);
+ assert.match(css,/max-width:1144px/);
+});
