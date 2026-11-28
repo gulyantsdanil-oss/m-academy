@@ -18,7 +18,7 @@ assert.match(health.headers.get('cache-control')||'',/no-store/i);
 const raw=await health.text();
 assert.deepEqual(JSON.parse(raw),{status:'ok',service:'m-academy-pilot'});
 assert.doesNotMatch(raw,/supabase|secret|token|email|school_id/i);
-for(const route of ['/','/auth-check','/admin/roster','/curriculum','/lessons','/classes','/results','/help']){
+for(const route of ['/','/overview','/auth-check','/admin/roster','/curriculum','/lessons','/classes','/assignments','/results','/help']){
  const res=await fetch(root+route,{redirect:'manual',signal:AbortSignal.timeout(10000)});
  assert.equal(res.status,200,route+' HTTP '+res.status);
  const body=await res.text();
@@ -26,4 +26,4 @@ for(const route of ['/','/auth-check','/admin/roster','/curriculum','/lessons','
  assert.match(body,/M-academy/i,route+' title missing');
  console.log('OK',route,'HTTP',res.status);
 }
-console.log('Pilot production HTTP smoke passed: health + 8 server-rendered routes');
+console.log('Pilot production HTTP smoke passed: health + 10 server-rendered routes');
