@@ -38,7 +38,7 @@ export function SiteHeader(){
   return()=>{live=false;subscription.unsubscribe()};
  },[]);
  useEffect(()=>setMenu(false),[pathname]);
- const navigation=[...publicNav,...workspace.filter(x=>x.roles.some(role=>roles.includes(role)))];
+ const navigation=[...publicNav,...workspace.filter(x=>x.roles.some(role=>roles.includes(role as Role)))];
  const isCurrent=(href:string)=>href==='/'?pathname==='/':!href.includes('#')&&(pathname===href||pathname?.startsWith(href+'/'));
  return <header className="home-header inner-header">
   <a className="skip-nav" href="#main-content">Перейти к содержимому</a>
