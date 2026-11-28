@@ -29,3 +29,9 @@ test('KTP milestone links to actual home editor and user-visible labels match cu
  assert.match(css,/teacher-workflow-five/);
  assert.match(css,/@media\(max-width:690px\).*teacher-workflow-five/);
 });
+
+test('published milestone is limited to work authored by the current teacher',()=>{
+ assert.match(overview,/teacher_id:string;topic:string;published:boolean/);
+ assert.match(overview,/a\.teacher_id===identity/);
+ assert.match(overview,/\.select\('id,class_id,teacher_id,topic,published,created_at'\)/);
+});
