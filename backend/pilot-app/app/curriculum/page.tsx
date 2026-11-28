@@ -161,7 +161,7 @@ export default function CurriculumPage(){
  {linkedDrafts.length?
   <Link className="btn primary topic-action" href={'/lessons?classId='+encodeURIComponent(classId)+'&lessonId='+encodeURIComponent(linkedDrafts[0].id)}>Открыть урок →</Link>:
   <button className="btn primary" disabled={busy} onClick={()=>void createLesson(t)}>{busy?'Создание…':'Создать черновик урока'}</button>}
- <Link className="btn topic-action" href={'/?classId='+encodeURIComponent(classId)+'&curriculumTopicId='+encodeURIComponent(t.id)}>Создать задание →</Link>
+ <Link className="btn topic-action" href={'/?classId='+encodeURIComponent(classId)+'&curriculumTopicId='+encodeURIComponent(t.id)+'#teacher-assignments'}>Создать задание →</Link>
  </div></div>})}</div></>}</section>}
  </main></>;
 }
