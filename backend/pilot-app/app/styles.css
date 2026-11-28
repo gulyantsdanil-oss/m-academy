@@ -382,3 +382,17 @@ a:hover{color:#17459e}
  .math-intro{padding-top:75px;padding-bottom:35px}
  .math-intro+.math-section{padding-top:60px}
 }
+
+
+/* Distinct but visually unified workspaces for the three authenticated roles. */
+.workspace-hero{background:linear-gradient(115deg,#0d2b60 5%,#194c9a 70%,#2871da 100%);color:#fff;min-height:255px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;border-radius:23px;padding:40px 43px;box-shadow:0 22px 45px #17498e20;margin:0 0 30px}
+.workspace-hero>div:first-child{position:relative;z-index:1;max-width:750px}
+.workspace-eyebrow{letter-spacing:.15em;color:#d5ffae;font-weight:900;font-size:10px}
+.workspace-hero h1{color:white;font-size:clamp(34px,4vw,49px);line-height:1.12;letter-spacing:-1.7px;margin:12px 0}
+.workspace-hero p{font-size:15px;color:#c7dcfa;line-height:1.8;max-width:590px;margin:8px 0 19px}
+.workspace-primary,.workspace-secondary{padding:12px 19px;border-radius:11px;text-decoration:none;font-size:13px;font-weight:850;display:inline-flex;align-items:center;justify-content:center}
+.workspace-primary{background:#d5ffae;color:#163e72}.workspace-primary:hover{background:#edffcc;color:#163e72}
+.workspace-secondary{border:1px solid #9fc3f66b;color:white}.workspace-secondary:hover{background:#ffffff1c;color:white}
+.workspace-art{font-size:210px;font-weight:900;color:#e9f4ff2d;line-height:.8;transform:rotate(-10deg);pointer-events:none;margin-right:25px;flex-shrink:0}
+.workspace-art span{position:absolute;font-size:55px;color:#d5ffae99;right:-20px;bottom:-18px}
+@media(max-width:720px){.workspace-hero{padding:28px 23px;min-height:225px}.workspace-art{position:absolute;right:20px;font-size:160px;opacity:.28}.workspace-hero p{max-width:430px}}
