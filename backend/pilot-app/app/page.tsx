@@ -6,6 +6,7 @@ import {getSupabase} from '@/lib/supabase';
 import type {Membership,School,ClassRoom,TeacherAssignment,StudentEnrollment,Assignment,Ksp} from '@/lib/types';
 import {TeacherAssignmentBuilder} from '@/components/TeacherAssignmentBuilder';
 import {TeacherMaterials} from '@/components/TeacherMaterials';
+import {MathLanding} from '@/components/MathLanding';
 
 const client=getSupabase();
 type Readiness='loading'|'logged_out'|'ready'|'unconfigured';
@@ -154,10 +155,10 @@ export default function PilotHome(){
   <Link className="home-nav-item" href="/results"><span>▥</span> Результаты</Link>
   <Link className="home-nav-item" href="/auth-check"><span>◇</span> Доступ</Link>
  </div></nav></header>
- <main className="container home-main">
- <div className="home-hero"><div className="home-hero-copy"><span className="home-eyebrow">ВАША ЦИФРОВАЯ МАТЕМАТИЧЕСКАЯ СРЕДА</span><h1>{readiness==='ready'&&user?'С возвращением в M-academy':'Математика начинается здесь'}</h1><p>Уроки, тематическое планирование, классы и задания — в едином пространстве для учителя и школы.</p><div className="home-hero-actions"><Link href="/overview" className="home-hero-button">Открыть обзор <span aria-hidden="true">↗</span></Link><Link href="/curriculum" className="home-hero-outline">Перейти к КТП</Link></div></div><div className="home-hero-visual" aria-hidden="true"><div className="home-math-circle"><span>∑</span><span>π</span><span>√</span><span>∞</span></div><div className="home-floating-note"><span>✦</span><div>УЧИМСЯ МЫСЛИТЬ <b>ЛОГИЧЕСКИ</b></div></div></div></div>
- <div className="home-section-heading"><div><span className="home-kicker">РАБОЧЕЕ ПРОСТРАНСТВО</span><h2>Ваш кабинет</h2><p>Самое важное — под рукой. Выберите нужное направление.</p></div></div>
- <div className="home-shortcuts"><Link href="/curriculum" className="home-shortcut"><span className="home-shortcut-icon">▤</span><strong>КТП и темы</strong><small>Планирование уроков</small><span className="home-shortcut-arrow">↗</span></Link><Link href="/lessons" className="home-shortcut"><span className="home-shortcut-icon">✎</span><strong>Конструктор уроков</strong><small>Материалы и КСП</small><span className="home-shortcut-arrow">↗</span></Link><Link href="/assignments" className="home-shortcut"><span className="home-shortcut-icon">☑</span><strong>Задания</strong><small>Создание и проверка</small><span className="home-shortcut-arrow">↗</span></Link><Link href="/classes" className="home-shortcut"><span className="home-shortcut-icon">▦</span><strong>Классы</strong><small>Состав и предметы</small><span className="home-shortcut-arrow">↗</span></Link></div>
+ <main className="container home-main math-home-main">
+ <MathLanding/>
+ <section className="math-account-section" id="academy-access"><span className="math-account-eyebrow">M-ACADEMY / PRIVATE WORKSPACE</span><h2>Личный кабинет</h2><p>Личные инструменты, классы и учебные материалы доступны после входа. Учащиеся и преподаватели получают только назначенные роли.</p></section>
+ <div className="home-shortcuts"><Link href="/overview" className="home-shortcut"><span className="home-shortcut-icon">▦</span><strong>Обзор кабинета</strong><small>Мои классы и материалы</small><span className="home-shortcut-arrow">↗</span></Link><Link href="/curriculum" className="home-shortcut"><span className="home-shortcut-icon">∑</span><strong>КТП и темы</strong><small>Планирование</small><span className="home-shortcut-arrow">↗</span></Link><Link href="/lessons" className="home-shortcut"><span className="home-shortcut-icon">△</span><strong>Уроки</strong><small>Конструктор</small><span className="home-shortcut-arrow">↗</span></Link><Link href="/assignments" className="home-shortcut"><span className="home-shortcut-icon">✓</span><strong>Задания</strong><small>Работы и проверка</small><span className="home-shortcut-arrow">↗</span></Link></div>
  <div className="home-pilot-note"><span className="home-note-symbol">ⓘ</span><div><b>Тестовый режим</b><span>Пока не добавляйте персональные данные реальных учеников. Используйте тестовые аккаунты до завершения проверки безопасности и политики обработки данных.</span></div></div>
  <ErrorText value={error}/>
  {readiness==='loading'&&<p>Проверка сеанса…</p>}
