@@ -29,7 +29,8 @@ test('two mathematics experiments are locally computed with real formulas',()=>{
  assert.match(geo,/<polygon points=\{/);
  assert.match(geo,/id="triangle-a"/);
  assert.match(geo,/id="triangle-b"/);
- assert.match(landing,/<GeometryLab\/>/);
+ assert.match(landing,/<GeometryLab lang=\{lang\}\/>/);
+ assert.match(geo,/ҚОЗҒАЛЫСТАҒЫ ГЕОМЕТРИЯ/);
  assert.match(landing,/sum=n\*\(2\*a\+\(n-1\)\*d\)\/2/);
  for(const [a,b,c] of [[3,4,5],[5,12,13],[6,8,10]])assert.equal(Math.sqrt(a*a+b*b),c);
 });
