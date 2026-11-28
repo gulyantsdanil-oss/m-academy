@@ -10,7 +10,7 @@ type Entry={class_id:string;subject?:string};
 type Plan={id:string;class_id:string;subject:string;revision:number;updated_at:string};
 type Draft={id:string;class_id:string;topic:string;revision:number;updated_at:string};
 type TopicRecord={id:string;class_id:string;topic:string};
-type AssignmentRow={id:string;class_id:string;topic:string;published:boolean;created_at:string};
+type AssignmentRow={id:string;class_id:string;teacher_id:string;topic:string;published:boolean;created_at:string};
 type KspRow={id:string;class_id:string;topic:string;revision:number;updated_at:string};
 type Snapshot={classes:ClassRoom[];teachers:TeacherAssignment[];students:StudentEnrollment[];plans:Plan[];topics:TopicRecord[];drafts:Draft[];ksp:KspRow[];assignments:AssignmentRow[]};
 const sb=getSupabase();
@@ -67,7 +67,7 @@ export default function OverviewPage(){
    const topicsRequest=role==='teacher'?sb.from('curriculum_topics').select('id,class_id,topic').eq('school_id',school).eq('teacher_id',identity).limit(1000):Promise.resolve({data:[],error:null});
    const draftsRequest=role==='teacher'?sb.from('lesson_drafts').select('id,class_id,topic,revision,updated_at').eq('school_id',school).eq('teacher_id',identity).limit(500):Promise.resolve({data:[],error:null});
    const kspRequest=role==='teacher'?sb.from('ksp_documents').select('id,class_id,topic,revision,updated_at').eq('school_id',school).eq('teacher_id',identity).limit(500):Promise.resolve({data:[],error:null});
-   const assignmentsRequest=sb.from('assignments').select('id,class_id,topic,published,created_at').eq('school_id',school).order('created_at',{ascending:false}).limit(500);
+   const assignmentsRequest=sb.from('assignments').select('id,class_id,teacher_id,topic,published,created_at').eq('school_id',school).order('created_at',{ascending:false}).limit(500);
    const [cr,tr,sr,pr,tp,dr,kr,ar]=await Promise.all([classesRequest,teacherRequest,studentRequest,plansRequest,topicsRequest,draftsRequest,kspRequest,assignmentsRequest]);
    if(!live)return;
    setPending(false);
@@ -88,7 +88,7 @@ export default function OverviewPage(){
   return()=>{live=false};
  },[identity,active,reload]);
  const ownClasses=snapshot.classes;
- const countPublished=snapshot.assignments.filter(a=>a.published).length;
+ const countPublished=snapshot.assignments.filter(a=>a.published&&(active?.membership.role!=='teacher'||a.teacher_id===identity)).length;
  return <><SiteHeader />
  <main className="container inner-main">
   <h1>Рабочее пространство</h1><p className="muted">Классы, КТП, документы и задания из одной базы. Состав данных ограничивается действующей ролью и политиками доступа Supabase.</p>
