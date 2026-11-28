@@ -51,9 +51,9 @@ const directions=[
  {icon:'ƒ',ru:'Цифровая практика',kz:'Цифрлық тәжірибе',descRu:'Тренажёры, задания и интерактивные модели',descKz:'Жаттығулар, тапсырмалар және интерактивті модельдер'}
 ];
 const activities=[
- {num:'01',icon:'⊞',ru:'Решать задачи',kz:'Есептер шығару',descriptionRu:'Рабочие задания и самостоятельная практика',descriptionKz:'Жұмыс тапсырмалары мен өзіндік тәжірибе',href:'/assignments'},
+ {num:'01',icon:'⊞',ru:'Решать задачи',kz:'Есептер шығару',descriptionRu:'Открытый тренажёр для 5–11 классов',descriptionKz:'5–11 сыныптарға арналған ашық жаттығулар',href:'/explore'},
  {num:'02',icon:'∿',ru:'Исследовать закономерности',kz:'Заңдылықтарды зерттеу',descriptionRu:'Пробовать математические модели и делать выводы',descriptionKz:'Модельдерді зерттеп, қорытынды жасау',href:'#math-lab'},
- {num:'03',icon:'◇',ru:'Создавать уроки',kz:'Сабақтар әзірлеу',descriptionRu:'КТП, материалы и цифровые сценарии для педагога',descriptionKz:'Мұғалімге арналған КТЖ және цифрлық сабақтар',href:'/overview'}
+ {num:'03',icon:'◇',ru:'Создавать уроки',kz:'Сабақтар әзірлеу',descriptionRu:'КТП, материалы и цифровые сценарии для педагога',descriptionKz:'Мұғалімге арналған КТЖ және цифрлық сабақтар',href:'#academy-access'}
 ];
 export function MathLanding(){
  const [lang,setLang]=useState<'ru'|'kz'>('ru');
@@ -65,6 +65,7 @@ export function MathLanding(){
   <nav className="math-landing-nav" aria-label="Разделы M-academy">
    <a href="#math-about">{lang==='ru'?'О нас':'Біз туралы'}</a>
    <a href="#math-paths">{lang==='ru'?'Направления':'Бағыттар'}</a>
+   <Link href="/explore">{lang==='ru'?'5–11 классы':'5–11 сынып'}</Link>
    <a href="#math-lab">{lang==='ru'?'Лаборатория':'Зертхана'}</a>
    <a href="#math-activity">{lang==='ru'?'Проекты':'Жобалар'}</a>
    <a href="#academy-access">{t.signin}</a>
@@ -93,8 +94,9 @@ export function MathLanding(){
    <div className="math-values"><div><span>01 /</span><strong>{lang==='ru'?'Мыслить':'Ойлау'}</strong></div><div><span>02 /</span><strong>{lang==='ru'?'Исследовать':'Зерттеу'}</strong></div><div><span>03 /</span><strong>{lang==='ru'?'Создавать':'Жасау'}</strong></div></div>
   </section>
   <section className="math-section" id="math-paths"><div className="math-eyebrow">{t.paths}</div><h2>{t.pathsTitle}</h2>
-   <div className="math-directions">{directions.map(x=><article className="math-direction" key={x.icon}><span className="math-direction-icon">{x.icon}</span><h3>{lang==='ru'?x.ru:x.kz}</h3><p>{lang==='ru'?x.descRu:x.descKz}</p></article>)}</div>
+   <div className="math-directions">{directions.map(x=><Link href="/explore" className="math-direction" key={x.icon}><span className="math-direction-icon">{x.icon}</span><h3>{lang==='ru'?x.ru:x.kz}</h3><p>{lang==='ru'?x.descRu:x.descKz}</p><span className="math-direction-go">{lang==='ru'?'Открыть практику':'Тапсырмаларды ашу'} ↗</span></Link>)}</div>
   </section>
+  <section className="math-grade-banner"><div><span className="math-eyebrow">{lang==='ru'?'ПОПРОБУЙТЕ ПРЯМО СЕЙЧАС':'ҚАЗІР СЫНАП КӨРІҢІЗ'}</span><h2>{lang==='ru'?'От 5 до 11 класса — одна математическая вселенная':'5–11 сынып — бір математикалық әлем'}</h2><p>{lang==='ru'?'21 проверяемая задача, подсказки и подробные решения. Свободный вход без регистрации.':'21 тапсырма, кеңестер және толық шешімдер. Тіркелусіз қолдануға болады.'}</p></div><Link href="/explore" className="math-cta">{lang==='ru'?'Открыть атлас заданий':'Тапсырмалар атласын ашу'} ↗</Link></section>
   <section className="math-section math-lab" id="math-lab">
    <div className="math-lab-copy"><div className="math-eyebrow">{t.lab}</div><h2>{t.labTitle}</h2><p>{t.labBody}</p>
     <div className="math-lab-inputs">
@@ -115,5 +117,6 @@ export function MathLanding(){
   </section>
   <section className="math-join"><div><div className="math-eyebrow">{t.join}</div><h2>{t.joinTitle}</h2><p>{t.joinDesc}</p><a className="math-cta" href="#academy-access">{t.access} <span aria-hidden="true">↗</span></a></div><div className="math-join-art" aria-hidden="true">∑ <span>△</span> π</div></section>
   <p className="math-testing-note">{t.status}</p>
+  <footer className="math-footer"><div><strong><span>M</span>-academy</strong><p>{lang==='ru'?'Математика. Исследования. Открытия.':'Математика. Зерттеу. Жаңалықтар.'}</p></div><div><Link href="/explore">{lang==='ru'?'Практика 5–11':'5–11 сынып жаттығулары'}</Link><a href="#math-lab">{lang==='ru'?'Лаборатория':'Зертхана'}</a><Link href="/help">{lang==='ru'?'Помощь':'Көмек'}</Link></div><small>© 2026 M-academy · {lang==='ru'?'Школьный образовательный проект':'Мектептің білім беру жобасы'}</small></footer>
  </div>;
 }
