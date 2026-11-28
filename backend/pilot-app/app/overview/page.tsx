@@ -91,7 +91,13 @@ export default function OverviewPage(){
  const countPublished=snapshot.assignments.filter(a=>a.published&&(active?.membership.role!=='teacher'||a.teacher_id===identity)).length;
  return <><SiteHeader />
  <main className="container inner-main">
-  <h1>Рабочее пространство</h1><p className="muted">Классы, КТП, документы и задания из одной базы. Состав данных ограничивается действующей ролью и политиками доступа Supabase.</p>
+  <section className="workspace-hero">
+   <div><span className="workspace-eyebrow">M-ACADEMY / ЛИЧНОЕ ПРОСТРАНСТВО</span>
+    <h1>{active?.membership.role==='teacher'?'Кабинет учителя':active?.membership.role==='admin'?'Управление школой':active?.membership.role==='student'?'Моя математика':'Добро пожаловать в M-academy'}</h1>
+    <p>{active?.membership.role==='teacher'?'Здесь начинается ваш урок: классы, планирование, задания и результаты.':active?.membership.role==='admin'?'Управляйте классами и проверенными назначениями в едином защищённом пространстве.':active?.membership.role==='student'?'Задания, решения и достижения — доступные только вам.':'Войдите через Google, чтобы продолжить работу с учебными материалами.'}</p>
+    <div className="actions">{active?.membership.role==='teacher'?<><Link className="workspace-primary" href="/#teacher-materials">Открыть редактор КТП ↗</Link><Link className="workspace-secondary" href="/curriculum">Мои темы</Link></>:active?.membership.role==='admin'?<Link className="workspace-primary" href="/admin/roster">Участники и назначения ↗</Link>:active?.membership.role==='student'?<Link className="workspace-primary" href="/assignments">Мои задания ↗</Link>:<Link className="workspace-primary" href="/#academy-access">Войти в кабинет ↗</Link>}</div>
+   </div><div className="workspace-art" aria-hidden="true">M<span>∑</span></div>
+  </section>
   <div className="warning"><b>Не для реальных данных детей до проверки безопасности.</b> Серверный пилот требует развёртывания, проверки RLS, соответствия требованиям хранения данных и резервного копирования. Публичный GitHub Pages не подключён к этому серверу.</div>
   {loading&&<p role="status">Проверка сеанса и ролей…</p>}
   {error&&<p className="error" role="alert">{error}</p>}
