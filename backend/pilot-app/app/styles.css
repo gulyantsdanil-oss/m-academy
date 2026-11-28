@@ -348,3 +348,26 @@ a:hover{color:#17459e}
 @media(max-width:750px){.home-header-inner{gap:10px}.home-stage{display:none}.mobile-nav-toggle{display:inline-flex;align-items:center;gap:8px}.inner-header .home-help-link{display:none}.inner-header .home-navigation{display:none}.inner-header .home-navigation.nav-open{display:block}.inner-header .home-navigation-inner{display:flex;flex-direction:column;gap:0;padding:10px 20px 18px;max-height:70vh;overflow-y:auto}.inner-header .home-nav-item{padding:12px}.inner-main{padding:28px 17px 70px}.math-grade-banner{margin:0 20px 10px;display:block}.math-grade-banner .math-cta{margin-top:22px}.explore-grades{grid-template-columns:repeat(2,minmax(0,1fr))}.explore-workshop{grid-template-columns:1fr;padding:60px 22px;gap:35px}.explore-body{padding:60px 22px}}
 @media(max-width:520px){.home-header-inner{min-height:67px;padding:10px 14px}.home-wordmark-text{font-size:19px}.home-wordmark-text small{font-size:9px}.home-logo{width:41px;height:41px;font-size:24px}.home-header-right{gap:7px}.home-header-right .home-logout{padding:9px 10px;font-size:11px}.mobile-nav-toggle{font-size:12px;padding:9px}.math-footer{grid-template-columns:1fr;padding:40px 22px}.math-footer small{grid-column:1}.math-grade-banner{margin:0 13px 6px;padding:28px 22px}.explore-grades{grid-template-columns:1fr}.explore-grade{min-height:95px}.explore-task{padding:20px}.explore-hero-inner{padding:65px 22px 75px}.explore-hero h1{letter-spacing:-1.5px}.explore-workshop h2,.explore-body h2{letter-spacing:-1px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Interactive geometry lab — complementary second mathematical experiment */
+.geometry-lab{background:#102c5d;color:#e3efff;scroll-margin-top:95px;padding:86px 24px}
+.geometry-lab-inner{max-width:1192px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:6%;align-items:center}
+.geometry-lab-visual{background:radial-gradient(ellipse at 45% 35%,#296cc766,#08224b 70%);border:1px solid #9cc6ff24;border-radius:26px;padding:20px;min-width:0;box-shadow:0 18px 55px #061a3e55}
+.geometry-figure svg{display:block;max-width:100%;width:100%;height:auto}
+.geometry-note{text-align:center;font-weight:750;color:#9ec9fa;font-size:14px;letter-spacing:.08em;margin:7px 0 4px}
+.geometry-lab-copy .math-eyebrow{color:#c6ffa4}
+.geometry-lab-copy h2{font-size:clamp(31px,4vw,49px);letter-spacing:-1.5px;line-height:1.13;margin:13px 0 20px;color:#fff}
+.geometry-lab-copy>p{color:#bed5f4;font-size:15px;line-height:1.85}
+.geometry-controls{margin:25px 0 19px}
+.geometry-controls label{display:flex;align-items:center;justify-content:space-between;margin:13px 0 8px;color:#e6f1ff;font-weight:800}
+.geometry-controls input{padding:0;width:100%;height:15px;accent-color:#c6ffa4;cursor:pointer}
+.geometry-controls output{color:#d6ffae;font-size:18px}
+.geometry-formula{border:1px solid #9cc6ff36;background:#ffffff10;border-radius:17px;padding:17px 23px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
+.geometry-formula span{font-size:13px;color:#bad5f7}
+.geometry-formula strong{font-size:38px;color:#d6ffae}
+.geometry-formula small{grid-column:1/-1;font-size:13px;color:#bbd3ee;margin-top:1px}
+.geometry-lab-copy .geometry-tip{color:#a9c6eb;font-size:12px;margin-top:19px}
+.explore-progress{background:#eaf3ff;color:#2456a1;border:1px solid #d1e3fa;border-radius:12px;padding:12px 14px;font-size:12px;margin:5px 0 15px}
+@media(max-width:830px){.geometry-lab-inner{grid-template-columns:1fr;gap:36px}.geometry-lab{padding:65px 22px}.geometry-lab-visual{max-width:650px;width:100%;margin:0 auto}.geometry-lab-copy{max-width:650px;margin:auto}}
+@media(max-width:480px){.geometry-lab{padding:50px 13px}.geometry-lab-visual{padding:7px}.geometry-formula{padding:13px 17px}.geometry-lab-copy h2{letter-spacing:-1px}}
