@@ -267,13 +267,13 @@ export function TeacherMaterials({
     <option value="">Новый документ</option>
     {docs.map(d=><option key={d.id} value={d.id}>{kind==='ksp'?d.topic:d.subject} · редакция {d.revision}</option>)}
    </select>
-   <section className="card">
+   {kind==='ktp'&&<section className="card">
     <h3>Импорт КТП из Excel (.xlsx / CSV / TSV)</h3>
     <p className="muted">Загрузите файл Excel .xlsx непосредственно или сохраните таблицу как CSV UTF-8. Читается первый лист Excel. Поддерживаются столбцы «Тема», «Часы», необязательные «Дата», «Цели обучения». Заголовки могут находиться во второй строке. Файл обрабатывается на устройстве, без автоматической отправки.</p>
     <label htmlFor="ktpCsvImport">Выбрать XLSX, CSV или TSV (до 2 МБ, максимум 1000 тем)</label>
     <input id="ktpCsvImport" type="file" accept=".xlsx,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/tab-separated-values" disabled={busy} onChange={e=>void importCsv(e)}/>
     {csvPreview>0&&<p className="success" role="status">В редакторе: {csvPreview} тем. Перед сохранением проверьте предмет, класс, часы и цели.</p>}
-   </section>
+   </section>}
    {kind==='ktp'&&<div className="card">
     <h3>Быстрый старт: пример КТП для 10 класса</h3>
     <p className="muted">Три учебные темы по тригонометрии. Пример не является официальным КТП и не сохраняется автоматически.</p>
