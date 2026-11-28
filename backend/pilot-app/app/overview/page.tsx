@@ -111,7 +111,7 @@ export default function OverviewPage(){
    <div className="teacher-workflow teacher-workflow-five">
     {([
      {href:'/classes',title:'01 · Мои классы',description:'Проверьте назначенные классы и предметы.',done:ownClasses.length>0,count:ownClasses.length},
-     {href:'/',title:'02 · Сохранить КТП',description:'Импортируйте Excel, проверьте и сохраните план.',done:snapshot.plans.length>0,count:snapshot.plans.length},
+     {href:'/#teacher-materials',title:'02 · Сохранить КТП',description:'Импортируйте Excel, проверьте и сохраните план.',done:snapshot.plans.length>0,count:snapshot.plans.length},
      {href:'/curriculum',title:'03 · Темы КТП',description:'Согласуйте и проверьте темы учебного плана.',done:snapshot.topics.length>0,count:snapshot.topics.length},
      {href:'/lessons',title:'04 · Конструктор урока',description:'Подготовьте и сохраните черновик урока.',done:snapshot.drafts.length>0,count:snapshot.drafts.length},
      {href:'/assignments',title:'05 · Задания',description:'Создайте задания, затем опубликуйте их для класса.',done:countPublished>0,count:countPublished}
