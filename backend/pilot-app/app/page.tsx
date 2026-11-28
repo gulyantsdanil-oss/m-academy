@@ -4,8 +4,9 @@ import Link from 'next/link';
 import type {User} from '@supabase/supabase-js';
 import {getSupabase} from '@/lib/supabase';
 import type {Membership,School,ClassRoom,TeacherAssignment,StudentEnrollment,Assignment,Ksp} from '@/lib/types';
-import {TeacherAssignmentBuilder} from '@/components/TeacherAssignmentBuilder';
-import {TeacherMaterials} from '@/components/TeacherMaterials';
+import dynamic from 'next/dynamic';
+const TeacherAssignmentBuilder=dynamic(()=>import('@/components/TeacherAssignmentBuilder').then(m=>m.TeacherAssignmentBuilder),{ssr:false,loading:()=> <p className="muted">Загружаем конструктор заданий…</p>});
+const TeacherMaterials=dynamic(()=>import('@/components/TeacherMaterials').then(m=>m.TeacherMaterials),{ssr:false,loading:()=> <p className="muted">Загружаем редактор КТП и КСП…</p>});
 import {MathLanding} from '@/components/MathLanding';
 
 const client=getSupabase();
