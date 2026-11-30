@@ -137,7 +137,9 @@ function prepareRestore(entries,source,revision=null){
  $("restoreSource").textContent=source==="cloud"?"Источник: облако, версия "+revision:"Источник: выбранный JSON-архив";
  $("restorePreview").hidden=false;
  showAudit(selected,"Проверка "+(source==="cloud"?"облака":"архива")+" перед выборочным восстановлением");
- show("Выберите наборы данных и нажмите «Восстановить выбранное». Никакие данные пока не заменены.");
+ const preview=previewSafeMerge(selected);
+ $("mergeSummary").textContent="Безопасное объединение: новых записей "+preview.added+", конфликтов "+preview.conflicts+".";
+ show("Можно восстановить целые наборы или безопасно добавить отсутствующие записи. Локальные материалы пока не изменены.");
  $("restorePreview").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function applyPreparedRestore(){
@@ -163,7 +165,76 @@ function applyPreparedRestore(){
   "✓ Восстановлено "+count+" наборов. Остальные локальные данные не менялись. Обновите страницы M-academy.",
   differences.length?"error":"ok");
 }
-function setBusy(v){busy=v;for(const id of ["login","logout","upload","download","backup","refresh","importBtn","restoreApply","restoreCancel"])$(id).disabled=v}
+/* Non-destructive record merge: only missing keys are imported.
+   Existing values and conflicting records are never overwritten. */
+function mergePlainMap(local,incoming){
+ if(!local||typeof local!=="object"||Array.isArray(local)||!incoming||typeof incoming!=="object"||Array.isArray(incoming))return {value:local,added:0,conflicts:1};
+ const merged={...local};let added=0,conflicts=0;
+ for(const [key,remote] of Object.entries(incoming)){
+  if(!Object.prototype.hasOwnProperty.call(local,key)){merged[key]=remote;added++}
+  else if(valueSignature(local[key])!==valueSignature(remote))conflicts++;
+ }
+ return {value:merged,added,conflicts};
+}
+function mergeJournal(local,incoming){
+ if(!local||typeof local!=="object"||Array.isArray(local)||!incoming||typeof incoming!=="object"||Array.isArray(incoming))return {value:local,added:0,conflicts:1};
+ const merged={...local};let added=0,conflicts=0;
+ for(const [planKey,remotePlan] of Object.entries(incoming)){
+  if(!Object.prototype.hasOwnProperty.call(local,planKey)){merged[planKey]=remotePlan;added++;continue}
+  const localPlan=local[planKey];
+  if(!remotePlan||typeof remotePlan!=="object"||!localPlan||typeof localPlan!=="object"||Array.isArray(remotePlan)||Array.isArray(localPlan)){if(valueSignature(remotePlan)!==valueSignature(localPlan))conflicts++;continue}
+  const oldRows=localPlan.items,newRows=remotePlan.items;
+  if(!oldRows||!newRows||typeof oldRows!=="object"||typeof newRows!=="object"||Array.isArray(oldRows)||Array.isArray(newRows)){
+   if(valueSignature(remotePlan)!==valueSignature(localPlan))conflicts++;continue;
+  }
+  const result=mergePlainMap(oldRows,newRows);
+  if(result.added){merged[planKey]={...localPlan,items:result.value};added+=result.added}
+  conflicts+=result.conflicts;
+ }
+ return {value:merged,added,conflicts};
+}
+function mergeDataset(key,local,remote){
+ if(local===undefined)return {value:remote,added:1,conflicts:0};
+ if(valueSignature(local)===valueSignature(remote))return {value:local,added:0,conflicts:0};
+ if(key==="m-academy-ktp-journal-v1")return mergeJournal(local,remote);
+ if(key==="m-academy-teacher-classes-v1"||key==="m-academy-ksp-teacher-profile-v1")
+  return {value:local,added:0,conflicts:1}; // arrays and profile are not safe to merge by index
+ return mergePlainMap(local,remote);
+}
+function previewSafeMerge(entries){
+ const proposed={},stats=[];
+ for(const [key,incoming] of Object.entries(entries)){
+  if(!keys.includes(key))continue;
+  const localRaw=localStorage.getItem(key),local=localRaw===null?undefined:safeJson(localRaw);
+  if(localRaw!==null&&local===undefined){stats.push({key,added:0,conflicts:1});continue}
+  const result=mergeDataset(key,local,incoming);
+  if(result.added>0)proposed[key]=result.value;
+  stats.push({key,added:result.added,conflicts:result.conflicts});
+ }
+ return {proposed,stats,added:stats.reduce((n,x)=>n+x.added,0),conflicts:stats.reduce((n,x)=>n+x.conflicts,0)};
+}
+function applySafeMerge(){
+ if(!pendingRestore){show("Сначала выберите облако или JSON-архив.","error");return}
+ const selectedKeys=[...document.querySelectorAll('input[data-restore-choice="1"]:checked')].map(x=>x.value);
+ if(!selectedKeys.length){show("Выберите наборы для объединения.");return}
+ const selected=Object.fromEntries(selectedKeys.map(k=>[k,pendingRestore.entries[k]]));
+ const preview=previewSafeMerge(selected);
+ $("mergeSummary").textContent="Новых записей: "+preview.added+"; конфликтующих: "+preview.conflicts+" (останутся без изменений).";
+ if(!preview.added){show("Новых записей не найдено. Все существующие данные оставлены без изменений.","info");return}
+ if(!confirm("Добавить "+preview.added+" отсутствующих записей? "+preview.conflicts+" конфликтующих записей останутся без изменений. Перед переносом будет скачан JSON-архив текущих данных."))return;
+ // Recalculate immediately before committing; never reuse an old plan.
+ const fresh=previewSafeMerge(selected);
+ backupJson();
+ const changed=restoreEntries(fresh.proposed);
+ const problems=Object.entries(fresh.proposed).filter(([k,v])=>valueSignature(safeJson(localStorage.getItem(k)))!==valueSignature(v));
+ if(pendingRestore.source==="cloud"&&user)localStorage.removeItem(storageState(user.id));
+ pendingRestore=null;$("restorePreview").hidden=true;
+ showAudit(collect(),"Данные после безопасного объединения");render();
+ show(problems.length?"⚠ Обнаружены расхождения после объединения: "+problems.map(x=>x[0]).join(", "):
+  "✓ Добавлено "+fresh.added+" записей в "+changed+" наборах. Конфликтующих записей: "+fresh.conflicts+". Существующие записи не заменялись.",
+  problems.length?"error":"ok");
+}
+function setBusy(v){busy=v;for(const id of ["login","logout","upload","download","backup","refresh","importBtn","restoreApply","restoreCancel","mergeApply"])$(id).disabled=v}
 async function withBusy(fn){if(busy)return;setBusy(true);try{await fn()}catch(e){show("Ошибка: "+(e?.message||String(e)),"error")}finally{setBusy(false)}}
 function render(){
  $("loginPanel").hidden=!!user;$("syncPanel").hidden=!user;$("logout").hidden=!user;
@@ -224,6 +295,7 @@ $("refresh").addEventListener("click",()=>withBusy(async()=>{await refresh();sho
 $("backup").addEventListener("click",()=>{backupJson();show("Локальная резервная копия подготовлена для скачивания.")});
 $("importBtn").addEventListener("click",()=>{if(!busy)$("importFile").click()});
 $("restoreApply").addEventListener("click",()=>withBusy(async()=>applyPreparedRestore()));
+$("mergeApply").addEventListener("click",()=>withBusy(async()=>applySafeMerge()));
 $("restoreCancel").addEventListener("click",()=>{pendingRestore=null;$("restorePreview").hidden=true;show("Восстановление отменено. Локальные данные не изменены.")});
 $("importFile").addEventListener("change",event=>{const file=event.target.files?.[0];event.target.value="";if(file)withBusy(()=>importArchive(file))});
 async function init(){
