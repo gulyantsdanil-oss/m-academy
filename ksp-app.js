@@ -22,7 +22,7 @@ function exactKtpLesson(params){
   const match=date.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d{2})$/);
   const iso=match?match[3]+"-"+match[2].padStart(2,"0")+"-"+match[1].padStart(2,"0"):date;
   const isDate=/^20\d{2}-\d{2}-\d{2}$/.test(iso)&&!Number.isNaN(Date.parse(iso))&&new Date(iso+"T00:00:00Z").toISOString().slice(0,10)===iso;
-  return {grade:String(p.grade||""),subject:String(p.subject||""),year:String(p.year||""),row:{num:r.num||index+1,topic:r.topic,goals:String(r.goals||""),section:String(item.section||r.section||"")},index,ktpDate:isDate?iso:""};
+  return {grade:String(p.grade||""),subject:String(p.subject||""),year:String(p.year||""),row:{num:r.num||index+1,topic:r.topic,goals:String(r.goals||""),section:String(item.section||r.section||"")},index,planKey:key,rowIndex:index,ktpDate:isDate?iso:""};
  }catch{return null}
 }
 function getLesson(){
@@ -241,7 +241,7 @@ function initialize(){
  renderEditor();translate();renderDocument();loadIncomingTasks();
  autoSaveEnabled=true;
 }
-function planStorageKey(){return[ $("grade").value.trim(),$("topic").value.trim(),getLesson()?.subject||""].join("::")}
+function planStorageKey(){const lesson=getLesson();if(lesson?.planKey&&Number.isInteger(lesson.rowIndex))return "ktp-row::"+encodeURIComponent(lesson.planKey)+"::"+lesson.rowIndex;return[ $("grade").value.trim(),$("topic").value.trim(),lesson?.subject||""].join("::")}
 function autoDraftKey(){return planStorageKey()}
 function readAutoDraft(){
  try{const all=JSON.parse(localStorage.getItem(AUTO_DRAFT_KEY)||"{}");return all&&typeof all==="object"&&!Array.isArray(all)?all:{}}catch{return {}}
@@ -308,7 +308,11 @@ function renderDocument(){
 function savePlan(){
  try{
   const data=JSON.parse(localStorage.getItem("m-academy-ksp-v1")||"{}");
-  data[planStorageKey()]={fields:fields(),phases:phases.map(p=>({...p})),modified:new Date().toISOString()};
+  const lesson=getLesson(),details={fields:fields(),phases:phases.map(p=>({...p})),modified:new Date().toISOString()};
+  if(lesson?.year)details.year=lesson.year;
+  if(lesson?.subject)details.subject=lesson.subject;
+  if(lesson?.planKey&&Number.isInteger(lesson.rowIndex))details.ktpRef={planKey:lesson.planKey,rowIndex:lesson.rowIndex};
+  data[planStorageKey()]=details;
   localStorage.setItem("m-academy-ksp-v1",JSON.stringify(data));
   if(autoSaveTimer){clearTimeout(autoSaveTimer);autoSaveTimer=null}
   try{const drafts=readAutoDraft();delete drafts[planStorageKey()];localStorage.setItem(AUTO_DRAFT_KEY,JSON.stringify(drafts))}catch{}
