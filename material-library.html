@@ -55,6 +55,7 @@ function translate(){const t=text[lang];document.documentElement.lang=lang==="kk
 $("search").addEventListener("input",render);for(const id of ["grade","year","type"])$(id).addEventListener("change",render);
 $("refresh").addEventListener("click",load);$("language").addEventListener("click",()=>{lang=lang==="ru"?"kk":"ru";try{localStorage.setItem("m-academy-lang",lang)}catch{}translate()});
 $("export").addEventListener("click",()=>{const safeRows=rows.map(r=>({kind:r.kind,grade:r.grade,year:r.year,subject:r.subject,topic:r.topic}));const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),type:"metadata-only",rows:safeRows},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="m-academy-library-index.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+const initialType=new URLSearchParams(location.search).get("type");if(["ksp","draft"].includes(initialType))$("type").value=initialType;
 load();translate();
 })();
 </script></body></html>
