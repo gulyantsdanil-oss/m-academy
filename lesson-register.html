@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Реестр уроков M-academy: КТП, КСП, задания и подготовка в одном локальном пространстве."><title>M-academy · Реестр уроков учителя</title>
+<style>
+:root{--dark:#29243f;--violet:#7965d7;--line:#e7e2f5;--text:#211d37;--muted:#6d6780;--bg:#f7f6fd}*{box-sizing:border-box}body{font:15px/1.55 Inter,system-ui,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--text)}a{text-decoration:none;color:inherit}button,input,textarea,select{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #a998fb;outline-offset:3px}.wrap{max-width:1260px;padding:0 22px;margin:auto}.top{background:#29243f;color:white}.top .wrap{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;min-height:70px}.brand{font-size:24px;font-weight:850}.brand b{color:#b9a8ff}.nav{display:flex;gap:9px;flex-wrap:wrap}.nav a,.nav button{background:#ffffff15;border:1px solid #ffffff38;color:white;border-radius:10px;padding:9px 13px;font-size:13px}.hero{background:radial-gradient(ellipse at 81% 100%,#68529d,transparent 56%),linear-gradient(110deg,#29243f,#382b52);color:white;padding:39px 0 43px}.eyebrow{color:#c5b7ff;font-weight:800;letter-spacing:1.8px;font-size:11px}h1{font-size:clamp(32px,4vw,51px);line-height:1.13;letter-spacing:-1.5px;margin:10px 0}.hero p{max-width:830px;color:#ddd5f1;font-size:16px;margin:10px 0}.main{padding-top:25px;padding-bottom:70px}.panel{padding:22px;background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 8px 26px #33234e0b}.filters{display:grid;grid-template-columns:1fr 1.3fr 2fr 1.1fr;gap:14px}.field label{display:block;font-size:12px;font-weight:750;color:#655c78;margin-bottom:7px}.field select,.field textarea,.field input{width:100%;background:white;border:1px solid #dcd4f0;color:#29233b;border-radius:11px;padding:11px;min-height:44px}.field textarea{min-height:90px;resize:vertical}.field select:disabled{opacity:.5}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 0}.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;background:#eee9ff;border:1px solid #d9d1fa;color:#5743ad;border-radius:11px;font-size:13px;font-weight:750}.btn.primary{background:#7863d5;border-color:#7863d5;color:#fff}.btn:hover{filter:brightness(.97)}.status{color:#6d6480;font-size:12px}.workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(310px,.8fr);gap:18px;margin-top:18px}.titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}.titlebar h2{font-size:22px;letter-spacing:-.45px;margin:0}.titlebar small{color:var(--muted)}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{border:1px solid #ebe6f9;background:#fbfaff;border-radius:15px;padding:16px;min-height:147px}.tile h3{margin:0 0 9px;font-size:16px}.tile p{font-size:12px;color:#6c667b;margin:0 0 12px;line-height:1.6}.flag{display:inline-block;background:#eae5ff;border-radius:30px;padding:4px 9px;color:#6247b4;font-weight:800;font-size:11px;margin-bottom:10px}.flag.missing{background:#f1f0f5;color:#6e6b7b}.links{display:flex;flex-wrap:wrap;gap:8px}.links a{display:inline-flex;padding:7px 10px;background:#eee9ff;color:#5844a9;font-weight:800;font-size:12px;border-radius:9px}.summary{background:#f6f3ff;border-radius:14px;padding:15px;margin-top:16px;font-size:13px;color:#5f5677;line-height:1.7}.summary strong{color:#463a7a}.check{display:grid;gap:11px;margin-top:15px}.check label{display:flex;gap:10px;align-items:center;font-size:13px}.check input{accent-color:#7965d7;width:18px;height:18px}.meter{height:9px;background:#e8e4f5;border-radius:99px;overflow:hidden;margin:15px 0 6px}.meter>div{height:100%;background:#7965d7;width:0;transition:width .2s}.notice{font-size:12px;color:#766c88;line-height:1.7;margin-top:15px}.foot{border-top:1px solid var(--line);padding:20px 0;color:#766f85;font-size:12px}@media(max-width:960px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:1fr}}@media(max-width:540px){.wrap{padding:0 13px}.filters,.tiles{grid-template-columns:1fr}.panel{padding:16px}.top .wrap{padding-top:12px;padding-bottom:12px}.hero{padding:31px 0}}
+</style><link rel="stylesheet" href="./academy-theme.css"></head>
+<body data-ma-page="lesson-register">
+<header class="top"><div class="wrap"><a class="brand" href="./index.html"><b>M</b>-academy</a><nav class="nav"><a href="./teacher-route.html">Маршрут учителя</a><a href="./material-library.html">Библиотека</a><a href="./teacher-hub.html">Центр учителя</a></nav></div></header>
+<section class="hero"><div class="wrap"><div class="eyebrow">M-ACADEMY · LESSON REGISTER</div><h1>Единый реестр уроков</h1><p>Выбирайте конкретную тему и учебный год, просматривайте связи с КТП и КСП, отмечайте готовность заданий и фиксируйте рабочие заметки.</p></div></section>
+<main class="wrap main"><section class="panel"><div class="filters">
+<div class="field"><label for="grade">Класс</label><select id="grade"></select></div>
+<div class="field"><label for="course">Предмет и программа</label><select id="course"></select></div>
+<div class="field"><label for="topic">Тема урока</label><select id="topic"></select></div>
+<div class="field"><label for="year">Учебный год</label><select id="year"><option>2026–2027</option><option>2027–2028</option><option>2025–2026</option></select></div></div>
+<div class="bar"><span class="status" id="selection">Выберите тему для просмотра связей.</span><div class="links"><a href="./teacher-route.html" id="route">Маршрут подготовки →</a><a href="./lesson.html" id="lesson">Открыть учебный урок →</a></div></div></section>
+<div class="workspace"><section class="panel"><div class="titlebar"><h2>Материалы урока</h2><small>Совпадение определяется по сохранённым данным</small></div>
+<div class="tiles"><article class="tile"><span class="flag missing" id="ktpFlag">Не найдено</span><h3>01 · КТП</h3><p id="ktpDetail">Ищем план с тем же классом, предметом и годом, содержащий выбранную тему.</p><div class="links"><a href="./ktp-import.html" id="ktpLink">Импорт КТП →</a><a href="./material-library.html">Библиотека</a></div></article>
+<article class="tile"><span class="flag missing" id="kspFlag">Не найдено</span><h3>02 · КСП</h3><p id="kspDetail">Проверяем сохранённые планы и автосохранённые черновики с той же темой и классом.</p><div class="links"><a href="./ksp.html" id="kspLink">Открыть КСП →</a></div></article>
+<article class="tile"><span class="flag missing" id="taskFlag">Нет отметки</span><h3>03 · Задания</h3><p id="taskDetail">Отметьте подготовку после проверки задания и ключей. Генератор работает не для всех тем.</p><div class="links"><a href="./tasks.html" id="taskLink">Банк заданий →</a><a href="./multivariant.html">Варианты</a></div></article>
+<article class="tile"><span class="flag missing" id="liveFlag">Нет отметки</span><h3>04 · Урок</h3><p id="liveDetail">Подготовьте показ для класса через банк заданий и режим проектора.</p><div class="links"><a href="./classroom.html">Lesson Live →</a><a href="./workspace.html#studio" id="studioLink">Lesson Studio</a></div></article></div>
+<div class="summary" id="summary">Статус отражает только наличие локальных записей и отметки учителя. Это не проверка содержания и соответствия учебной программе.</div></section>
+<aside class="panel"><div class="titlebar"><h2>Подготовка урока</h2><small id="saved">Локальный черновик</small></div>
+<div class="field"><label for="notes">Рабочие заметки (без персональных данных)</label><textarea id="notes" maxlength="1500" placeholder="Например, подготовить раздаточный материал и критерии оценивания"></textarea></div>
+<div class="check"><label><input type="checkbox" id="readyKtp">КТП проверен учителем</label><label><input type="checkbox" id="readyKsp">КСП проверен учителем</label><label><input type="checkbox" id="readyTasks">Задания и ответы проверены</label><label><input type="checkbox" id="readyLive">Материалы готовы к показу</label></div>
+<div class="meter"><div id="fill"></div></div><p class="status" id="progress">0 из 4 этапов</p><div class="bar"><button class="btn primary" id="save" type="button">Сохранить заметки и отметки</button><button class="btn" id="clear" type="button">Очистить отметки</button></div>
+<p class="notice">Данные реестра хранятся только в этом браузере. Существующие КТП и КСП не изменяются. Не указывайте ФИО и другие персональные данные учащихся.</p></aside></div></main>
+<footer class="foot"><div class="wrap">M-academy · Реестр уроков · Локальный прототип без серверной авторизации</div></footer>
+<script src="./curriculum-data.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),courses=window.MAcademyCurriculum||[],KEY="m-academy-lesson-register-v1";
+const keys={ktp:"m-academy-ktp-v1",ksp:"m-academy-ksp-v1",draft:"m-academy-ksp-autodraft-v1"};
+const readJSON=key=>{try{const data=JSON.parse(localStorage.getItem(key)||"{}");return data&&typeof data==="object"&&!Array.isArray(data)?data:{}}catch{return {}}};
+const norm=v=>String(v??"").trim().toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/\s+/g," ");
+let saved=readJSON(KEY);
+function options(node,rows,selected){node.replaceChildren();for(const [value,label] of rows){const op=document.createElement("option");op.value=String(value);op.textContent=label;node.append(op)}if(selected!==undefined&&[...node.options].some(op=>op.value===String(selected)))node.value=String(selected)}
+const gradeValues=[...new Set(courses.map(c=>c.grade))].sort((a,b)=>a-b);options($("grade"),gradeValues.map(g=>[g,g+" класс"]));
+const params=new URLSearchParams(location.search),initialCi=Number(params.get("maCourse")),initialTi=Number(params.get("maTopic"));
+if(Number.isInteger(initialCi)&&courses[initialCi])$("grade").value=String(courses[initialCi].grade);
+function fillCourses(target){const available=courses.map((c,i)=>({c,i})).filter(x=>String(x.c.grade)===$("grade").value);options($("course"),available.map(({c,i})=>[i,c.subjectRu+(c.profile?" · "+c.profile.toUpperCase():"")]),target)}
+function fillTopics(target){const c=courses[Number($("course").value)];options($("topic"),(c?.topics||[]).map((t,i)=>[i,t]),target)}
+fillCourses(Number.isInteger(initialCi)?initialCi:undefined);fillTopics(Number.isInteger(initialTi)?initialTi:undefined);
+function selected(){const ci=Number($("course").value),ti=Number($("topic").value),c=courses[ci];if(!c||String(c.grade)!==$("grade").value||!c.topics?.[ti])return null;return {ci,ti,grade:String(c.grade),subject:c.subject,profile:c.profile||"",topic:c.topics[ti],year:$("year").value}}
+function itemKey(s){return [s.year,s.ci,s.ti].join("::")}
+function link(s,path,extra={}){const p=new URLSearchParams({grade:s.grade,subject:s.subject,profile:s.profile,topic:s.topic,maCourse:String(s.ci),maTopic:String(s.ti),...extra});return "./"+path+".html?"+p.toString()}
+function updateLinks(s){$("route").href="./teacher-route.html?maCourse="+s.ci+"&maTopic="+s.ti;$("lesson").href="./lesson.html?course="+s.ci+"&topic="+s.ti;$("ktpLink").href=link(s,"ktp-import");$("kspLink").href=link(s,"ksp");$("taskLink").href=link(s,"tasks");$("studioLink").href=link(s,"workspace",{source:"catalog",view:"studio"})+"#studio"}
+function findKtp(s){
+ const plans=readJSON(keys.ktp);let matchingPlans=0,matchingRows=0;
+ for(const p of Object.values(plans)){if(!p||typeof p!=="object"||Array.isArray(p)||!Array.isArray(p.rows))continue;
+ if(String(p.grade||"")!==s.grade||p.subject!==s.subject||norm(p.year)!==norm(s.year))continue;
+ matchingPlans++;matchingRows+=p.rows.filter(row=>norm(row?.topic)===norm(s.topic)).length;
+ }
+ return {matchingPlans,matchingRows}
+}
+function findKsp(s){
+ const found={saved:0,draft:0,unknownYear:0};
+ for(const kind of ["ksp","draft"])for(const [key,p] of Object.entries(readJSON(keys[kind]))){
+ const f=p?.fields;if(!f||typeof f!=="object"||String(f.grade||"")!==s.grade||norm(f.topic)!==norm(s.topic))continue;
+ const explicitYear=p.year||p.schoolYear||f.schoolYear||f.academicYear||"";
+ if(explicitYear&&norm(explicitYear)!==norm(s.year))continue;
+ if(explicitYear)found[kind==="ksp"?"saved":"draft"]++;
+ else found.unknownYear++;
+ }
+ return found
+}
+function flag(id,on,yes,no){const e=$(id);e.textContent=on?yes:no;e.classList.toggle("missing",!on)}
+function writeState(){const s=selected();if(!s)return;const value={notes:$("notes").value.slice(0,1500),checks:["readyKtp","readyKsp","readyTasks","readyLive"].map(id=>$(id).checked),updated:new Date().toISOString()};saved[itemKey(s)]=value;try{localStorage.setItem(KEY,JSON.stringify(saved));$("saved").textContent="Сохранено локально"}catch{$("saved").textContent="Не удалось сохранить"}}
+function render(){
+ const s=selected();if(!s)return;
+ updateLinks(s);$("selection").textContent=s.grade+" класс · "+s.topic+" · "+s.year;
+ const a=findKtp(s),b=findKsp(s),record=saved[itemKey(s)]||{};
+ flag("ktpFlag",a.matchingRows>0,"Найдено совпадение","Совпадение не найдено");
+ $("ktpDetail").textContent=a.matchingRows?("Найдено совпадений по теме: "+a.matchingRows+". Планов выбранного года: "+a.matchingPlans+"."):("Планов этого года по предмету: "+a.matchingPlans+". Точное совпадение темы не найдено.");
+ flag("kspFlag",b.saved+b.draft>0,"Есть запись с годом","Без подтверждённого года");
+ $("kspDetail").textContent="Сохранённых КСП с указанным годом: "+b.saved+"; черновиков: "+b.draft+"; совпадений без года: "+b.unknownYear+". Последние не привязаны к выбранному году.";
+ $("notes").value=typeof record.notes==="string"?record.notes:"";
+ for(const [i,id] of ["readyKtp","readyKsp","readyTasks","readyLive"].entries())$(id).checked=record.checks?.[i]===true;
+ $("saved").textContent=record.updated?"Сохранено: "+new Date(record.updated).toLocaleDateString("ru-RU"):"Локальный черновик";
+ displayChecks();
+}
+function displayChecks(){const n=["readyKtp","readyKsp","readyTasks","readyLive"].filter(id=>$(id).checked).length;$("fill").style.width=n*25+"%";$("progress").textContent=n+" из 4 этапов";
+ flag("taskFlag",$("readyTasks").checked,"Проверено учителем","Нет отметки");
+ flag("liveFlag",$("readyLive").checked,"Подготовлено учителем","Нет отметки");
+}
+$("grade").addEventListener("change",()=>{fillCourses();fillTopics();render()});$("course").addEventListener("change",()=>{fillTopics();render()});for(const id of ["topic","year"])$(id).addEventListener("change",render);
+for(const id of ["readyKtp","readyKsp","readyTasks","readyLive"])$(id).addEventListener("change",displayChecks);
+$("save").addEventListener("click",writeState);
+$("clear").addEventListener("click",()=>{if(!confirm("Очистить заметки и отметки этого урока? Исходные КТП и КСП не затрагиваются."))return;$("notes").value="";for(const id of ["readyKtp","readyKsp","readyTasks","readyLive"])$(id).checked=false;writeState();render()});
+render();
+})();
+</script></body></html>
