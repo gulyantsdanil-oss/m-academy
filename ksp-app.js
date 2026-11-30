@@ -108,7 +108,7 @@ function subjectReadyTemplate(){
  ]};
 }
 function fillSubjectTemplate(){
- const sample=subjectReadyTemplate();
+ const sample=subjectReadyTemplate()||window.MAcademyKspContent?.template($("topic").value,lang);
  const msg=$("subjectFillStatus");
  if(!sample){msg.textContent=lang==="ru"?"Для этой темы пока нет проверенного предметного шаблона. Общие графы можно редактировать вручную.":"Бұл тақырыпқа дайын тексерілген үлгі жоқ. Бағандарды қолмен толтыруға болады.";return}
  const hasExisting=phases.some((p,i)=>p.teacher&&p.teacher!==stageGuidance(i)?.teacher);
@@ -117,7 +117,7 @@ function fillSubjectTemplate(){
  if(!$("objectives").value.trim())$("objectives").value=sample.objectives;
  phases=sample.phases.map((entries,i)=>({title:phases[i]?.title||createPhase(i).title,minutes:phases[i]?.minutes??createPhase(i).minutes,teacher:entries[0],student:entries[1],evaluation:entries[2],resources:entries[3]}));
  renderEditor();renderDocument();
- msg.textContent=lang==="ru"?"Предметное содержание добавлено. Проверьте цели обучения по официальной программе и сохраните КСП.":"Пән мазмұны қосылды. Оқу мақсаттарын ресми бағдарламамен тексеріп, ҚМЖ-ны сақтаңыз.";
+ msg.textContent=lang==="ru"?"Примерные задания и критерии добавлены. Проверьте соответствие теме, уровню класса и официальным целям обучения перед использованием. Сохраните КСП.":"Үлгі тапсырмалар мен критерийлер қосылды. Тақырыпқа және оқу бағдарламасына сәйкестігін тексеріңіз.";
 }
 $("subjectFill").addEventListener("click",fillSubjectTemplate);
 let importedTasks=null;
