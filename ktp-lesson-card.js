@@ -21,7 +21,7 @@ for(const [value,label] of Object.entries(labels)){const opt=document.createElem
 $("ktpCardHeading").textContent=topic;$("ktpCardContext").textContent=[grade,plan.subjectLabel||subject,year,"№ "+(entry.num||index+1),String(entry.hours||"1")+" ч."].join(" · ");
 $("ktpCardGoals").textContent=String(entry.goals||"").trim()||"Цели обучения в исходной строке не указаны.";
 function links(){
- const params=new URLSearchParams({grade,subject,topic,from:"ktp-lesson"});
+ const params=new URLSearchParams({grade,subject,topic,plan:planKey,row:String(index),from:"ktp-lesson"});
  $("ktpCardKsp").href="./ksp.html?"+params.toString();
  $("ktpCardTasks").href="./tasks.html?"+params.toString();
  $("ktpCardJournal").href="./ktp-journal.html?plan="+encodeURIComponent(planKey);
