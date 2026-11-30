@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const URL="https://ohwjlvcahzjktdqgridm.supabase.co";
+const SUPABASE_URL="https://ohwjlvcahzjktdqgridm.supabase.co";
 const KEY="sb_publishable_c4P_s3L5hlyZIGVgQ7I8zQ_G0zFIwSP";
 const SCHEMA=1;
 const STORE=[
@@ -20,7 +20,7 @@ const STORE=[
 const keys=STORE.map(x=>x[0]);
 const root=window.supabase;
 if(!root?.createClient){$("status").textContent="Не удалось загрузить библиотеку Supabase. Проверьте подключение к интернету.";return}
-const client=root.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
+const client=root.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
 let user=null,busy=false,cloud=null;
 const storageState=uid=>"m-academy-sync-revision-v1::"+uid;
 const show=(msg,kind="info")=>{$("status").textContent=msg;$("status").dataset.kind=kind};
