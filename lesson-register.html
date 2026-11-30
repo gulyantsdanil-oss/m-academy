@@ -32,6 +32,7 @@ const $=id=>document.getElementById(id),courses=window.MAcademyCurriculum||[],KE
 const keys={ktp:"m-academy-ktp-v1",ksp:"m-academy-ksp-v1",draft:"m-academy-ksp-autodraft-v1"};
 const readJSON=key=>{try{const data=JSON.parse(localStorage.getItem(key)||"{}");return data&&typeof data==="object"&&!Array.isArray(data)?data:{}}catch{return {}}};
 const norm=v=>String(v??"").trim().toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/\s+/g," ");
+const normYear=v=>norm(v).replace(/[–—−/]/g,"-");
 let saved=readJSON(KEY);
 function options(node,rows,selected){node.replaceChildren();for(const [value,label] of rows){const op=document.createElement("option");op.value=String(value);op.textContent=label;node.append(op)}if(selected!==undefined&&[...node.options].some(op=>op.value===String(selected)))node.value=String(selected)}
 const gradeValues=[...new Set(courses.map(c=>c.grade))].sort((a,b)=>a-b);options($("grade"),gradeValues.map(g=>[g,g+" класс"]));
@@ -47,7 +48,7 @@ function updateLinks(s){$("route").href="./teacher-route.html?maCourse="+s.ci+"&
 function findKtp(s){
  const plans=readJSON(keys.ktp);let matchingPlans=0,matchingRows=0;
  for(const p of Object.values(plans)){if(!p||typeof p!=="object"||Array.isArray(p)||!Array.isArray(p.rows))continue;
- if(String(p.grade||"")!==s.grade||p.subject!==s.subject||norm(p.year)!==norm(s.year))continue;
+ if(String(p.grade||"")!==s.grade||p.subject!==s.subject||normYear(p.year)!==normYear(s.year))continue;
  matchingPlans++;matchingRows+=p.rows.filter(row=>norm(row?.topic)===norm(s.topic)).length;
  }
  return {matchingPlans,matchingRows}
@@ -57,7 +58,7 @@ function findKsp(s){
  for(const kind of ["ksp","draft"])for(const [key,p] of Object.entries(readJSON(keys[kind]))){
  const f=p?.fields;if(!f||typeof f!=="object"||String(f.grade||"")!==s.grade||norm(f.topic)!==norm(s.topic))continue;
  const explicitYear=p.year||p.schoolYear||f.schoolYear||f.academicYear||"";
- if(explicitYear&&norm(explicitYear)!==norm(s.year))continue;
+ if(explicitYear&&normYear(explicitYear)!==normYear(s.year))continue;
  if(explicitYear)found[kind==="ksp"?"saved":"draft"]++;
  else found.unknownYear++;
  }
