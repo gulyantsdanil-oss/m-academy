@@ -184,6 +184,9 @@ function initialize(){
   if(previous&&previous.fields){for(const [id,v] of Object.entries(previous.fields)){if(sourceFields.includes(id))$(id).value=v}phases=previous.phases||phases}
  }catch{}
  restoreAutoDraft(previous);
+ // Existing user-entered values take precedence; fill only missing statutory fields from the exact KTP row.
+ if(lesson?.ktpDate&&!$("date").value)$("date").value=lesson.ktpDate;
+ if(lesson?.row?.goals&&!$("learning").value.trim())$("learning").value=lesson.row.goals;
  fillGuidance();
  renderEditor();translate();renderDocument();loadIncomingTasks();
  autoSaveEnabled=true;
