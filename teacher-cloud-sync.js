@@ -20,7 +20,7 @@ const STORE=[
 const keys=STORE.map(x=>x[0]);
 const root=window.supabase;
 const client=root?.createClient?root.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}}):null;
-let user=null,busy=false,cloud=null;
+let user=null,busy=false,cloud=null,pendingRestore=null;
 const storageState=uid=>"m-academy-sync-revision-v1::"+uid;
 const show=(msg,kind="info")=>{$("status").textContent=msg;$("status").dataset.kind=kind};
 const safeJson=value=>{try{return JSON.parse(value)}catch{return undefined}};
@@ -118,18 +118,51 @@ function restoreEntries(entries){
 async function importArchive(file){
  if(!file)return;
  if(file.size>5500000)throw new Error("Размер архива превышает 5,5 МБ.");
- const raw=await file.text(),doc=safeJson(raw);
- const selected=validatedEntries(doc),replaced=Object.keys(selected).filter(key=>localStorage.getItem(key)!==null);
- showAudit(selected,"Проверка выбранного архива до восстановления");
- const message="Восстановить "+Object.keys(selected).length+" наборов из выбранного файла? "+replaced.length+" существующих наборов будут заменены. Перед заменой браузер скачает архив текущих данных. Продолжить?";
- if(!confirm(message))return;
- backupJson();
- const n=restoreEntries(selected);
- const differences=compareAudit(selected,collect());
- showAudit(collect(),"Проверка данных после восстановления");
- render();show(differences.length?"⚠ Восстановление завершено, но проверка обнаружила различия: "+differences.slice(0,3).join("; "):"✓ Из архива восстановлено "+n+" наборов. Сводные показатели КТП совпадают. Перезагрузите страницы M-academy.",differences.length?"error":"ok");
+ const raw=await file.text(),doc=safeJson(raw),entries=validatedEntries(doc);
+ prepareRestore(entries,"archive");
 }
-function setBusy(v){busy=v;for(const id of ["login","logout","upload","download","backup","refresh","importBtn"])$(id).disabled=v}
+function valueSignature(v){return JSON.stringify(v)}
+function prepareRestore(entries,source,revision=null){
+ const selected=validatedEntries({version:SCHEMA,entries});
+ pendingRestore={entries:selected,source,revision};
+ const holder=$("restoreOptions");holder.replaceChildren();
+ for(const [key,data] of Object.entries(selected)){
+  const localRaw=localStorage.getItem(key),old=localRaw===null?undefined:safeJson(localRaw);
+  const state=old===undefined?"Нет на устройстве":valueSignature(old)===valueSignature(data)?"Совпадает":"Отличается";
+  const row=document.createElement("label");row.style.cssText="display:flex;align-items:center;gap:10px;border:1px solid #e3ddf4;border-radius:10px;padding:10px;margin:7px 0;cursor:pointer";
+  const cb=document.createElement("input");cb.type="checkbox";cb.value=key;cb.checked=state!=="Совпадает";cb.dataset.restoreChoice="1";
+  const description=document.createElement("span");description.textContent=(STORE.find(item=>item[0]===key)?.[1]||key)+" — "+state;
+  row.append(cb,description);holder.append(row);
+ }
+ $("restoreSource").textContent=source==="cloud"?"Источник: облако, версия "+revision:"Источник: выбранный JSON-архив";
+ $("restorePreview").hidden=false;
+ showAudit(selected,"Проверка "+(source==="cloud"?"облака":"архива")+" перед выборочным восстановлением");
+ show("Выберите наборы данных и нажмите «Восстановить выбранное». Никакие данные пока не заменены.");
+ $("restorePreview").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function applyPreparedRestore(){
+ if(!pendingRestore){show("Сначала выберите источник данных.","error");return}
+ const chosen=[...document.querySelectorAll('input[data-restore-choice="1"]:checked')].map(x=>x.value);
+ if(!chosen.length){show("Нет выбранных наборов для восстановления.");return}
+ const entries=Object.fromEntries(chosen.map(key=>[key,pendingRestore.entries[key]]));
+ const overwritten=chosen.filter(key=>localStorage.getItem(key)!==null);
+ const complete=chosen.length===Object.keys(pendingRestore.entries).length;
+ const prompt="Восстановить "+chosen.length+" наборов? "+overwritten.length+" существующих наборов будут заменены. Локальная резервная копия будет скачана перед изменением. Продолжить?";
+ if(!confirm(prompt))return;
+ backupJson();
+ const count=restoreEntries(entries);
+ const differences=compareAudit(entries,collect());
+ if(pendingRestore.source==="cloud"&&user){
+  if(complete)localStorage.setItem(storageState(user.id),String(pendingRestore.revision));
+  else localStorage.removeItem(storageState(user.id)); // partial restore must not authorize future wholesale overwrite
+ }
+ showAudit(collect(),"Проверка после восстановления");
+ pendingRestore=null;$("restorePreview").hidden=true;render();
+ show(differences.length?"⚠ Восстановлено, но обнаружены различия: "+differences.slice(0,3).join("; "):
+  "✓ Восстановлено "+count+" наборов. Остальные локальные данные не менялись. Обновите страницы M-academy.",
+  differences.length?"error":"ok");
+}
+function setBusy(v){busy=v;for(const id of ["login","logout","upload","download","backup","refresh","importBtn","restoreApply","restoreCancel"])$(id).disabled=v}
 async function withBusy(fn){if(busy)return;setBusy(true);try{await fn()}catch(e){show("Ошибка: "+(e?.message||String(e)),"error")}finally{setBusy(false)}}
 function render(){
  $("loginPanel").hidden=!!user;$("syncPanel").hidden=!user;$("logout").hidden=!user;
@@ -176,23 +209,11 @@ async function upload(){
  await refresh();show("✓ Данные загружены в приватное облако. На другом компьютере войдите в этот же аккаунт и нажмите «Скачать из облака».","ok")
 }
 async function download(){
- if(!user)return;await refresh();
+ if(!user)return;
+ await refresh();
  if(!cloud?.payload?.entries){show("Облачной копии ещё нет.","error");return}
- const incoming=cloud.payload.entries;
- if(cloud.payload.version!==SCHEMA||typeof incoming!=="object"||Array.isArray(incoming)){show("Версия облачного формата не поддерживается. Локальные данные не изменены.","error");return}
  const entries=validatedEntries(cloud.payload);
- showAudit(entries,"Проверка облачной копии перед восстановлением");
- const selected=Object.entries(entries);
- const existing=selected.filter(([key])=>localStorage.getItem(key)!==null);
- if(!confirm("Загрузить "+selected.length+" наборов из облака? Уже существующие "+existing.length+" локальных наборов будут заменены. Сначала будет скачана резервная копия нынешних данных. Продолжить?"))return;
- // Export a local backup first; even an empty restore must never erase unrelated browser keys.
- backupJson();
- restoreEntries(entries);
- const differences=compareAudit(entries,collect());
- showAudit(collect(),"Проверка данных после восстановления из облака");
- localStorage.setItem(storageState(user.id),String(cloud.revision));render();
- if(differences.length){show("⚠ Проверка переноса обнаружила различия: "+differences.slice(0,3).join("; "),"error");return}
- show("✓ Восстановлено "+selected.length+" наборов. До замены скачан локальный JSON-архив. Перезагрузите страницы «Мои классы» и «Журнал КТП», чтобы увидеть обновления.","ok");
+ prepareRestore(entries,"cloud",cloud.revision);
 }
 $("login").addEventListener("click",()=>withBusy(signIn));
 $("logout").addEventListener("click",()=>withBusy(signOut));
@@ -201,6 +222,8 @@ $("download").addEventListener("click",()=>withBusy(download));
 $("refresh").addEventListener("click",()=>withBusy(async()=>{await refresh();show("Состояние облака обновлено.")}));
 $("backup").addEventListener("click",()=>{backupJson();show("Локальная резервная копия подготовлена для скачивания.")});
 $("importBtn").addEventListener("click",()=>{if(!busy)$("importFile").click()});
+$("restoreApply").addEventListener("click",()=>withBusy(async()=>applyPreparedRestore()));
+$("restoreCancel").addEventListener("click",()=>{pendingRestore=null;$("restorePreview").hidden=true;show("Восстановление отменено. Локальные данные не изменены.")});
 $("importFile").addEventListener("change",event=>{const file=event.target.files?.[0];event.target.value="";if(file)withBusy(()=>importArchive(file))});
 async function init(){
  if(!client){show("Облачный сервис временно недоступен. Перенос JSON-архивом работает без Google.","error");$("login").disabled=true;return}
