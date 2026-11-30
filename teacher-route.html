@@ -15,7 +15,7 @@
 </div><div class="progressbar"><span id="progressText">Подготовлено 0 из 4 этапов</span><div class="progress"><div class="fill" id="fill"></div></div></div>
 <p class="note" id="note">Важно: тема передаётся в КСП и Lesson Studio через параметры ссылки; генераторы задач поддерживают только часть тем. В Lesson Live задания появляются после отправки варианта из банка. Файлы и отметки остаются на этом устройстве — не вводите персональные данные учащихся.</p>
 </main><footer class="foot"><div class="wrap"><span>M-academy · Teacher Workflow</span><span id="footer">Локальный маршрут подготовки урока · RU/KZ</span></div></footer>
-<script src="./curriculum-data.js"></script><script>
+<script src="./curriculum-data.js"></script><script src="./teacher-context.js"></script><script>
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id),courses=Array.isArray(window.MAcademyCurriculum)?window.MAcademyCurriculum:[];
@@ -34,10 +34,10 @@ if($("course").value!==state.ci){state.ci="";state.ti=""}
 const c=courses[Number(state.ci)];const topics=c&&state.ci!==""&&String(c.grade)===state.grade?c.topics||[]:[];
 opts($("topic"),t.selectTopic,topics.map((x,i)=>[i,x]),state.ti);
 if($("topic").value!==state.ti)state.ti="";
-const sel=current();$("selection").textContent=sel?state.grade+" "+t.gradeSuffix+" · "+(lang==="kk"?sel.c.subjectKk:sel.c.subjectRu)+" · "+sel.topic:t.unselected;
-const params=sel?new URLSearchParams({grade:String(sel.c.grade),subject:sel.c.subject,topic:sel.topic,profile:sel.c.profile||""}):null;
-$("action2").href="./ksp.html"+(params?"?"+params:"");
-$("extra2").href="./workspace.html"+(params?"?"+new URLSearchParams({source:"catalog",view:"studio",grade:String(sel.c.grade),subject:sel.c.subject,topic:sel.topic,profile:sel.c.profile||""}):"")+"#studio";
+const sel=current();if(sel)window.MAcademyTeacherContext?.write({grade:sel.c.grade,subject:sel.c.subject,profile:sel.c.profile||"",topic:sel.topic,courseIndex:sel.ci,topicIndex:sel.ti});$("selection").textContent=sel?state.grade+" "+t.gradeSuffix+" · "+(lang==="kk"?sel.c.subjectKk:sel.c.subjectRu)+" · "+sel.topic:t.unselected;
+const params=sel?new URLSearchParams({grade:String(sel.c.grade),subject:sel.c.subject,topic:sel.topic,profile:sel.c.profile||"",maCourse:String(sel.ci),maTopic:String(sel.ti)}):null;
+$("action1").href="./ktp-import.html"+(params?"?"+params:"");$("action2").href="./ksp.html"+(params?"?"+params:"");
+$("extra2").href="./workspace.html"+(params?"?"+new URLSearchParams({source:"catalog",view:"studio",grade:String(sel.c.grade),subject:sel.c.subject,topic:sel.topic,profile:sel.c.profile||"",maCourse:String(sel.ci),maTopic:String(sel.ti)}):"")+"#studio";
 $("action3").href="./tasks.html"+(params?"?"+params:"");
 $("action4").href=$("action3").href;$("lesson").href=sel?"./lesson.html?course="+sel.ci+"&topic="+sel.ti:"./catalog.html";
 const checks=state.checks[sel?sel.ci+":"+sel.ti:"general"]||[];let count=0;for(let i=1;i<=4;i++){const on=checks.includes(i);$("done"+i).checked=on;if(on)count++;$("check"+i).textContent=t.check}
@@ -50,6 +50,10 @@ $("topic").addEventListener("change",()=>{state.ti=$("topic").value;persist();up
 for(let i=1;i<=4;i++)$("done"+i).addEventListener("change",e=>{const sel=current(),id=sel?sel.ci+":"+sel.ti:"general";const checks=new Set(state.checks[id]||[]);if(e.target.checked)checks.add(i);else checks.delete(i);state.checks[id]=[...checks].filter(x=>[1,2,3,4].includes(x));persist();update()});
 $("reset").addEventListener("click",()=>{state.grade="";state.ci="";state.ti="";persist();update()});
 $("lang").addEventListener("click",()=>{lang=lang==="ru"?"kk":"ru";try{localStorage.setItem("m-academy-lang",lang)}catch{}translate()});
+const incoming=new URLSearchParams(location.search);if(incoming.has("maCourse")&&incoming.has("maTopic")){
+ const a=Number(incoming.get("maCourse")),b=Number(incoming.get("maTopic"));
+ if(Number.isInteger(a)&&Number.isInteger(b)&&courses[a]?.topics?.[b]){state.grade=String(courses[a].grade);state.ci=String(a);state.ti=String(b);persist();}
+}
 translate();
 })();
 </script></body></html>
