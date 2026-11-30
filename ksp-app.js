@@ -289,7 +289,7 @@ function wordTable(rows,widths,{headers=false}={}){
  return '<w:tbl><w:tblPr><w:tblW w:w="'+total+'" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="5"/><w:left w:val="single" w:sz="5"/><w:bottom w:val="single" w:sz="5"/><w:right w:val="single" w:sz="5"/><w:insideH w:val="single" w:sz="5"/><w:insideV w:val="single" w:sz="5"/></w:tblBorders></w:tblPr><w:tblGrid>'+grid+'</w:tblGrid>'+trs+'</w:tbl>';
 }
 function makeDocxXml(){
- const f=fields(),layout=[2700,4100,3500,2600,2600],two=[3000,12500];
+ const f=fields(),layout=[2400,3850,3400,2900,2500],two=[3000,12050]; // both tables 15050 twips, within A4 landscape usable width 15138
  const heading=wordP(f.school||"—",{align:"center",bold:true,size:22})+wordP(t("docTitle"),{align:"center",bold:true,size:26});
  const info=[
   [t("sectionL"),f.section],[t("teacherL"),f.teacher],[t("dateL"),f.date],
@@ -344,6 +344,11 @@ function makeDocxBlob(){
 function exportDocx(){
  renderDocument();
  const missingFields=missing();
+ const totalMinutes=phases.reduce((sum,p)=>sum+(Number(p.minutes)||0),0);
+ if(!phases.length||totalMinutes<=0){
+  $("status").textContent=lang==="ru"?"Добавьте этапы урока и укажите их продолжительность перед экспортом.":"Экспорт алдында сабақ кезеңдері мен уақытын енгізіңіз.";
+  $("status").style.color="#B45309";return;
+ }
  if(missingFields.length){
   $("status").textContent=t("required")+missingFields.join(", ");
   $("status").style.color="#B45309";
