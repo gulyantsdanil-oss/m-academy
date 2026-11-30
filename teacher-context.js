@@ -32,6 +32,13 @@ function fromQuery(){
 const from=fromQuery();
 if(from)write(from);
 function toQuery(context){const p=new URLSearchParams();p.set("grade",context.grade);p.set("subject",context.subject);p.set("topic",context.topic);if(context.profile)p.set("profile",context.profile);if(context.id!==null){p.set("maCourse",context.courseIndex);p.set("maTopic",context.topicIndex)}return p}
+function prefillKtp(){
+ if(!/\/ktp-import\.html$/.test(location.pathname))return;
+ const c=fromQuery();if(!c)return;
+ const grade=document.getElementById("grade"),subject=document.getElementById("subject");
+ if(grade){const found=[...grade.options].find(op=>op.value===c.grade||op.textContent.trim()===c.grade);if(found)grade.value=found.value}
+ if(subject){const found=[...subject.options].find(op=>op.value===c.subject);if(found)subject.value=found.value}
+}
 function display(){
  if(!document.body||document.querySelector("[data-ma-teacher-context]"))return;
  const ctx=read();if(!ctx)return;
@@ -47,5 +54,6 @@ function display(){
  const header=document.querySelector("header");if(header)header.insertAdjacentElement("afterend",block);else document.body.prepend(block);
 }
 window.MAcademyTeacherContext={KEY,read,write,clean,fromQuery,toQuery};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",display,{once:true});else display();
+function initialize(){prefillKtp();display()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initialize,{once:true});else initialize();
 })();
