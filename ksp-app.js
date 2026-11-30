@@ -22,7 +22,7 @@ function exactKtpLesson(params){
   const match=date.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d{2})$/);
   const iso=match?match[3]+"-"+match[2].padStart(2,"0")+"-"+match[1].padStart(2,"0"):date;
   const isDate=/^20\d{2}-\d{2}-\d{2}$/.test(iso)&&!Number.isNaN(Date.parse(iso))&&new Date(iso+"T00:00:00Z").toISOString().slice(0,10)===iso;
-  return {grade:String(p.grade||""),subject:String(p.subject||""),year:String(p.year||""),row:{num:r.num||index+1,topic:r.topic,goals:String(r.goals||"")},index,ktpDate:isDate?iso:""};
+  return {grade:String(p.grade||""),subject:String(p.subject||""),year:String(p.year||""),row:{num:r.num||index+1,topic:r.topic,goals:String(r.goals||""),section:String(r.section||"")},index,ktpDate:isDate?iso:""};
  }catch{return null}
 }
 function getLesson(){
@@ -161,10 +161,57 @@ function importSelectedTasks(){
 }
 $("importTasks").addEventListener("click",importSelectedTasks);
 $("discardTasks").addEventListener("click",()=>{sessionStorage.removeItem("m-academy-task-selection");importedTasks=null;$("taskImportPanel").hidden=true});
+const KSP_PROFILE_KEY="m-academy-ksp-teacher-profile-v1";
+function readObject(key){
+ try{const x=JSON.parse(localStorage.getItem(key)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch{return {}}
+}
+function normalizeKtpText(value){return String(value||"").trim().replace(/\\s+/g," ").toLocaleLowerCase("ru").replace(/ё/g,"е")}
+function lessonSource(lesson){
+ if(!lesson?.row?.topic)return null;
+ const plans=readObject("m-academy-ktp-v1");
+ const matched=[];
+ for(const [key,p] of Object.entries(plans)){
+  if(!p||!Array.isArray(p.rows)||String(p.grade)!==String(lesson.grade)||String(p.subject)!==String(lesson.subject))continue;
+  if(lesson.year&&String(p.year)!==String(lesson.year))continue;
+  for(let index=0;index<p.rows.length;index++){
+   const row=p.rows[index];
+   if(normalizeKtpText(row?.topic)===normalizeKtpText(lesson.row.topic))matched.push({key,index,plan:p,row});
+  }
+ }
+ // Never guess between several occurrences or different KTP versions.
+ return matched.length===1?matched[0]:null;
+}
+function insertKnownKtp(lesson){
+ const match=lessonSource(lesson);
+ if(!match)return;
+ const r=match.row,record=readObject("m-academy-ktp-journal-v1")[match.key]?.items?.[String(match.index)]||{};
+ if(!$("learning").value.trim()&&String(r.goals||"").trim())$("learning").value=String(r.goals).trim();
+ if(!$("section").value.trim()&&String(r.section||"").trim())$("section").value=String(r.section).trim();
+ if(!$("date").value&&String(record.date||r.date||"").match(/^20\\d{2}-\\d{2}-\\d{2}$/))$("date").value=String(record.date||r.date);
+}
+function profileFill(){
+ const p=readObject(KSP_PROFILE_KEY);
+ for(const id of ["school","teacher"]){if(!$(id).value.trim()&&typeof p[id]==="string")$(id).value=p[id]}
+}
+function profileSave(){
+ const val={school:$("school").value.trim(),teacher:$("teacher").value.trim()};
+ if(!val.school||!val.teacher){$("profileNotice").textContent=lang==="kk"?"Мектеп пен педагогтің аты-жөнін толтырыңыз.":"Заполните школу и ФИО педагога.";return}
+ try{localStorage.setItem(KSP_PROFILE_KEY,JSON.stringify(val));$("profileNotice").textContent=lang==="kk"?"Деректер осы браузерде сақталды.":"Данные педагога сохранены в этом браузере."}
+ catch{$("profileNotice").textContent=lang==="kk"?"Сақтау мүмкін болмады.":"Не удалось сохранить профиль."}
+}
+function savedSections(){
+ const values=new Set();
+ for(const p of Object.values(readObject("m-academy-ksp-v1"))){if(p?.fields?.section&&String(p.fields.section).length<150)values.add(String(p.fields.section))}
+ for(const p of Object.values(readObject("m-academy-ktp-v1"))){for(const r of p?.rows||[]){if(r?.section&&String(r.section).length<150)values.add(String(r.section))}}
+ const list=$("sectionSuggestions");if(!list)return;list.replaceChildren();
+ for(const name of [...values].sort((a,b)=>a.localeCompare(b,"ru")).slice(0,80)){const opt=document.createElement("option");opt.value=name;list.append(opt)}
+}
+$("profileSave")?.addEventListener("click",profileSave);
 function initialize(){
  const lesson=getLesson();
  if(lesson?.row?.topic){$("topic").value=lesson.row.topic;$("grade").value=lesson.grade||"";$("learning").value=lesson.row.goals||""}
  if(lesson?.ktpDate)$("date").value=lesson.ktpDate;
+ if(lesson?.row?.section&&!$("section").value.trim())$("section").value=lesson.row.section;
  if(!lesson?.row?.topic){$("status").textContent=lang==="ru"?"Для автоматического заполнения откройте тему в Lesson Studio и нажмите «Оформить КСП № 130».":"Автоматты толтыру үшін Lesson Studio-да тақырыпты ашып, «№ 130 ҚМЖ рәсімдеу» батырмасын басыңыз."}
  const draft=loadDraft(lesson);
  if(draft){$("objectives").value=draft.goals||$("objectives").value}
@@ -184,6 +231,9 @@ function initialize(){
   if(previous&&previous.fields){for(const [id,v] of Object.entries(previous.fields)){if(sourceFields.includes(id))$(id).value=v}phases=previous.phases||phases}
  }catch{}
  restoreAutoDraft(previous);
+ profileFill();
+ savedSections();
+ insertKnownKtp(lesson);
  // Existing user-entered values take precedence; fill only missing statutory fields from the exact KTP row.
  if(lesson?.ktpDate&&!$("date").value)$("date").value=lesson.ktpDate;
  if(lesson?.row?.goals&&!$("learning").value.trim())$("learning").value=lesson.row.goals;
