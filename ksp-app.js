@@ -314,6 +314,7 @@ function savePlan(){
   if(lesson?.planKey&&Number.isInteger(lesson.rowIndex))details.ktpRef={planKey:lesson.planKey,rowIndex:lesson.rowIndex};
   data[planStorageKey()]=details;
   localStorage.setItem("m-academy-ksp-v1",JSON.stringify(data));
+  window.MAcademyCloudBridge?.notify("m-academy-ksp-v1");
   if(autoSaveTimer){clearTimeout(autoSaveTimer);autoSaveTimer=null}
   try{const drafts=readAutoDraft();delete drafts[planStorageKey()];localStorage.setItem(AUTO_DRAFT_KEY,JSON.stringify(drafts))}catch{}
   $("status").textContent=t("saveOk")
