@@ -44,7 +44,40 @@ function backupJson(){
  const link=document.createElement("a");link.href=blobUrl;link.download="M-academy-local-backup-"+new Date().toISOString().slice(0,10)+".json";
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(blobUrl),1500)
 }
-function setBusy(v){busy=v;for(const id of ["login","logout","upload","download","backup","refresh"])$(id).disabled=v}
+function validatedEntries(doc){
+ if(!doc||typeof doc!=="object"||Array.isArray(doc)||doc.version!==SCHEMA||!doc.entries||typeof doc.entries!=="object"||Array.isArray(doc.entries))throw new Error("Файл не является поддерживаемой резервной копией M-academy.");
+ const entries=Object.entries(doc.entries).filter(([key])=>keys.includes(key));
+ if(!entries.length)throw new Error("В архиве нет поддерживаемых материалов.");
+ const clean={};
+ for(const [key,val] of entries){
+  if(val===null||typeof val!=="object"||Array.isArray(val)&&key!=="m-academy-teacher-classes-v1")throw new Error("Неверный формат набора: "+key);
+  if(key==="m-academy-teacher-classes-v1"&&!Array.isArray(val))throw new Error("Неверный формат списка классов.");
+  clean[key]=val;
+ }
+ return clean;
+}
+function restoreEntries(entries){
+ const selected=Object.entries(entries);
+ const before=new Map(selected.map(([key])=>[key,localStorage.getItem(key)]));
+ try{for(const [key,data] of selected)localStorage.setItem(key,JSON.stringify(data))}
+ catch(e){
+  for(const [key,old] of before){try{if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old)}catch{}}
+  throw new Error("Не удалось записать данные. Изменения отменены: "+String(e));
+ }
+ return selected.length;
+}
+async function importArchive(file){
+ if(!file)return;
+ if(file.size>5500000)throw new Error("Размер архива превышает 5,5 МБ.");
+ const raw=await file.text(),doc=safeJson(raw);
+ const selected=validatedEntries(doc),replaced=Object.keys(selected).filter(key=>localStorage.getItem(key)!==null);
+ const message="Восстановить "+Object.keys(selected).length+" наборов из выбранного файла? "+replaced.length+" существующих наборов будут заменены. Перед заменой браузер скачает архив текущих данных. Продолжить?";
+ if(!confirm(message))return;
+ backupJson();
+ const n=restoreEntries(selected);
+ render();show("✓ Из архива восстановлено "+n+" наборов. Перезагрузите страницы M-academy для отображения данных.","ok");
+}
+function setBusy(v){busy=v;for(const id of ["login","logout","upload","download","backup","refresh","importBtn"])$(id).disabled=v}
 async function withBusy(fn){if(busy)return;setBusy(true);try{await fn()}catch(e){show("Ошибка: "+(e?.message||String(e)),"error")}finally{setBusy(false)}}
 function render(){
  $("loginPanel").hidden=!!user;$("syncPanel").hidden=!user;$("logout").hidden=!user;
@@ -94,19 +127,13 @@ async function download(){
  if(!cloud?.payload?.entries){show("Облачной копии ещё нет.","error");return}
  const incoming=cloud.payload.entries;
  if(cloud.payload.version!==SCHEMA||typeof incoming!=="object"||Array.isArray(incoming)){show("Версия облачного формата не поддерживается. Локальные данные не изменены.","error");return}
- const selected=Object.entries(incoming).filter(([key])=>keys.includes(key));
- if(!selected.length){show("В облаке нет поддерживаемых записей.","error");return}
+ const entries=validatedEntries(cloud.payload);
+ const selected=Object.entries(entries);
  const existing=selected.filter(([key])=>localStorage.getItem(key)!==null);
  if(!confirm("Загрузить "+selected.length+" наборов из облака? Уже существующие "+existing.length+" локальных наборов будут заменены. Сначала будет скачана резервная копия нынешних данных. Продолжить?"))return;
  // Export a local backup first; even an empty restore must never erase unrelated browser keys.
  backupJson();
- const previous=new Map(selected.map(([key])=>[key,localStorage.getItem(key)]));
- try{
-  for(const [key,data] of selected)localStorage.setItem(key,JSON.stringify(data));
- }catch(e){
-  for(const [key,old] of previous){try{if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old)}catch{}}
-  throw new Error("Не удалось восстановить все данные; выполнен откат. "+String(e));
- }
+ restoreEntries(entries);
  localStorage.setItem(storageState(user.id),String(cloud.revision));render();
  show("✓ Восстановлено "+selected.length+" наборов. До замены скачан локальный JSON-архив. Перезагрузите страницы «Мои классы» и «Журнал КТП», чтобы увидеть обновления.","ok");
 }
@@ -116,6 +143,8 @@ $("upload").addEventListener("click",()=>withBusy(upload));
 $("download").addEventListener("click",()=>withBusy(download));
 $("refresh").addEventListener("click",()=>withBusy(async()=>{await refresh();show("Состояние облака обновлено.")}));
 $("backup").addEventListener("click",()=>{backupJson();show("Локальная резервная копия подготовлена для скачивания.")});
+$("importBtn").addEventListener("click",()=>{if(!busy)$("importFile").click()});
+$("importFile").addEventListener("change",event=>{const file=event.target.files?.[0];event.target.value="";if(file)withBusy(()=>importArchive(file))});
 async function init(){
  try{
   const {data,error}=await client.auth.getUser();
