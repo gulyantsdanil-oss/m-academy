@@ -151,7 +151,8 @@ function applyPreparedRestore(){
  if(!confirm(prompt))return;
  backupJson();
  const count=restoreEntries(entries);
- const differences=compareAudit(entries,collect());
+ const restored=collect();
+ const differences=Object.entries(entries).filter(([key,value])=>!(key in restored)||JSON.stringify(restored[key])!==JSON.stringify(value)).map(([key])=>"Не совпадает набор: "+key);
  if(pendingRestore.source==="cloud"&&user){
   if(complete)localStorage.setItem(storageState(user.id),String(pendingRestore.revision));
   else localStorage.removeItem(storageState(user.id)); // partial restore must not authorize future wholesale overwrite
