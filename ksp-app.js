@@ -7,8 +7,27 @@ const phaseDefaultsKk=["Ұйымдастыру кезеңі","Өткенді қ�
 let phases=[];
 const strings={ru:{pageTitle:"Краткосрочный (поурочный) план",intro:"Редактор КСП по типовой форме для среднего образования, утверждённой приказом МОН РК № 130. Проверьте обязательные поля и выгрузите документ в Word.",warning:"Данные сохраняются только в этом браузере. Не вводите списки и персональные данные учеников. Цели обучения сверяйте с типовой программой и КТП.",basicTitle:"Сведения об уроке",schoolL:"Организация образования",teacherL:"Фамилия, имя, отчество педагога",sectionL:"Раздел",dateL:"Дата",gradeL:"Класс",presentL:"Присутствующих",absentL:"Отсутствующих",topicL:"Тема урока",learningL:"Цели обучения в соответствии с учебной программой",objectivesL:"Цели урока",courseTitle:"Ход урока",courseHelp:"Обязательные графы формы № 130: этап/время, действия педагога, действия ученика, оценивание, ресурсы.",extraTitle:"Дополнительные элементы (по желанию)",extraHelp:"Эти поля дополняют, но не заменяют обязательные графы.",homeworkL:"Домашнее задание",adaptationL:"Дифференциация / адаптация",teacherAnswerKeyLabel:"Ключи и решения (не включаются в КСП)",previewBtn:"Предпросмотр КСП",saveBtn:"Сохранить в браузере",wordBtn:"↓ Word (.docx)",printBtn:"Печать / PDF",previewTitle:"Предпросмотр документа",addPhase:"+ Добавить этап",subjectFill:"Наполнить КСП по теме",source:"Основание: приказ МОН РК № 130, форма КСП для среднего образования. Экспорт в настоящем формате .docx, с альбомной ориентацией страницы A4.",teacher:"Действия педагога",student:"Действия ученика",evaluation:"Оценивание",resources:"Ресурсы",stage:"Этап урока / Время",remove:"Удалить",minutes:"мин",saveOk:"КСП сохранён в этом браузере.",saveErr:"Не удалось сохранить. Используйте экспорт Word.",required:"Перед использованием проверьте обязательные поля: ",print:"Предпросмотр создан. Можно экспортировать Word.",noTopic:"Тема урока",noGoals:"Цели обучения",noObjectives:"Цели урока",docTitle:"Краткосрочный (поурочный) план",counts:"Количество присутствующих",absents:"Количество отсутствующих",na:"Не заполнено",studio:"Lesson Studio",catalog:"Каталог 5–11",school:"Школа-лицей имени М. Ауэзова, Мерке",section:"Раздел",optional:"Дополнительно",confirm:"Удалить этап?"},kk:{pageTitle:"Қысқа мерзімді сабақ жоспары",intro:"ҚР БҒМ № 130 бұйрығындағы орта білім беру ұйымдарына арналған үлгі нысан бойынша ҚМЖ редакторы. Міндетті өрістерді тексеріп, Word құжатын жүктеңіз.",warning:"Деректер тек осы браузерде сақталады. Оқушылардың тізімі мен жеке деректерін енгізбеңіз. Оқу мақсаттарын үлгілік бағдарламамен және КТЖ-мен салыстырыңыз.",basicTitle:"Сабақ туралы мәлімет",schoolL:"Білім беру ұйымы",teacherL:"Педагогтің тегі, аты, әкесінің аты",sectionL:"Бөлім",dateL:"Күні",gradeL:"Сынып",presentL:"Қатысқандар саны",absentL:"Қатыспағандар саны",topicL:"Сабақтың тақырыбы",learningL:"Оқу бағдарламасына сәйкес оқу мақсаттары",objectivesL:"Сабақтың мақсаттары",courseTitle:"Сабақ барысы",courseHelp:"№ 130 нысанындағы міндетті бағандар: кезеңі/уақыты, педагогтің әрекеті, оқушының әрекеті, бағалау, ресурстар.",extraTitle:"Қосымша элементтер (міндетті емес)",extraHelp:"Бұл өрістер міндетті бағандарды алмастырмайды.",homeworkL:"Үй тапсырмасы",adaptationL:"Саралау / бейімдеу",teacherAnswerKeyLabel:"Жауаптар мен шешімдер (ҚМЖ-ға кірмейді)",previewBtn:"ҚМЖ-ны қарау",saveBtn:"Браузерде сақтау",wordBtn:"↓ Word (.docx)",printBtn:"Басып шығару / PDF",previewTitle:"Құжатты алдын ала қарау",addPhase:"+ Кезең қосу",subjectFill:"Тақырып бойынша ҚМЖ толтыру",source:"Негіз: ҚР БҒМ № 130 бұйрығы, орта білім беру ұйымдарына арналған ҚМЖ нысаны. Экспорт шынайы .docx форматында, A4 альбомдық бағытта.",teacher:"Педагогтің әрекеті",student:"Оқушының әрекеті",evaluation:"Бағалау",resources:"Ресурстар",stage:"Сабақ кезеңі / Уақыты",remove:"Жою",minutes:"мин",saveOk:"ҚМЖ осы браузерде сақталды.",saveErr:"Сақтау мүмкін емес. Word құжатын жүктеңіз.",required:"Қолданар алдында міндетті өрістерді тексеріңіз: ",print:"Алдын ала қарау жасалды. Word-қа жүктеуге болады.",noTopic:"Сабақ тақырыбы",noGoals:"Оқу мақсаттары",noObjectives:"Сабақ мақсаттары",docTitle:"Қысқа мерзімді (сабақ) жоспар",counts:"Қатысқандар саны",absents:"Қатыспағандар саны",na:"Толтырылмаған",studio:"Lesson Studio",catalog:"5–11 каталогы",school:"М. Әуезов атындағы мектеп-лицей, Меркі",section:"Бөлім",optional:"Қосымша",confirm:"Кезеңді жою керек пе?"}};
 const t=k=>strings[lang][k]||k;const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function exactKtpLesson(params){
+ const key=params.get("plan"),idx=params.get("row");
+ if(!key||!/^\\d{1,3}$/.test(idx||""))return null;
+ const index=Number(idx);
+ try{
+  const all=JSON.parse(localStorage.getItem("m-academy-ktp-v1")||"{}");
+  const p=all?.[key],r=p?.rows?.[index];
+  if(!p||!Array.isArray(p.rows)||!r||typeof r.topic!=="string")return null;
+  if(params.has("topic")&&params.get("topic")!==r.topic)return null;
+  const stored=JSON.parse(localStorage.getItem("m-academy-ktp-journal-v1")||"{}");
+  const item=stored?.[key]?.items?.[String(index)]||{};
+  const date=String(item.date||r.date||"").trim();
+  const match=date.match(/^(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](20\\d{2})$/);
+  const iso=match?match[3]+"-"+match[2].padStart(2,"0")+"-"+match[1].padStart(2,"0"):date;
+  const isDate=/^20\\d{2}-\\d{2}-\\d{2}$/.test(iso)&&!Number.isNaN(Date.parse(iso))&&new Date(iso+"T00:00:00Z").toISOString().slice(0,10)===iso;
+  return {grade:String(p.grade||""),subject:String(p.subject||""),year:String(p.year||""),row:{num:r.num||index+1,topic:r.topic,goals:String(r.goals||"")},index,ktpDate:isDate?iso:""};
+ }catch{return null}
+}
 function getLesson(){
  const params=new URLSearchParams(location.search);
+ const exact=exactKtpLesson(params);if(exact)return exact;
  let lesson=null;
  try{lesson=JSON.parse(sessionStorage.getItem("m-academy-ksp-lesson")||"null")||JSON.parse(sessionStorage.getItem("m-academy-current-lesson")||"null")}catch{}
  if(params.has("topic")){
@@ -145,6 +164,7 @@ $("discardTasks").addEventListener("click",()=>{sessionStorage.removeItem("m-aca
 function initialize(){
  const lesson=getLesson();
  if(lesson?.row?.topic){$("topic").value=lesson.row.topic;$("grade").value=lesson.grade||"";$("learning").value=lesson.row.goals||""}
+ if(lesson?.ktpDate)$("date").value=lesson.ktpDate;
  if(!lesson?.row?.topic){$("status").textContent=lang==="ru"?"Для автоматического заполнения откройте тему в Lesson Studio и нажмите «Оформить КСП № 130».":"Автоматты толтыру үшін Lesson Studio-да тақырыпты ашып, «№ 130 ҚМЖ рәсімдеу» батырмасын басыңыз."}
  const draft=loadDraft(lesson);
  if(draft){$("objectives").value=draft.goals||$("objectives").value}
