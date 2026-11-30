@@ -23,11 +23,21 @@ function yearOf(value){const y=safe(value,30);return /^20\d{2}[-–/]20\d{2}$/.t
 function add(row){rows.push({...row,grade:gradeOf(row.grade),year:yearOf(row.year),topic:safe(row.topic),updated:safe(row.updated,35),id:safe(row.id,300)})}
 function load(){
  rows=[];
- for(const [key,p] of Object.entries(read(keys.ktp))){if(!obj(p))continue;const grade=safe(p.grade,15),year=yearOf(p.year),subject=safe(p.subject,45);
- add({id:key,kind:"ktp",grade,year,subject,topic:safe(p.subjectLabel||subject||"КТП"),updated:p.updated||p.modified||"",url:"./workspace.html#curriculum"});
- if(Array.isArray(p.rows))p.rows.slice(0,450).forEach((t,i)=>{if(!obj(t)||!safe(t.topic))return;const topic=safe(t.topic);const q=new URLSearchParams({grade:gradeOf(grade),subject,topic,from:"library"});add({id:key+"::"+i,kind:"topic",grade,year,subject,topic,updated:p.updated||"",url:"./ksp.html?"+q.toString()})});
+ const ktps=read(keys.ktp);
+ for(const [key,p] of Object.entries(ktps)){if(!obj(p))continue;const grade=safe(p.grade,15),year=yearOf(p.year),subject=safe(p.subject,45);
+ add({id:key,kind:"ktp",grade,year,subject,topic:safe(p.subjectLabel||subject||"КТП"),updated:p.updated||p.modified||"",url:"./ktp-journal.html?plan="+encodeURIComponent(key)});
+ if(Array.isArray(p.rows))p.rows.slice(0,450).forEach((t,i)=>{if(!obj(t)||!safe(t.topic))return;const topic=safe(t.topic);const q=new URLSearchParams({plan:key,row:String(i)});add({id:key+"::"+i,kind:"topic",grade,year,subject,topic,updated:p.updated||"",url:"./lesson-register.html?"+q.toString()})});
  }
- for(const kind of ["ksp","draft"]){for(const [key,p] of Object.entries(read(keys[kind]))){if(!obj(p)||!obj(p.fields))continue;const f=p.fields,parts=key.split("::");const grade=safe(f.grade||parts[0],15),topic=safe(f.topic||parts[1]);if(!topic)continue;const year=yearOf(p.year||p.schoolYear||f.schoolYear||f.academicYear||"");const subject=safe(p.subject||parts.slice(2).join("::"),45);const q=new URLSearchParams({grade,topic,subject,from:"library"});add({id:key,kind,grade,year,subject,topic,updated:p.modified||p.updated||"",url:"./ksp.html?"+q.toString()})}}
+ for(const kind of ["ksp","draft"]){for(const [key,p] of Object.entries(read(keys[kind]))){if(!obj(p)||!obj(p.fields))continue;
+ const f=p.fields,parts=key.split("::"),ref=obj(p.ktpRef)?p.ktpRef:null;
+ const linked=ref&&typeof ref.planKey==="string"&&Number.isInteger(ref.rowIndex)&&ref.rowIndex>=0&&Array.isArray(ktps[ref.planKey]?.rows)&&!!ktps[ref.planKey].rows[ref.rowIndex];
+ const stored=linked?ktps[ref.planKey]:null;
+ const grade=safe(f.grade||stored?.grade||parts[0],15),topic=safe(f.topic||stored?.rows[ref.rowIndex]?.topic||parts[1]);if(!topic)continue;
+ const year=yearOf(p.year||p.schoolYear||f.schoolYear||f.academicYear||stored?.year||"");
+ const subject=safe(p.subject||stored?.subject||(key.startsWith("ktp-row::")?"":parts.slice(2).join("::")),45);
+ const q=linked?new URLSearchParams({plan:ref.planKey,row:String(ref.rowIndex),from:"library"}):new URLSearchParams({grade,topic,subject,from:"library"});
+ add({id:key,kind,grade,year,subject,topic,updated:p.modified||p.updated||"",linked,linkNote:linked?(String(stored?.grade||"")+" · № "+String(ref.rowIndex+1)):"",url:"./ksp.html?"+q.toString()})
+ }}
  for(const [key,p] of Object.entries(read(keys.lesson))){if(!obj(p))continue;const parts=key.split("::"),grade=safe(p.grade||parts[0],15),subject=safe(p.subject||parts[1],45),topic=safe(p.topic||parts.slice(3).join("::"));if(!topic)continue;const year=yearOf(p.year||parts[2]);const q=new URLSearchParams({source:"catalog",grade,subject,topic,view:"studio"});add({id:key,kind:"lesson",grade,year,subject,topic,updated:p.updated||p.modified||"",url:"./workspace.html?"+q.toString()+"#studio"})}
  updateFilters();render();
 }
@@ -38,7 +48,7 @@ function render(){
  for(const [id,kind] of [["countKtp","ktp"],["countTopics","topic"],["countKsp","ksp"],["countLesson","lesson"]])$(id).textContent=rows.filter(r=>kind==="ksp"?r.kind==="ksp"||r.kind==="draft":r.kind===kind).length;
  $("resultsCount").textContent=filtered.length+" / "+rows.length;const dest=$("results");dest.replaceChildren();
  if(!filtered.length){const d=document.createElement("div");d.className="empty";d.textContent=t.empty;dest.append(d);return}
- for(const r of filtered.slice(0,250)){const card=document.createElement("article");card.className="record";const left=document.createElement("div"),pill=document.createElement("span");pill.className="pill"+(r.year?"":" neutral");pill.textContent=t[r.kind]||r.kind;const h=document.createElement("h3");h.textContent=r.topic;const p=document.createElement("p");p.textContent=[r.grade?r.grade+" "+t.gradeWord:t.noGrade,r.subject,r.year||t.yearUnknown].filter(Boolean).join(" · ");left.append(pill,h,p);const actions=document.createElement("div");actions.className="buttons";const a=document.createElement("a");a.href=r.url;a.textContent=r.kind==="ktp"?t.viewPlan:t.open;actions.append(a);card.append(left,actions);dest.append(card)}
+ for(const r of filtered.slice(0,250)){const card=document.createElement("article");card.className="record";const left=document.createElement("div"),pill=document.createElement("span");pill.className="pill"+(r.year?"":" neutral");pill.textContent=t[r.kind]||r.kind;const h=document.createElement("h3");h.textContent=r.topic;const p=document.createElement("p");p.textContent=[r.grade?r.grade+" "+t.gradeWord:t.noGrade,r.subject,r.year||t.yearUnknown].filter(Boolean).join(" · ");left.append(pill,h,p);if(r.linked){const note=document.createElement("p");note.textContent=lang==="ru"?"Связан с занятием КТП: "+r.linkNote:"КТЖ сабағына байланыстырылған: "+r.linkNote;note.style.color="#5947a6";note.style.fontWeight="700";left.append(note)}const actions=document.createElement("div");actions.className="buttons";const a=document.createElement("a");a.href=r.url;a.textContent=r.kind==="ktp"?t.viewPlan:t.open;actions.append(a);card.append(left,actions);dest.append(card)}
  if(filtered.length>250){const d=document.createElement("div");d.className="note";d.textContent=lang==="ru"?"Показаны первые 250 записей. Уточните фильтры.":"Алғашқы 250 жазба көрсетілді. Сүзгіні нақтылаңыз.";dest.append(d)}
 }
 function translate(){const t=text[lang];document.documentElement.lang=lang==="kk"?"kk":"ru";for(const [id,value] of Object.entries(t))if($(id))$(id).textContent=value;$("language").textContent=lang==="ru"?"ҚАЗ":"РУС";$("search").placeholder=lang==="ru"?"Поиск по теме...":"Тақырып бойынша іздеу...";updateFilters();render()}
