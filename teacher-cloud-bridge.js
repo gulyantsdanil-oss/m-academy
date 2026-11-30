@@ -48,6 +48,7 @@ function enabled(){return !!user&&localStorage.getItem(flag(user.id))==="on"}
 async function commit(){
  if(working||blocked||!dirty||!enabled()||document.visibilityState!=="visible")return;
  working=true;
+ let lastError="";
  const activeUserId=user.id;
  announce("Отправка сохранённых изменений в облако…");
  try{
@@ -80,9 +81,10 @@ async function commit(){
   retryAllowed=true;
   dirty=canonical(entries())!==before;
   announce("✓ КСП/КТП сохранён в облаке. Версия "+updated.revision+".");
- }catch(e){announce("Ошибка облака: "+String(e.message||e)+". Локальная копия сохранена.",true)}
+ }catch(e){lastError="Ошибка облака: "+String(e.message||e)+". Локальная копия сохранена."}
  finally{
   working=false;
+  if(lastError)announce(lastError,true);
   if(retryAllowed&&dirty&&!blocked&&enabled())schedule();
   retryAllowed=false;
  }
