@@ -12,7 +12,7 @@
 <section class="lesson-schedule panel" aria-labelledby="scheduleTitle"><div class="schedule-toolbar"><div><h2 id="scheduleTitle">Предстоящие уроки по КТП</h2><p id="scheduleDescription">Только уроки с указанными датами из ваших сохранённых КТП.</p></div><div class="schedule-actions"><label for="schedulePeriod" id="schedulePeriodLabel">Период</label><select id="schedulePeriod"><option value="upcoming">Предстоящие</option><option value="past">Прошедшие</option><option value="all">Все</option></select><button type="button" class="btn" id="scheduleRefresh">Обновить</button><a class="btn primary" href="./ktp-import.html" id="scheduleImport">Импортировать КТП</a></div></div><p class="hint" id="scheduleCount" aria-live="polite"></p><div id="scheduleRows" aria-live="polite"></div></section>
 <p class="hint" id="footHint">Планы ищутся только по точному обозначению класса, предмету и году. Например, «9» не считается совпадением с «9Ж». Данные сохраняются отдельно от файлов КТП и КСП.</p></main>
 <footer class="foot"><div class="wrap">M-academy · Teacher dashboard · Local browser profile</div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.10/dist/umd/supabase.min.js"></script><script src="./teacher-cloud-bridge.js?v=1"></script><script src="./curriculum-data.js"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.10/dist/umd/supabase.min.js"></script><script src="./teacher-cloud-bridge.js?v=2"></script><script src="./curriculum-data.js"></script><script>
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),KEY="m-academy-teacher-classes-v1",KTP="m-academy-ktp-v1",courses=window.MAcademyCurriculum||[];
