@@ -19,8 +19,7 @@ const STORE=[
 ];
 const keys=STORE.map(x=>x[0]);
 const root=window.supabase;
-if(!root?.createClient){$("status").textContent="Не удалось загрузить библиотеку Supabase. Проверьте подключение к интернету.";return}
-const client=root.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
+const client=root?.createClient?root.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}}):null;
 let user=null,busy=false,cloud=null;
 const storageState=uid=>"m-academy-sync-revision-v1::"+uid;
 const show=(msg,kind="info")=>{$("status").textContent=msg;$("status").dataset.kind=kind};
@@ -198,6 +197,7 @@ $("backup").addEventListener("click",()=>{backupJson();show("Локальная 
 $("importBtn").addEventListener("click",()=>{if(!busy)$("importFile").click()});
 $("importFile").addEventListener("change",event=>{const file=event.target.files?.[0];event.target.value="";if(file)withBusy(()=>importArchive(file))});
 async function init(){
+ if(!client){show("Облачный сервис временно недоступен. Перенос JSON-архивом работает без Google.","error");$("login").disabled=true;return}
  try{
   const {data,error}=await client.auth.getUser();
   if(error&&error.name!=="AuthSessionMissingError")throw error;
@@ -206,7 +206,7 @@ async function init(){
   else show("Для облачной синхронизации войдите через Google. Локальные материалы остаются доступными без входа.");
  }catch(e){show("Не удалось проверить вход: "+e.message,"error")}
 }
-client.auth.onAuthStateChange((event,session)=>{
+client?.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_IN"&&session?.user?.id!==user?.id){user=session.user;render();setTimeout(()=>withBusy(refresh),0)}
  if(event==="SIGNED_OUT"){user=null;cloud=null;render()}
 });
