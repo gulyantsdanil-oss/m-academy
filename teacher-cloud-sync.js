@@ -35,6 +35,12 @@ function updateAutoUI(){
  else if(!enabled)autoStatus("Автообновление выключено.");
  else autoStatus("Активно на этой вкладке; проверка каждые 15 секунд.");
 }
+function stableJson(value){
+ if(Array.isArray(value))return "["+value.map(stableJson).join(",")+"]";
+ if(value&&typeof value==="object")
+  return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+stableJson(value[k])).join(",")+"}";
+ return JSON.stringify(value);
+}
 async function autoTick(){
  if(autoRunning||busy||!autoEnabled()||!user||document.visibilityState!=="visible")return;
  autoRunning=true;
@@ -57,7 +63,7 @@ async function autoTick(){
    localStorage.removeItem(autoFlag(user.id));updateAutoUI();
    autoStatus("Остановлено: не все облачные наборы присутствуют на устройстве. Выполните выборочное восстановление.");return
   }
-  const same=JSON.stringify(entries)===JSON.stringify(old);
+  const same=stableJson(entries)===stableJson(old);
   if(same){autoStatus("Данные синхронизированы. Версия "+known+".");return}
   const size=new TextEncoder().encode(JSON.stringify(entries)).length;
   if(size>2800000){localStorage.removeItem(autoFlag(user.id));updateAutoUI();autoStatus("Остановлено: превышен лимит облачной копии 2,8 МБ.");return}
