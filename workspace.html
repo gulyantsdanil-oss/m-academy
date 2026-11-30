@@ -729,4 +729,4 @@ document.getElementById("advance").addEventListener("click",()=>{collectStageEdi
 else if(location.hash&&mapping[location.hash.slice(1)]!==undefined)view=location.hash.slice(1);
 render();
 if(view==="studio"){requestAnimationFrame(()=>{switchView("studio");const node=document.getElementById("studioLessonTitle");if(node&&selectedLesson)node.scrollIntoView({block:"start"})})}
-</script></body></html>
+</script><script src="./teacher-context.js"></script></body></html>
