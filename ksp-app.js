@@ -191,7 +191,7 @@ function insertKnownKtp(lesson){
 }
 function profileFill(){
  const p=readObject(KSP_PROFILE_KEY);
- for(const id of ["school","teacher"]){if(!$(id).value.trim()&&typeof p[id]==="string")$(id).value=p[id]}
+ for(const id of ["school","teacher"]){const current=$(id).value.trim(),defaultSchool="Школа-лицей имени М. Ауэзова, Мерке";if((!current||(id==="school"&&current===defaultSchool))&&typeof p[id]==="string"&&p[id].trim())$(id).value=p[id]}
 }
 function profileSave(){
  const val={school:$("school").value.trim(),teacher:$("teacher").value.trim()};
@@ -431,6 +431,7 @@ function exportWord(){
 function translate(){
  const kk=lang==="kk";for(const [id,ru,kz] of [["kspBankLink","Банк заданий","Тапсырмалар банкі"],["kspVariantsLink","Варианты для класса","Сыныпқа нұсқалар"],["kspHubLink","Центр учителя","Мұғалім орталығы"]])document.getElementById(id).textContent=kk?kz:ru;
  document.documentElement.lang=lang;$("langBtn").textContent=lang==="ru"?"ҚАЗ":"РУС";
+ $("profileSave").textContent=lang==="ru"?"Сохранить данные педагога":"Педагог деректерін сақтау";
  for(const id of ["pageTitle","intro","warning","basicTitle","schoolL","teacherL","sectionL","dateL","gradeL","presentL","absentL","topicL","learningL","objectivesL","courseTitle","courseHelp","extraTitle","extraHelp","homeworkL","adaptationL","teacherAnswerKeyLabel","previewBtn","saveBtn","wordBtn","printBtn","previewTitle","addPhase","subjectFill","source"])$(id).textContent=t(id);
  $("catalogLink").textContent=t("catalog");$("studioLink").textContent=t("studio");$("taskLink").textContent=lang==="ru"?"Банк заданий":"Тапсырмалар банкі";$("hubLink").textContent=lang==="ru"?"Центр учителя":"Мұғалім орталығы";$("taskLink").href="./tasks.html?topic="+encodeURIComponent($("topic").value||"");renderEditor();renderDocument();
 }
