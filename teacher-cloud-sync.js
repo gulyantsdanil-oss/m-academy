@@ -38,6 +38,50 @@ function summarize(entries){
  });
  return {count,items};
 }
+function auditEntries(entries){
+ const plans=entries?.["m-academy-ktp-v1"]||{},journal=entries?.["m-academy-ktp-journal-v1"]||{},ksps=entries?.["m-academy-ksp-v1"]||{};
+ const items=[];
+ if(!plans||typeof plans!=="object"||Array.isArray(plans))return items;
+ for(const [key,p] of Object.entries(plans)){
+  if(!p||!Array.isArray(p.rows))continue;
+  const actualJournal=journal?.[key]?.items||{};
+  let dates=0,sections=0,goals=0,ready=0,done=0;
+  for(const [i,row] of p.rows.entries()){
+   const override=actualJournal[String(i)]||{};
+   if(String(override.date||row?.date||"").trim())dates++;
+   if(String(override.section||row?.section||"").trim())sections++;
+   if(String(row?.goals||"").trim())goals++;
+   if(override.status==="ready")ready++;
+   if(override.status==="done")done++;
+  }
+  const linkedKsp=Object.values(ksps).filter(v=>v?.ktpRef?.planKey===key&&Number.isInteger(v.ktpRef.rowIndex)).length;
+  items.push({key,grade:String(p.grade||""),subject:String(p.subject||""),year:String(p.year||""),lessons:p.rows.length,dates,sections,goals,ready,done,linkedKsp});
+ }
+ return items.sort((a,b)=>a.grade.localeCompare(b.grade,"ru")||a.subject.localeCompare(b.subject,"ru"));
+}
+function showAudit(entries,heading){
+ const report=$("auditReport"),body=$("auditRows");
+ if(!report||!body)return;
+ const data=auditEntries(entries),highlight=data.filter(x=>x.grade==="6Е"&&/math|матем/i.test(x.subject));
+ report.hidden=false;$("auditTitle").textContent=heading;
+ body.replaceChildren();
+ if(!data.length){const p=document.createElement("p");p.textContent="В выбранных данных КТП не обнаружены.";body.append(p);return}
+ for(const item of data){
+  const p=document.createElement("p");p.style.padding="12px";p.style.background="#f8f6ff";p.style.borderRadius="10px";p.style.margin="7px 0";
+  p.textContent=[item.grade,item.subject,item.year].filter(Boolean).join(" · ")+" — "+item.lessons+" уроков; с датами: "+item.dates+"; с разделами: "+item.sections+"; с целями: "+item.goals+"; подготовлено: "+item.ready+"; проведено: "+item.done+"; связанных КСП: "+item.linkedKsp;
+  if(highlight.includes(item)){p.style.border="1px solid #8c78dc"}
+  body.append(p);
+ }
+}
+function compareAudit(expected,actual){
+ const a=auditEntries(expected),b=auditEntries(actual),map=new Map(b.map(x=>[x.key,x]));
+ const fields=["lessons","dates","sections","goals","ready","done","linkedKsp"];
+ const problems=[];
+ for(const item of a){const there=map.get(item.key);if(!there){problems.push("Не найден план: "+item.grade+" "+item.subject);continue}
+  for(const field of fields)if(there[field]!==item[field])problems.push(item.grade+" "+item.subject+" — "+field+": ожидалось "+item[field]+", найдено "+there[field]);
+ }
+ return problems;
+}
 function backupJson(){
  const entries=collect();const json=JSON.stringify({version:SCHEMA,exportedAt:new Date().toISOString(),entries},null,2);
  const file=new Blob([json],{type:"application/json"}),blobUrl=URL.createObjectURL(file);
@@ -71,11 +115,14 @@ async function importArchive(file){
  if(file.size>5500000)throw new Error("Размер архива превышает 5,5 МБ.");
  const raw=await file.text(),doc=safeJson(raw);
  const selected=validatedEntries(doc),replaced=Object.keys(selected).filter(key=>localStorage.getItem(key)!==null);
+ showAudit(selected,"Проверка выбранного архива до восстановления");
  const message="Восстановить "+Object.keys(selected).length+" наборов из выбранного файла? "+replaced.length+" существующих наборов будут заменены. Перед заменой браузер скачает архив текущих данных. Продолжить?";
  if(!confirm(message))return;
  backupJson();
  const n=restoreEntries(selected);
- render();show("✓ Из архива восстановлено "+n+" наборов. Перезагрузите страницы M-academy для отображения данных.","ok");
+ const differences=compareAudit(selected,collect());
+ showAudit(collect(),"Проверка данных после восстановления");
+ render();show(differences.length?"⚠ Восстановление завершено, но проверка обнаружила различия: "+differences.slice(0,3).join("; "):"✓ Из архива восстановлено "+n+" наборов. Сводные показатели КТП совпадают. Перезагрузите страницы M-academy.",differences.length?"error":"ok");
 }
 function setBusy(v){busy=v;for(const id of ["login","logout","upload","download","backup","refresh","importBtn"])$(id).disabled=v}
 async function withBusy(fn){if(busy)return;setBusy(true);try{await fn()}catch(e){show("Ошибка: "+(e?.message||String(e)),"error")}finally{setBusy(false)}}
@@ -101,6 +148,7 @@ async function upload(){
  if(!user)return;
  await refresh();
  const entries=collect(),count=Object.keys(entries).length;
+ showAudit(entries,"Данные этого компьютера перед отправкой в облако");
  if(!count){show("На этом компьютере нет данных для загрузки. Пустую копию не отправляем.","error");return}
  const last=Number(localStorage.getItem(storageState(user.id))||0);
  if(cloud&&last!==cloud.revision){show("Облачные данные уже существуют или были изменены на другом компьютере. Сначала скачайте их и проверьте локальные записи. Для безопасности загрузка остановлена.","error");return}
@@ -128,13 +176,17 @@ async function download(){
  const incoming=cloud.payload.entries;
  if(cloud.payload.version!==SCHEMA||typeof incoming!=="object"||Array.isArray(incoming)){show("Версия облачного формата не поддерживается. Локальные данные не изменены.","error");return}
  const entries=validatedEntries(cloud.payload);
+ showAudit(entries,"Проверка облачной копии перед восстановлением");
  const selected=Object.entries(entries);
  const existing=selected.filter(([key])=>localStorage.getItem(key)!==null);
  if(!confirm("Загрузить "+selected.length+" наборов из облака? Уже существующие "+existing.length+" локальных наборов будут заменены. Сначала будет скачана резервная копия нынешних данных. Продолжить?"))return;
  // Export a local backup first; even an empty restore must never erase unrelated browser keys.
  backupJson();
  restoreEntries(entries);
+ const differences=compareAudit(entries,collect());
+ showAudit(collect(),"Проверка данных после восстановления из облака");
  localStorage.setItem(storageState(user.id),String(cloud.revision));render();
+ if(differences.length){show("⚠ Проверка переноса обнаружила различия: "+differences.slice(0,3).join("; "),"error");return}
  show("✓ Восстановлено "+selected.length+" наборов. До замены скачан локальный JSON-архив. Перезагрузите страницы «Мои классы» и «Журнал КТП», чтобы увидеть обновления.","ok");
 }
 $("login").addEventListener("click",()=>withBusy(signIn));
@@ -158,5 +210,5 @@ client.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_IN"&&session?.user?.id!==user?.id){user=session.user;render();setTimeout(()=>withBusy(refresh),0)}
  if(event==="SIGNED_OUT"){user=null;cloud=null;render()}
 });
-render();init();
+render();showAudit(collect(),"Данные текущего компьютера");init();
 })();
