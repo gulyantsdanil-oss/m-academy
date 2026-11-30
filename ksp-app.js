@@ -22,7 +22,7 @@ function exactKtpLesson(params){
   const match=date.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d{2})$/);
   const iso=match?match[3]+"-"+match[2].padStart(2,"0")+"-"+match[1].padStart(2,"0"):date;
   const isDate=/^20\d{2}-\d{2}-\d{2}$/.test(iso)&&!Number.isNaN(Date.parse(iso))&&new Date(iso+"T00:00:00Z").toISOString().slice(0,10)===iso;
-  return {grade:String(p.grade||""),subject:String(p.subject||""),year:String(p.year||""),row:{num:r.num||index+1,topic:r.topic,goals:String(r.goals||""),section:String(r.section||"")},index,ktpDate:isDate?iso:""};
+  return {grade:String(p.grade||""),subject:String(p.subject||""),year:String(p.year||""),row:{num:r.num||index+1,topic:r.topic,goals:String(r.goals||""),section:String(item.section||r.section||"")},index,ktpDate:isDate?iso:""};
  }catch{return null}
 }
 function getLesson(){
@@ -186,7 +186,7 @@ function insertKnownKtp(lesson){
  if(!match)return;
  const r=match.row,record=readObject("m-academy-ktp-journal-v1")[match.key]?.items?.[String(match.index)]||{};
  if(!$("learning").value.trim()&&String(r.goals||"").trim())$("learning").value=String(r.goals).trim();
- if(!$("section").value.trim()&&String(r.section||"").trim())$("section").value=String(r.section).trim();
+ if(!$("section").value.trim()&&String(record.section||r.section||"").trim())$("section").value=String(record.section||r.section).trim();
  if(!$("date").value&&String(record.date||r.date||"").match(/^20\\d{2}-\\d{2}-\\d{2}$/))$("date").value=String(record.date||r.date);
 }
 function profileFill(){
