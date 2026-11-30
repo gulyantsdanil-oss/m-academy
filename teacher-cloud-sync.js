@@ -1,0 +1,133 @@
+/* M-academy private cross-device teacher backup and restore.
+   Manual synchronization is intentional: no silent replacement of browser records. */
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const URL="https://ohwjlvcahzjktdqgridm.supabase.co";
+const KEY="sb_publishable_c4P_s3L5hlyZIGVgQ7I8zQ_G0zFIwSP";
+const SCHEMA=1;
+const STORE=[
+ ["m-academy-ktp-v1","КТП"],
+ ["m-academy-ktp-journal-v1","Даты, разделы и статусы КТП"],
+ ["m-academy-ksp-v1","Сохранённые КСП"],
+ ["m-academy-ksp-autodraft-v1","Черновики КСП"],
+ ["m-academy-teacher-classes-v1","Мои классы"],
+ ["m-academy-lesson-drafts-v1","Материалы Lesson Studio"],
+ ["m-academy-lesson-register-v1","Реестр уроков"],
+ ["m-academy-ktp-lesson-notes-v1","Заметки к урокам КТП"],
+ ["m-academy-ksp-teacher-profile-v1","Профиль педагога"]
+];
+const keys=STORE.map(x=>x[0]);
+const root=window.supabase;
+if(!root?.createClient){$("status").textContent="Не удалось загрузить библиотеку Supabase. Проверьте подключение к интернету.";return}
+const client=root.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
+let user=null,busy=false,cloud=null;
+const storageState=uid=>"m-academy-sync-revision-v1::"+uid;
+const show=(msg,kind="info")=>{$("status").textContent=msg;$("status").dataset.kind=kind};
+const safeJson=value=>{try{return JSON.parse(value)}catch{return undefined}};
+function collect(){
+ const entries={};
+ for(const key of keys){const raw=localStorage.getItem(key);if(raw===null)continue;const parsed=safeJson(raw);if(parsed!==undefined)entries[key]=parsed}
+ return entries;
+}
+function summarize(entries){
+ const count=Object.keys(entries||{}).length;
+ const items=Object.entries(entries||{}).map(([key,data])=>{
+  const size=typeof data==="object"&&data!==null?Object.keys(data).length:0;
+  return (STORE.find(x=>x[0]===key)?.[1]||key)+": "+size;
+ });
+ return {count,items};
+}
+function backupJson(){
+ const entries=collect();const json=JSON.stringify({version:SCHEMA,exportedAt:new Date().toISOString(),entries},null,2);
+ const file=new Blob([json],{type:"application/json"}),blobUrl=URL.createObjectURL(file);
+ const link=document.createElement("a");link.href=blobUrl;link.download="M-academy-local-backup-"+new Date().toISOString().slice(0,10)+".json";
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(blobUrl),1500)
+}
+function setBusy(v){busy=v;for(const id of ["login","logout","upload","download","backup","refresh"])$(id).disabled=v}
+async function withBusy(fn){if(busy)return;setBusy(true);try{await fn()}catch(e){show("Ошибка: "+(e?.message||String(e)),"error")}finally{setBusy(false)}}
+function render(){
+ $("loginPanel").hidden=!!user;$("syncPanel").hidden=!user;$("logout").hidden=!user;
+ $("account").textContent=user?"Аккаунт: "+(user.email||user.id):"Вход не выполнен";
+ const local=summarize(collect());$("localCount").textContent=local.count+" из "+keys.length+" наборов";$("localDetails").textContent=local.items.join(" · ")||"Пока нет локальных данных";
+ $("cloudCount").textContent=cloud?Object.keys(cloud.payload?.entries||{}).length+" наборов":"Нет облачной копии";
+ $("cloudRevision").textContent=cloud?"Версия "+cloud.revision+" · "+new Date(cloud.updated_at).toLocaleString("ru-RU"):"Данных нет";
+}
+async function refresh(){
+ if(!user)return;
+ const {data,error}=await client.from("teacher_sync_snapshots").select("payload,revision,updated_at").eq("user_id",user.id).maybeSingle();
+ if(error)throw error;cloud=data;render();
+}
+async function signIn(){
+ show("Перенаправление для входа через Google…");
+ const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+ if(error)throw error;
+}
+async function signOut(){const {error}=await client.auth.signOut();if(error)throw error;user=null;cloud=null;render();show("Вы вышли из облачного аккаунта. Локальные файлы остались на этом компьютере.")}
+async function upload(){
+ if(!user)return;
+ await refresh();
+ const entries=collect(),count=Object.keys(entries).length;
+ if(!count){show("На этом компьютере нет данных для загрузки. Пустую копию не отправляем.","error");return}
+ const last=Number(localStorage.getItem(storageState(user.id))||0);
+ if(cloud&&last!==cloud.revision){show("Облачные данные уже существуют или были изменены на другом компьютере. Сначала скачайте их и проверьте локальные записи. Для безопасности загрузка остановлена.","error");return}
+ const size=new TextEncoder().encode(JSON.stringify(entries)).length;
+ if(size>2800000){show("Объём локальных данных слишком велик для этой копии ("+Math.ceil(size/1024)+" КБ). Сделайте JSON-архив и сократите объём.","error");return}
+ const prompt="Загрузить "+count+" наборов данных с этого компьютера в приватное облако? "+(cloud?"Текущая облачная версия будет заменена.":"Это первая облачная копия.")+" Перед продолжением рекомендуем скачать локальную резервную копию.";
+ if(!confirm(prompt))return;
+ const payload={version:SCHEMA,entries,device:"browser",savedAt:new Date().toISOString()};
+ if(cloud){
+  const {data,error}=await client.from("teacher_sync_snapshots")
+    .update({payload,revision:cloud.revision+1,updated_at:new Date().toISOString()})
+    .eq("user_id",user.id).eq("revision",cloud.revision).select("revision").maybeSingle();
+  if(error)throw error;if(!data){show("Облачная версия изменилась во время загрузки. Обновите её перед повтором.","error");await refresh();return}
+  localStorage.setItem(storageState(user.id),String(data.revision));
+ }else{
+  const {data,error}=await client.from("teacher_sync_snapshots")
+    .insert({user_id:user.id,payload,revision:1}).select("revision").single();
+  if(error)throw error;localStorage.setItem(storageState(user.id),String(data.revision));
+ }
+ await refresh();show("✓ Данные загружены в приватное облако. На другом компьютере войдите в этот же аккаунт и нажмите «Скачать из облака».","ok")
+}
+async function download(){
+ if(!user)return;await refresh();
+ if(!cloud?.payload?.entries){show("Облачной копии ещё нет.","error");return}
+ const incoming=cloud.payload.entries;
+ if(cloud.payload.version!==SCHEMA||typeof incoming!=="object"||Array.isArray(incoming)){show("Версия облачного формата не поддерживается. Локальные данные не изменены.","error");return}
+ const selected=Object.entries(incoming).filter(([key])=>keys.includes(key));
+ if(!selected.length){show("В облаке нет поддерживаемых записей.","error");return}
+ const existing=selected.filter(([key])=>localStorage.getItem(key)!==null);
+ if(!confirm("Загрузить "+selected.length+" наборов из облака? Уже существующие "+existing.length+" локальных наборов будут заменены. Сначала будет скачана резервная копия нынешних данных. Продолжить?"))return;
+ // Export a local backup first; even an empty restore must never erase unrelated browser keys.
+ backupJson();
+ const previous=new Map(selected.map(([key])=>[key,localStorage.getItem(key)]));
+ try{
+  for(const [key,data] of selected)localStorage.setItem(key,JSON.stringify(data));
+ }catch(e){
+  for(const [key,old] of previous){try{if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old)}catch{}}
+  throw new Error("Не удалось восстановить все данные; выполнен откат. "+String(e));
+ }
+ localStorage.setItem(storageState(user.id),String(cloud.revision));render();
+ show("✓ Восстановлено "+selected.length+" наборов. До замены скачан локальный JSON-архив. Перезагрузите страницы «Мои классы» и «Журнал КТП», чтобы увидеть обновления.","ok");
+}
+$("login").addEventListener("click",()=>withBusy(signIn));
+$("logout").addEventListener("click",()=>withBusy(signOut));
+$("upload").addEventListener("click",()=>withBusy(upload));
+$("download").addEventListener("click",()=>withBusy(download));
+$("refresh").addEventListener("click",()=>withBusy(async()=>{await refresh();show("Состояние облака обновлено.")}));
+$("backup").addEventListener("click",()=>{backupJson();show("Локальная резервная копия подготовлена для скачивания.")});
+async function init(){
+ try{
+  const {data,error}=await client.auth.getUser();
+  if(error&&error.name!=="AuthSessionMissingError")throw error;
+  user=data?.user||null;render();
+  if(user){await refresh();show("Подключено. Выберите загрузку или скачивание данных.")}
+  else show("Для облачной синхронизации войдите через Google. Локальные материалы остаются доступными без входа.");
+ }catch(e){show("Не удалось проверить вход: "+e.message,"error")}
+}
+client.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN"&&session?.user?.id!==user?.id){user=session.user;render();setTimeout(()=>withBusy(refresh),0)}
+ if(event==="SIGNED_OUT"){user=null;cloud=null;render()}
+});
+render();init();
+})();
