@@ -145,7 +145,7 @@ function bundleSheet(withKey){
  const heading=withKey?(lang==="ru"?"Ключи и решения педагога":"Мұғалімнің жауаптары"):(lang==="ru"?"Рабочий лист ученика":"Оқушы жұмыс парағы");
  const topic=txt[lang].topics[bundleIndex()];
  const rows=items.map((q,i)=>'<li><b>'+bundleEscape(T("task"))+' '+(i+1)+' · '+q.level+'</b><p>'+bundleEscape(q.q[lang])+'</p>'+(withKey?'<p><b>'+bundleEscape(T("answer"))+':</b> '+bundleEscape(fmt(q.ans))+'</p><p>'+bundleEscape(q.solution)+'</p>':'<p>______________________________________</p><p>______________________________________</p>')+'</li>').join('');
- return bundleHtml(heading,'<body><h1>'+bundleEscape(heading)+'</h1><p>'+bundleEscape(topic)+' · '+bundleEscape(T("variantWord"))+' '+bundleEscape($("variant").value)+'</p><ol>'+rows+'</ol></body>');
+ return bundleHtml(heading,'<body><h1>'+bundleEscape(heading)+'</h1><p>'+bundleEscape(topic)+' · '+bundleEscape(T("variantWord"))+' '+bundleEscape($("variant").value)+'</p><ol>'+rows+'</ol><script src="./teacher-context.js"></script></body>');
 }
 function bundleSavedKsp(){
  try{const all=JSON.parse(localStorage.getItem("m-academy-ksp-v1")||"{}"),idx=bundleIndex(),topic=bundleTitles[idx].toLowerCase(),grade=bundleGrades[idx],subject=bundleSubjects[idx];
