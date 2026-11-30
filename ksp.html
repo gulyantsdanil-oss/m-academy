@@ -384,7 +384,7 @@ function exportDocx(){
 function exportWord(){
  renderDocument();
  const style='body{font-family:"Times New Roman",serif;font-size:11pt;color:#000}h2{text-align:center;font-size:13pt}.center{text-align:center}table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{border:1px solid #222;padding:5px;vertical-align:top;word-wrap:break-word}th{font-weight:bold;text-align:center}.pre{white-space:pre-wrap}.firstcol{width:18%}';
- const documentHTML='<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+style+'</style></head><body>'+docBody()+'<script src="./teacher-context.js"></script></body></html>';
+ const documentHTML='<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+style+'</style></head><body>'+docBody()+'</body></html>';
  const blob=new Blob(["\uFEFF",documentHTML],{type:"application/msword;charset=utf-8"}),url=URL.createObjectURL(blob);
  const a=document.createElement("a");a.href=url;a.download="KSP-"+($("grade").value||"class").replace(/[^\wА-Яа-яӘәҚқҒғІіӨөҰұҮүЁё0-9-]/g,"-")+"-"+($("date").value||"lesson")+".doc";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -404,4 +404,4 @@ initialize();
 document.addEventListener("input",event=>{if(event.target?.closest("#phases")||sourceFields.some(id=>event.target?.id===id))scheduleAutoDraft()});
 document.addEventListener("change",event=>{if(event.target?.closest("#phases")||sourceFields.some(id=>event.target?.id===id))scheduleAutoDraft()});
 window.addEventListener("pagehide",()=>{if(autoSaveTimer){clearTimeout(autoSaveTimer);autoSaveTimer=null;saveAutoDraft()}});
-</script></body></html>
+</script><script src="./teacher-context.js"></script></body></html>
