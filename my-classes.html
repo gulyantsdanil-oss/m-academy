@@ -31,7 +31,7 @@ if(!list.length){cards.append(make("div","empty",t.empty));return}
 for(const v of list){const matches=courseMatches(v),found=kp(v),card=make("article","class-card"),label=make("span","tag",v.year),h=make("h3","",v.grade+" "+t.classWord),p=make("p","",names[v.subject][lang==="kk"?1:0]),meta=make("p","",t.lessons+": "+matches.length+" · "+(found?found+" "+t.found:t.notFound));card.append(label,h,p,meta);
 const actions=make("div","actions"),addLink=(name,url)=>{const a=make("a","",name);a.href=url;actions.append(a)};
 addLink(t.catalog,"./catalog.html?grade="+encodeURIComponent(v.grade.match(/^\d+/)[0]));
-addLink(t.ktp,"./ktp-import.html?grade="+encodeURIComponent(v.grade)+"&subject="+encodeURIComponent(v.subject));
+addLink(t.ktp,"./ktp-import.html?grade="+encodeURIComponent(v.grade)+"&subject="+encodeURIComponent(v.subject));addLink(lang==="kk"?"КТЖ журналы →":"Журнал КТП →","./ktp-journal.html?plan="+encodeURIComponent([v.grade,v.subject,v.year].join("::")));
 const first=matches[0];addLink(t.register,first?"./lesson-register.html?maCourse="+first.i+"&maTopic=0":"./lesson-register.html");
 addLink(t.route,first?"./teacher-route.html?maCourse="+first.i+"&maTopic=0":"./teacher-route.html");card.append(actions);
 const bottom=make("div","meta"),note=make("small","",found?t.found:t.notFound),remove=make("button","btn danger",t.remove);remove.type="button";remove.addEventListener("click",()=>{if(!confirm(t.removeConfirm))return;const next=records().filter(x=>!(x.grade===v.grade&&x.subject===v.subject&&x.year===v.year));if(save(next))draw()});bottom.append(note,remove);card.append(bottom);cards.append(card)}
