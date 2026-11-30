@@ -1,7 +1,7 @@
 /* M-academy upcoming KTP lessons. Read only, exact class/subject/year matching. */
 (function(){
 "use strict";
-const KTP="m-academy-ktp-v1",CLASSES="m-academy-teacher-classes-v1";
+const KTP="m-academy-ktp-v1",CLASSES="m-academy-teacher-classes-v1",JOURNAL="m-academy-ktp-journal-v1";
 const $=id=>document.getElementById(id);
 const N=v=>String(v??"").trim(),Y=v=>N(v).replace(/[–—−/]/g,"-");
 const safe=key=>{try{const v=JSON.parse(localStorage.getItem(key)||"null");return v}catch{return null}};
@@ -15,17 +15,17 @@ function parseDate(value){
  return yy+"-"+String(mm).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
 }
 function read(){
- const classes=safe(CLASSES),plans=safe(KTP);
+ const classes=safe(CLASSES),plans=safe(KTP),journal=safe(JOURNAL)||{};
  if(!Array.isArray(classes)||!plans||typeof plans!=="object"||Array.isArray(plans))return {items:[],unknown:0,linked:0};
  const ours=classes.filter(v=>v&&typeof v==="object"&&/^(?:[5-9]|10|11)[A-Za-zА-Яа-яӘәҒғҚқҢңӨөҰұҮүҺһІіЁё]?$/.test(N(v.grade))&&["math","algebra","geometry","analysis"].includes(v.subject)&&/^20\d{2}[-–—]20\d{2}$/.test(N(v.year)));
  const items=[],unique=new Set();let unknown=0,linked=0;
- for(const p of Object.values(plans)){
+ for(const [planKey,p] of Object.entries(plans)){
   if(!p||typeof p!=="object"||!Array.isArray(p.rows))continue;
   const cohort=ours.find(c=>c.grade===p.grade&&c.subject===p.subject&&Y(c.year)===Y(p.year));if(!cohort)continue;
   linked++;
   for(let i=0;i<Math.min(p.rows.length,500);i++){
    const row=p.rows[i];if(!row||typeof row!=="object"||!N(row.topic))continue;
-   const date=parseDate(row.date);if(!date){unknown++;continue}
+   const override=journal[planKey]?.items?.[String(i)];const date=parseDate(override?.date||row.date);if(!date){unknown++;continue}
    const id=[cohort.grade,cohort.subject,Y(cohort.year),i,date,N(row.topic)].join("::");
    if(unique.has(id))continue;unique.add(id);
    items.push({grade:cohort.grade,subject:cohort.subject,year:cohort.year,topic:N(row.topic).slice(0,250),date,id});
@@ -57,7 +57,7 @@ function render(){
 }
 function syncLanguage(){try{lang=localStorage.getItem("m-academy-lang")==="kk"?"kk":"ru"}catch{}render()}
 $("scheduleRefresh").addEventListener("click",render);$("schedulePeriod").addEventListener("change",render);
-window.addEventListener("storage",e=>{if([CLASSES,KTP,"m-academy-lang"].includes(e.key))syncLanguage()});
+window.addEventListener("storage",e=>{if([CLASSES,KTP,JOURNAL,"m-academy-lang"].includes(e.key))syncLanguage()});
 window.MAcademyTeacherSchedule={refresh:syncLanguage,parseDate};
 syncLanguage();
 })();
