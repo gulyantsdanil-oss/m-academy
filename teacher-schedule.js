@@ -28,7 +28,7 @@ function read(){
    const override=journal[planKey]?.items?.[String(i)];const date=parseDate(override?.date||row.date);if(!date){unknown++;continue}
    const id=[cohort.grade,cohort.subject,Y(cohort.year),i,date,N(row.topic)].join("::");
    if(unique.has(id))continue;unique.add(id);
-   items.push({grade:cohort.grade,subject:cohort.subject,year:cohort.year,topic:N(row.topic).slice(0,250),date,id});
+   items.push({grade:cohort.grade,subject:cohort.subject,year:cohort.year,topic:N(row.topic).slice(0,250),date,id,planKey,rowIndex:i});
   }
  }
  items.sort((a,b)=>a.date.localeCompare(b.date)||a.grade.localeCompare(b.grade,"ru")||a.topic.localeCompare(b.topic,"ru"));return {items,unknown,linked};
@@ -50,8 +50,8 @@ function render(){
   const date=document.createElement("time");date.dateTime=item.date;const [y,m,d]=item.date.split("-");date.textContent=d+"."+m+"."+y;
   const info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small");title.textContent=item.topic;meta.textContent=item.grade+" · "+item.year;info.append(title,meta);
   const button=document.createElement("a");button.className="btn";button.textContent=t.open;
-  const q=new URLSearchParams({grade:item.grade,subject:item.subject,topic:item.topic,from:"schedule"});
-  button.href="./ksp.html?"+q.toString();
+  const q=new URLSearchParams({plan:item.planKey,row:String(item.rowIndex)});
+  button.href="./lesson-register.html?"+q.toString();
   article.append(date,info,button);root.append(article)
  }
 }
