@@ -145,7 +145,7 @@ function bundleSheet(withKey){
  const heading=withKey?(lang==="ru"?"Ключи и решения педагога":"Мұғалімнің жауаптары"):(lang==="ru"?"Рабочий лист ученика":"Оқушы жұмыс парағы");
  const topic=txt[lang].topics[bundleIndex()];
  const rows=items.map((q,i)=>'<li><b>'+bundleEscape(T("task"))+' '+(i+1)+' · '+q.level+'</b><p>'+bundleEscape(q.q[lang])+'</p>'+(withKey?'<p><b>'+bundleEscape(T("answer"))+':</b> '+bundleEscape(fmt(q.ans))+'</p><p>'+bundleEscape(q.solution)+'</p>':'<p>______________________________________</p><p>______________________________________</p>')+'</li>').join('');
- return bundleHtml(heading,'<body><h1>'+bundleEscape(heading)+'</h1><p>'+bundleEscape(topic)+' · '+bundleEscape(T("variantWord"))+' '+bundleEscape($("variant").value)+'</p><ol>'+rows+'</ol><script src="./teacher-context.js"></script></body>');
+ return bundleHtml(heading,'<body><h1>'+bundleEscape(heading)+'</h1><p>'+bundleEscape(topic)+' · '+bundleEscape(T("variantWord"))+' '+bundleEscape($("variant").value)+'</p><ol>'+rows+'</ol></body>');
 }
 function bundleSavedKsp(){
  try{const all=JSON.parse(localStorage.getItem("m-academy-ksp-v1")||"{}"),idx=bundleIndex(),topic=bundleTitles[idx].toLowerCase(),grade=bundleGrades[idx],subject=bundleSubjects[idx];
@@ -259,4 +259,4 @@ document.querySelectorAll("[data-preset-topic]").forEach(b=>b.addEventListener("
 const translatePresets=()=>{const kk=lang==="kk"; for(const [id,ru,kz] of [["heroVariants","Варианты для класса","Сыныпқа нұсқалар"],["heroKsp","Конструктор КСП","ҚМЖ құрастыру"],["heroHub","Центр учителя","Мұғалім орталығы"],["presetTitle","Быстрый старт:","Жылдам бастау:"],["preset9","9 класс · Прогрессия","9-сынып · Прогрессия"],["preset6","6 класс · Рациональные числа","6-сынып · Рационал сандар"],["preset10","10 класс · Тригонометрия","10-сынып · Тригонометрия"]])document.getElementById(id).textContent=kk?kz:ru;};
 const originalTranslate=translate;translate=function(){originalTranslate();translatePresets()};
 generate();translate();bundleStatus();if(params.get("bundle")==="1")requestAnimationFrame(()=>document.getElementById("bundle").scrollIntoView({block:"start"}));
-</script></body></html>
+</script><script src="./teacher-context.js"></script></body></html>
