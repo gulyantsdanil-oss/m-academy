@@ -9,7 +9,7 @@ const strings={ru:{pageTitle:"Краткосрочный (поурочный) п
 const t=k=>strings[lang][k]||k;const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function exactKtpLesson(params){
  const key=params.get("plan"),idx=params.get("row");
- if(!key||!/^\\d{1,3}$/.test(idx||""))return null;
+ if(!key||!/^\d{1,3}$/.test(idx||""))return null;
  const index=Number(idx);
  try{
   const all=JSON.parse(localStorage.getItem("m-academy-ktp-v1")||"{}");
@@ -19,9 +19,9 @@ function exactKtpLesson(params){
   const stored=JSON.parse(localStorage.getItem("m-academy-ktp-journal-v1")||"{}");
   const item=stored?.[key]?.items?.[String(index)]||{};
   const date=String(item.date||r.date||"").trim();
-  const match=date.match(/^(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](20\\d{2})$/);
+  const match=date.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d{2})$/);
   const iso=match?match[3]+"-"+match[2].padStart(2,"0")+"-"+match[1].padStart(2,"0"):date;
-  const isDate=/^20\\d{2}-\\d{2}-\\d{2}$/.test(iso)&&!Number.isNaN(Date.parse(iso))&&new Date(iso+"T00:00:00Z").toISOString().slice(0,10)===iso;
+  const isDate=/^20\d{2}-\d{2}-\d{2}$/.test(iso)&&!Number.isNaN(Date.parse(iso))&&new Date(iso+"T00:00:00Z").toISOString().slice(0,10)===iso;
   return {grade:String(p.grade||""),subject:String(p.subject||""),year:String(p.year||""),row:{num:r.num||index+1,topic:r.topic,goals:String(r.goals||"")},index,ktpDate:isDate?iso:""};
  }catch{return null}
 }
