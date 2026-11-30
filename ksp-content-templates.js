@@ -94,10 +94,10 @@ function identify(topic){
  const text=String(topic||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
  if((text.includes("десятичн")&&text.includes("процент"))||(text.includes("ондык")&&text.includes("пайыз")))return "percentages";
  if(text.includes("делимость натуральных")&&text.includes("обыкновенные дроби"))return "divisibility";
- if(text.includes("функци")&&text.includes("график"))return "graphFunction";
+ if(/^функция и график функции(?:[.\s]|$)/.test(text))return "graphFunction";
  if(text.includes("первый признак")&&text.includes("равенств")&&text.includes("треугольник"))return "triangleCongruence";
  if(text.includes("арифметическ")&&text.includes("прогресси"))return "arithmeticProgression";
- if(text.includes("простейш")&&text.includes("тригонометрическ")&&text.includes("уравнен"))return "trigEquations";
+ if((text.includes("простейш")||text.includes("решение простейших"))&&text.includes("тригонометрическ")&&text.includes("уравнен")&&!text.includes("неравен"))return "trigEquations";
  return null;
 }
 function template(topic,language){
