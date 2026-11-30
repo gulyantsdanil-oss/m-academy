@@ -79,6 +79,12 @@ function compareAudit(expected,actual){
  for(const item of a){const there=map.get(item.key);if(!there){problems.push("Не найден план: "+item.grade+" "+item.subject);continue}
   for(const field of fields)if(there[field]!==item[field])problems.push(item.grade+" "+item.subject+" — "+field+": ожидалось "+item[field]+", найдено "+there[field]);
  }
+ // Verify all restored data, not just summary counts.
+ for(const [key,value] of Object.entries(expected||{})){
+  if(!keys.includes(key))continue;
+  if(!(key in (actual||{}))){problems.push("Отсутствует набор: "+key);continue}
+  if(JSON.stringify(value)!==JSON.stringify(actual[key]))problems.push("Данные набора изменились: "+key);
+ }
  return problems;
 }
 function backupJson(){
