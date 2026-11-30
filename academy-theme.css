@@ -1,0 +1,93 @@
+/* M-academy shared visual design · 2026-11 · reference-inspired interface */
+/* Scoped to inner pages so lesson engines and the landing page remain unaffected. */
+body[data-ma-page]{
+ --ma-night:#29243f;--ma-night2:#3a2f5b;--ma-purple:#7865d7;--ma-purple-dark:#5545b2;
+ --ma-lilac:#eae5ff;--ma-ink:#19182d;--ma-muted:#69677e;--ma-line:#e9e5f8;
+ --ma-paper:#f7f6fd;--ma-white:#fff;
+ --blue:#7865d7;--navy:#19182d;--ink:#19182d;--muted:#69677e;--line:#e9e5f8;--bg:#f7f6fd;
+ color:var(--ma-ink);background:linear-gradient(180deg,#f9f8ff 0%,#f4f3fc 100%);
+ font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+ line-height:1.55;
+}
+body[data-ma-page] *{box-sizing:border-box}
+body[data-ma-page] a{transition:color .2s,background-color .2s,border-color .2s}
+body[data-ma-page] :is(a,button,input,select,textarea):focus-visible{outline:3px solid #ab9bff;outline-offset:3px}
+body[data-ma-page] :is(header,.top):has(.brand){
+ background:linear-gradient(115deg,#27233f 0%,#302747 65%,#3b2c56 100%);
+ color:white;border-bottom:1px solid #ffffff22;box-shadow:0 8px 25px #20193817;
+}
+body[data-ma-page] :is(header,.top):has(.brand) :is(nav,.nav,.navlinks,.links,.topinner,.top){max-width:1480px}
+body[data-ma-page] :is(header,.top):has(.brand) .brand{
+ color:#fff!important;font-size:23px;font-weight:850;letter-spacing:-.6px;display:inline-flex;align-items:center;gap:7px;
+}
+body[data-ma-page] :is(header,.top):has(.brand) .brand b,
+body[data-ma-page] :is(header,.top):has(.brand) .brand em{
+ color:#b4a4ff!important;background:none!important;box-shadow:none!important;font-size:28px;
+ width:auto!important;height:auto!important;min-width:0!important;display:inline!important;margin:0!important;
+ font-style:normal;line-height:1
+}
+body[data-ma-page] :is(header,.top):has(.brand) :is(.links,.nav,.navlinks,nav) a:not(.brand):not(.btn){
+ color:#f0eafb;font-size:13px;font-weight:650
+}
+body[data-ma-page] :is(header,.top):has(.brand) :is(.links,.nav,.navlinks,nav) a:hover{color:#c2b8ff}
+body[data-ma-page] :is(header,.top):has(.brand) .btn:not(.primary):not(.danger),
+body[data-ma-page] :is(header,.top):has(.brand) .lang{
+ color:#fff;background:#ffffff12;border:1px solid #ffffff44;border-radius:12px;
+}
+body[data-ma-page] :is(header,.top):has(.brand) .btn:hover,
+body[data-ma-page] :is(header,.top):has(.brand) .lang:hover{background:#ffffff25}
+body[data-ma-page] main{max-width:1390px}
+body[data-ma-page] :is(h1,h2,h3){letter-spacing:-.025em}
+body[data-ma-page] h1{font-size:clamp(32px,3.5vw,48px);font-weight:850;line-height:1.12}
+body[data-ma-page] :is(.eyebrow){color:#7662d4;letter-spacing:1.6px;font-weight:850}
+body[data-ma-page] :is(.lead,.intro,.muted){color:#69677e}
+body[data-ma-page] :is(.catalog-hero,.tool-hero,.teacher-hero){
+ position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse 54% 120% at 92% 100%,#6955a7 0%,transparent 85%),linear-gradient(112deg,#29253f 0%,#30284d 100%)!important;
+ border:1px solid #ffffff26!important;border-radius:24px!important;color:#fff!important;
+ box-shadow:0 20px 45px #31245523!important;padding:34px 38px!important;margin-bottom:25px!important;
+}
+body[data-ma-page] :is(.catalog-hero,.tool-hero,.teacher-hero)::after{
+ content:"∑";position:absolute;right:5%;top:-50px;z-index:-1;color:#aa97ef26;
+ font:italic 240px/1 Georgia,serif;transform:rotate(-12deg);pointer-events:none
+}
+body[data-ma-page] :is(.catalog-hero,.tool-hero,.teacher-hero) :is(.eyebrow,.intro,.lead,.muted){color:#ddd6f6!important}
+body[data-ma-page] :is(.catalog-hero,.tool-hero,.teacher-hero) h1{color:#fff!important;max-width:850px}
+body[data-ma-page] :is(.catalog-hero,.tool-hero,.teacher-hero) p{max-width:890px}
+body[data-ma-page] :is(.catalog-hero,.tool-hero,.teacher-hero) :is(.btn,a:not(.brand)){
+ border-radius:11px
+}
+body[data-ma-page] .btn.primary,
+body[data-ma-page] button.primary{
+ color:#fff;background:#7865d7!important;border-color:#7865d7!important;
+ box-shadow:0 6px 18px #6850c323;
+}
+body[data-ma-page] .btn.primary:hover{background:#6250be!important}
+body[data-ma-page] .btn.active,
+body[data-ma-page] .tab[aria-selected=true]{
+ background:#ede9ff!important;border-color:#aaa0e8!important;color:#513cb0!important
+}
+body[data-ma-page] :is(.panel,.course,.feature,.card,.metric,.observation){
+ border:1px solid #e8e4f7;border-radius:18px;background:#fff;box-shadow:0 8px 24px #27204d0a
+}
+body[data-ma-page] :is(.panel,.course,.card){transition:box-shadow .2s,border-color .2s,transform .2s}
+body[data-ma-page] :is(.panel,.course,.card):hover{border-color:#d7cffb;box-shadow:0 12px 28px #34257315}
+body[data-ma-page] :is(.tab,.btn,button,.topic button){border-radius:11px}
+body[data-ma-page] :is(input,select,textarea){border-radius:11px;accent-color:#7966d6}
+body[data-ma-page] :is(input,select,textarea):focus{border-color:#9988ec}
+body[data-ma-page] :is(.pill,.badge){background:#ede8ff;color:#6049b4}
+body[data-ma-page] :is(.notice,.note){border-radius:14px}
+body[data-ma-page] :is(.tabs,.filters){border-radius:18px}
+body[data-ma-page] .tabs .tab{border:1px solid #e3def8;background:#fff;transition:background .2s}
+body[data-ma-page] :is(.metric,.topic){background:#faf9ff}
+body[data-ma-page] .topic .study{background:#eee9ff;border-color:#d8cdfb;color:#5542b0}
+body[data-ma-page] :is(.tool-links a,.hero-actions a){border-radius:10px}
+@media(max-width:760px){
+ body[data-ma-page] :is(.catalog-hero,.tool-hero,.teacher-hero){padding:24px 20px!important;border-radius:19px!important}
+ body[data-ma-page] :is(.catalog-hero,.tool-hero,.teacher-hero)::after{font-size:145px;top:0}
+ body[data-ma-page] h1{font-size:clamp(29px,7vw,39px)}
+ body[data-ma-page] :is(header,.top):has(.brand) :is(.topinner,.nav,.top){gap:12px}
+ body[data-ma-page] :is(header,.top):has(.brand) .brand{font-size:20px}
+ body[data-ma-page] :is(header,.top):has(.brand) :is(.links,.navlinks,nav){row-gap:7px}
+}
+@media(prefers-reduced-motion:reduce){body[data-ma-page] *{transition:none!important}}
