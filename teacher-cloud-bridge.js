@@ -12,7 +12,7 @@ const KEYS=[
 "m-academy-ktp-lesson-notes-v1","m-academy-ksp-teacher-profile-v1"
 ];
 const root=window.supabase;
-let client=null,user=null,timer=null,working=false,dirty=false,blocked=false;
+let client=null,user=null,timer=null,working=false,dirty=false,blocked=false,retryAllowed=false;
 const state=id=>"m-academy-sync-revision-v1::"+id;
 const flag=id=>"m-academy-sync-auto-v1::"+id;
 const parse=x=>{try{return JSON.parse(x)}catch{return null}};
@@ -61,12 +61,14 @@ async function commit(){
   if(writeError)throw writeError;
   if(!updated){blocked=true;localStorage.removeItem(flag(user.id));announce("Конфликт записи. Автосохранение остановлено.",true);return}
   localStorage.setItem(state(user.id),String(updated.revision));
+  retryAllowed=true;
   dirty=canonical(entries())!==before;
   announce("✓ КСП/КТП сохранён в облаке. Версия "+updated.revision+".");
  }catch(e){announce("Не удалось отправить данные: "+String(e.message||e)+". Локальная копия сохранена.",true)}
  finally{
   working=false;
-  if(dirty&&!blocked&&enabled())schedule();
+  if(retryAllowed&&dirty&&!blocked&&enabled())schedule();
+  retryAllowed=false;
  }
 }
 function schedule(){
