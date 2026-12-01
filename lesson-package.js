@@ -76,15 +76,17 @@ function draw(){
   {title:"Проведение урока",ready:info.hasLive,desc:info.hasLive?"Найден сохранённый сценарий Lesson Studio 2.0.":"Сценарий проведения ещё не сохранён.",action:"Открыть Lesson Studio 2.0",url:liveUrl}
  ];
  const count=stages.filter(s=>s.ready).length;
+ // The task generator has no confirmed saved-state key; exclude it from readiness denominator.
+ const verifiable=stages.length-1;
  $("lessonTitle").textContent=topic;
  $("lessonMeta").textContent=[p.grade,p.subjectLabel||p.subject,p.year,"Урок "+(index+1)].filter(Boolean).join(" · ");
  $("lessonGoals").textContent=row.goals?"Цели по КТП: "+String(row.goals):"Цели обучения в строке КТП не указаны.";
- $("readyCount").textContent=count+"/5";
+ $("readyCount").textContent=count+"/"+verifiable;
  $("journalStatus").textContent={done:"Проведён",ready:"Подготовлен",new:"Не начат"}[info.status];
  $("researchCount").textContent=info.researchCount;
  const date=normalizeDate(info.journal.date||row.date);
  $("lessonDate").textContent=date?new Date(date+"T12:00:00").toLocaleDateString("ru-RU"):"Не указана";
- $("progressFill").style.width=(count/5*100)+"%";
+ $("progressFill").style.width=(count/verifiable*100)+"%";
  $("journalLink").href="./ktp-journal.html?plan="+encodeURIComponent(key);
  root.replaceChildren(...stages.map(tile));root.hidden=false;panel.hidden=false;empty.hidden=true;
  const next=new URLSearchParams({plan:key,row:String(index)});
