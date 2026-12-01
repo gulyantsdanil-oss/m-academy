@@ -3,14 +3,68 @@
 "use strict";
 const $=id=>document.getElementById(id),KEY="m-academy-custom-research-v1";
 const MAX={steps:8,rubric:8,records:80};
-const blank=()=>({id:"",grade:"6",subject:"Математика",topic:"",question:"",aim:"",hypothesis:"Сформулируйте проверяемую гипотезу и объясните, почему вы так считаете.",materials:"",steps:["Определите изменяемый параметр и постоянные величины.","Проведите три наблюдения с различными значениями параметра.","Сравните результаты и проверьте гипотезу."],observationPrompt:"Запишите не менее трёх разных опытов и результаты в таблицу.",conclusionPrompt:"Подтвердилась ли ваша гипотеза? Обоснуйте вывод. Помните, что отдельные наблюдения не заменяют доказательство.",teacherNotes:"",rubric:[{text:"Проверяемая гипотеза",points:1},{text:"Три разных наблюдения",points:1},{text:"Сравнение результатов",points:1},{text:"Математический вывод",points:1}],updated:""});
+const blank=()=>({id:"",grade:"6",subject:"Математика",topic:"",question:"",aim:"",hypothesis:"Сформулируйте проверяемую гипотезу и объясните, почему вы так считаете.",materials:"",steps:["Определите изменяемый параметр и постоянные величины.","Проведите три наблюдения с различными значениями параметра.","Сравните результаты и проверьте гипотезу."],observationPrompt:"Запишите не менее трёх разных опытов и результаты в таблицу.",conclusionPrompt:"Подтвердилась ли ваша гипотеза? Обоснуйте вывод. Помните, что отдельные наблюдения не заменяют доказательство.",teacherNotes:"",rubric:[{text:"Проверяемая гипотеза",points:1},{text:"Три разных наблюдения",points:1},{text:"Сравнение результатов",points:1},{text:"Математический вывод",points:1}],updated:"",context:null});
 let currentId="",steps=[],rubric=[];
+const urlParams=new URLSearchParams(location.search);
+const planKey=urlParams.get("plan"),rowText=urlParams.get("row");
+const rowIndex=/^\d{1,3}$/.test(rowText||"")?Number(rowText):-1;
+const ktpPlans=(()=>{try{const data=JSON.parse(localStorage.getItem("m-academy-ktp-v1")||"{}");return data&&typeof data==="object"&&!Array.isArray(data)?data:{}}catch{return {}}})();
+const plan=planKey?ktpPlans[planKey]:null;
+const lessonRow=plan&&Array.isArray(plan.rows)&&rowIndex>=0?plan.rows[rowIndex]:null;
+const linkedLesson=lessonRow&&typeof lessonRow.topic==="string"?{
+ planKey,rowIndex,grade:String(plan.grade||""),subject:String(plan.subjectLabel||plan.subject||""),
+ topic:String(lessonRow.topic).slice(0,150),goals:String(lessonRow.goals||"").slice(0,1200)
+}:null;
+const incomingTopic=String(urlParams.get("topic")||"").slice(0,150);
+const incomingGrade=String(urlParams.get("grade")||"");
+const incomingSubject=String(urlParams.get("subject")||"");
+function subjectFrom(value){
+ const t=value.toLowerCase();
+ if(/геом|geometry/.test(t))return "Геометрия";
+ if(/анализ|analysis/.test(t))return "Алгебра и начала анализа";
+ if(/алгеб|algebra/.test(t))return "Алгебра";
+ if(/грамотн|literacy/.test(t))return "Математическая грамотность";
+ return "Математика";
+}
+function sameLesson(item){
+ const c=item?.context;
+ return !!(linkedLesson&&c?.planKey===linkedLesson.planKey&&Number(c?.rowIndex)===linkedLesson.rowIndex);
+}
+function contextualBlank(){
+ const d=blank(),source=linkedLesson;
+ if(source){
+  d.grade=/^(?:[5-9]|10|11)/.exec(source.grade)?.[0]||"6";
+  d.subject=subjectFrom(source.subject);
+  d.topic=source.topic;
+  d.aim=source.goals;
+  d.context={planKey:source.planKey,rowIndex:source.rowIndex};
+ }else if(incomingTopic){
+  d.topic=incomingTopic;
+  if(/^(?:[5-9]|10|11)$/.test(incomingGrade))d.grade=incomingGrade;
+  d.subject=subjectFrom(incomingSubject);
+ }
+ return d;
+}
+function showContext(){
+ const el=$("researchContext");
+ if(!linkedLesson){
+  el.hidden=!incomingTopic;
+  if(incomingTopic)el.textContent="Тема из каталога: "+incomingTopic+". Исследование не привязано к строке КТП.";
+ }else{
+  el.hidden=false;
+  el.textContent="Привязка к КТП · "+linkedLesson.grade+" · "+linkedLesson.topic+" · урок №"+(linkedLesson.rowIndex+1)+". Сохранённые здесь исследования будут связаны с этим уроком.";
+  $("savedFilter").value="lesson";
+ }
+ $("savedFilter").querySelector('option[value="lesson"]').disabled=!linkedLesson;
+}
+
 const fieldIds=["grade","subject","topic","question","aim","hypothesis","materials","observationPrompt","conclusionPrompt","teacherNotes"];
 function safe(s,n=1500){return String(s??"").slice(0,n)}
 function normalize(obj){
  if(!obj||typeof obj!=="object"||Array.isArray(obj))throw Error("Некорректная структура задания");
  const def=blank();
  const item={...def,id:safe(obj.id||"",90),updated:safe(obj.updated||"",50)};
+ if(obj.context&&typeof obj.context.planKey==="string"&&Number.isInteger(Number(obj.context.rowIndex))&&Number(obj.context.rowIndex)>=0&&Number(obj.context.rowIndex)<=999)item.context={planKey:obj.context.planKey.slice(0,500),rowIndex:Number(obj.context.rowIndex)};
  for(const id of fieldIds)item[id]=safe(obj[id]===undefined?def[id]:obj[id],["topic"].includes(id)?150:id==="materials"?500:1500);
  item.steps=Array.isArray(obj.steps)?obj.steps.slice(0,MAX.steps).map(v=>safe(v,2000)):def.steps;
  item.rubric=Array.isArray(obj.rubric)?obj.rubric.slice(0,MAX.rubric).map(v=>({text:safe(v?.text||"",300),points:Math.max(0,Math.min(20,Number(v?.points)||0))})):def.rubric;
@@ -49,12 +103,13 @@ function drawRubric(){
  $("totalPoints").textContent="Всего: "+rubric.reduce((a,b)=>a+(Number(b.points)||0),0)+" баллов";
 }
 function collect(){
- const data={id:currentId,steps:[...steps],rubric:rubric.map(x=>({...x})),updated:""};
+ const data={id:currentId,context:activeContext,steps:[...steps],rubric:rubric.map(x=>({...x})),updated:""};
  for(const id of fieldIds)data[id]=$(id).value;
  return normalize(data);
 }
+let activeContext=null;
 function load(item){
- const data=normalize(item);currentId=data.id;steps=data.steps.slice();rubric=data.rubric.map(x=>({...x}));
+ const data=normalize(item);currentId=data.id;activeContext=data.context||null;steps=data.steps.slice();rubric=data.rubric.map(x=>({...x}));
  for(const id of fieldIds)$(id).value=data[id];
  drawSteps();drawRubric();preview()
 }
@@ -94,10 +149,10 @@ function save(){
  try{localStorage.setItem(KEY,JSON.stringify(store));currentId=id;status("✓ Исследование сохранено в браузере");listSaved()}catch{status("Не удалось сохранить. Выгрузите файл JSON.")}
 }
 function listSaved(){
- const root=$("savedList");root.replaceChildren();const records=Object.values(getStore()).filter(x=>x&&x.id&&x.topic).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
+ const root=$("savedList");root.replaceChildren();const onlyLinked=$("savedFilter").value==="lesson";const records=Object.values(getStore()).filter(x=>x&&x.id&&x.topic&&(!onlyLinked||sameLesson(x))).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
  if(!records.length){root.append(make("p","Сохранённых исследований пока нет."));return}
  for(const item of records.slice(0,MAX.records)){
-  const box=make("div");box.className="saved-item";const detail=make("div");detail.append(make("strong",safe(item.topic,150)),make("small",safe(item.grade,3)+" класс · "+safe(item.updated,10)));
+  const box=make("div");box.className="saved-item";const detail=make("div");detail.append(make("strong",safe(item.topic,150)),make("small",safe(item.grade,3)+" класс · "+safe(item.updated,10)+(sameLesson(item)?" · Этот урок":"")));
   const actions=make("div");actions.className="actions";
   const open=make("button","Открыть");open.type="button";open.className="btn";open.addEventListener("click",()=>{load(item);status("Исследование открыто для редактирования.");window.scrollTo({top:0,behavior:"smooth"})});
   const del=make("button","Удалить");del.type="button";del.className="btn danger";del.addEventListener("click",()=>{if(!confirm("Удалить сохранённое исследование «"+safe(item.topic,100)+"»?"))return;const all=getStore();delete all[item.id];try{localStorage.setItem(KEY,JSON.stringify(all));if(currentId===item.id)currentId="";listSaved();status("Исследование удалено.")}catch{status("Удалить не удалось.")}});
@@ -115,9 +170,10 @@ $("stepAdd").addEventListener("click",()=>{if(steps.length>=MAX.steps)return;ste
 $("rubricAdd").addEventListener("click",()=>{if(rubric.length>=MAX.rubric)return;rubric.push({text:"",points:1});drawRubric();preview()});
 for(const id of fieldIds)$(id).addEventListener("input",schedulePreview);
 $("save").addEventListener("click",save);$("refreshPreview").addEventListener("click",preview);
-$("new").addEventListener("click",()=>{if(!confirm("Начать новый проект? Несохранённые изменения исчезнут."))return;load(blank());status("Новый проект создан.")});
-$("demo").addEventListener("click",()=>{if(!confirm("Загрузить пример? Несохранённые изменения исчезнут."))return;load({...blank(),grade:"9",subject:"Геометрия",topic:"Как меняется площадь при гомотетии?",question:"Как связаны коэффициент гомотетии k и отношение площадей подобных треугольников?",aim:"Исследовать зависимость площади образа от коэффициента подобия.",hypothesis:"Предположите, что при изменении размеров в k раз площадь изменится в k² раз.",materials:"Lesson Studio — геометрические преобразования, калькулятор",steps:["Постройте треугольник и вычислите его площадь.","Примените гомотетию с k = 0,5; 1,5; 2.","Сравните длины соответствующих сторон и площади образов.","Проверьте, выполняется ли отношение S₂/S₁ = k²."],observationPrompt:"Запишите коэффициент k, исходную площадь, площадь образа и их отношение для трёх опытов.",conclusionPrompt:"Какой вывод можно сделать? Почему площадь меняется пропорционально квадрату коэффициента?"});status("Загружен демонстрационный пример.")});
+$("new").addEventListener("click",()=>{if(!confirm("Начать новый проект? Несохранённые изменения исчезнут."))return;load(contextualBlank());status("Новый проект создан.")});
+$("demo").addEventListener("click",()=>{if(!confirm("Загрузить пример? Несохранённые изменения исчезнут."))return;load({...blank(),context:null,grade:"9",subject:"Геометрия",topic:"Как меняется площадь при гомотетии?",question:"Как связаны коэффициент гомотетии k и отношение площадей подобных треугольников?",aim:"Исследовать зависимость площади образа от коэффициента подобия.",hypothesis:"Предположите, что при изменении размеров в k раз площадь изменится в k² раз.",materials:"Lesson Studio — геометрические преобразования, калькулятор",steps:["Постройте треугольник и вычислите его площадь.","Примените гомотетию с k = 0,5; 1,5; 2.","Сравните длины соответствующих сторон и площади образов.","Проверьте, выполняется ли отношение S₂/S₁ = k²."],observationPrompt:"Запишите коэффициент k, исходную площадь, площадь образа и их отношение для трёх опытов.",conclusionPrompt:"Какой вывод можно сделать? Почему площадь меняется пропорционально квадрату коэффициента?"});status("Загружен демонстрационный пример.")});
 $("exportTxt").addEventListener("click",exportTxt);$("exportJson").addEventListener("click",exportJson);$("print").addEventListener("click",()=>{preview();window.print()});
 $("importJson").addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;if(file.size>200000){status("Файл слишком большой (максимум 200 КБ).");return}try{const value=JSON.parse(await file.text()),obj=value.schema==="m-academy-research-v1"?value.research:value;if(!obj||typeof obj!=="object"||Array.isArray(obj)||typeof obj.topic!=="string"||typeof obj.question!=="string"||!Array.isArray(obj.steps)||!Array.isArray(obj.rubric))throw Error("Invalid schema");const d=normalize(obj);const error=validate(d);if(error)throw Error(error);d.id="";load(d);status("Импорт успешен. Нажмите «Сохранить исследование».")}catch{status("Не удалось прочитать JSON задания.")}event.target.value=""});
-load(blank());listSaved();
+$("savedFilter").addEventListener("change",listSaved);
+showContext();load(contextualBlank());listSaved();
 })();
