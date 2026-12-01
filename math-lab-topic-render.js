@@ -1,0 +1,171 @@
+/* Topic-specific numeric experiments. Shared SVG drawing primitives, individual mathematical properties. */
+(function(){
+"use strict";
+const B=window.MAcademyLabEngines,pi=Math.PI,fmt=n=>Number.isFinite(n)?String(Number(n.toFixed(3))):"—";
+const P={
+natural:["Число a",-10,10,2,1,"Число b",-10,10,5,1],numberOrder:["Число a",-10,10,2,1,"Число b",-10,10,5,1],integerOps:["Число a",-10,10,2,1,"Число b",-10,10,5,1],numberAbs:["Число a",-10,10,-4,1,"Число b",-10,10,5,1],
+interval:["Левая граница",-9,8,-2,1,"Правая граница",-8,9,5,1],periodic:["Период, число",1,99,27,1,"Сдвиг",0,6,0,1],fractionOps:["Числитель",1,12,3,1,"Знаменатель",2,12,8,1],percent:["Процент",0,100,25,5,"Число",1,100,80,1],
+mean:["Число a",0,20,6,1,"Число b",0,20,10,1],set:["Размер A",1,10,5,1,"Начало B",1,10,3,1],motion:["Скорость",1,20,6,1,"Время",1,10,4,1],
+power:["Основание",-4,4,2,1,"Показатель",1,7,3,1],polynomial:["Коэффициент a",-5,5,2,1,"Число b",-5,5,3,1],root:["Подкоренное число",0,100,16,1,"Индекс n",2,5,2,1],
+quadraticEq:["Коэффициент p",-6,6,-5,1,"Свободный член q",-9,9,6,1],complex:["Действительная часть",-8,8,3,1,"Мнимая часть",-8,8,4,1],
+inequality:["Граница a",-8,8,-2,1,"Граница b",-8,8,4,1],equation:["Коэффициент a",-5,5,2,1,"Слагаемое b",-10,10,4,1],system:["b₁",-8,8,2,1,"b₂",-8,8,6,1],
+rationalFunction:["Числитель k",-5,5,2,1,"Вертикальный сдвиг",-4,4,0,1],graphPower:["Коэффициент a",-3,3,1,.5,"Смещение b",-7,7,-3,.5],
+graphTransforms:["Сдвиг по x",-5,5,2,.5,"Сдвиг по y",-6,6,1,.5],log:["Множитель a",.5,3,1,.25,"Вертикальный сдвиг",-5,5,0,.5],
+exp:["Основание",.5,4,2,.25,"Сдвиг",-4,4,0,.5],
+anglePair:["Угол α",10,170,60,5,"Угол β",10,170,120,5],angle:["Угол, °",10,170,60,5,"Длина луча",1,5,3,.5],parallel:["Угол, °",15,165,60,5,"Сдвиг",-.5,.5,0,.1],
+triangleCongruence:["Сторона a",1,8,4,.5,"Сторона b",1,8,3,.5],triangleSimilarity:["Сторона",1,7,3,.5,"Коэффициент k",.5,2.5,1.5,.25],
+pythagorean:["Катет a",1,9,3,.5,"Катет b",1,9,4,.5],vector:["x-компонента",-8,8,3,1,"y-компонента",-8,8,4,1],
+transform:["Угол поворота, °",-180,180,90,15,"Масштаб / сдвиг",.5,3,1.5,.25],
+circleAngles:["Центральный угол",20,320,100,10,"Радиус",1,7,4,.5],circle:["Радиус",1,9,4,.5,"Угол сектора",30,360,90,15],circleMeasure:["Радиус",1,9,3,.5,"Масштаб",1,4,2,.5],
+areaTriangle:["Основание",1,9,6,.5,"Высота",1,9,4,.5],triangle:["Сторона a",1,9,5,.5,"Сторона b",1,9,4,.5],
+polygon:["Основание",1,8,5,.5,"Высота",1,8,3,.5],construction:["Координата x",-5,5,2,.5,"Координата y",-5,5,3,.5],
+spaceAngles:["Угол между прямыми",10,170,60,5,"Длина ребра",1,8,4,.5],spatialCoord:["Δx",-6,6,3,1,"Δy",-6,6,4,1],
+solid:["Радиус / ребро",1,7,3,.5,"Высота",1,9,5,.5],
+permutations:["Число объектов n",2,9,5,1,"Выбор k",1,8,3,1],probability:["Благоприятных случаев",0,12,3,1,"Всего случаев",1,12,10,1],
+statistics:["Первое наблюдение",0,20,6,1,"Второе наблюдение",0,20,10,1],
+geomSeq:["Первый член",-6,9,2,1,"Знаменатель q",.25,3,1.5,.25],arithSeq:["Первый член",-10,10,2,1,"Разность d",-6,6,3,1],
+trigEquation:["Значение синуса",-1,1,.5,.1,"Угол, °",0,360,60,5],trig:["Угол, °",0,360,60,5,"Амплитуда",.5,3,1,.25],
+derivative:["Точка x₀",-4,4,1,.25,"Коэффициент",.5,2,1,.25],integral:["Нижняя граница",-3,2,0,.25,"Верхняя граница",.5,5,3,.25],
+applied:["Величина a",1,12,4,1,"Величина b",1,12,6,1]
+};
+function parameters(topic){return P[topic.mode]||B.families[B.pick(topic.topic,topic.subject)].slice(1)}
+function metric(k,v){return [k,String(v)]}
+const line=(x,y,X,Y,c="#536ba5",width=2)=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+width+'"/>';
+const label=(x,y,v,c="#273b59")=>'<text x="'+x+'" y="'+y+'" font-size="16" fill="'+c+'">'+v+'</text>';
+const dot=(x,y,c="#2563eb")=>'<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+c+'"/>';
+const poly=(p,fill="#dce6ff")=>'<polygon points="'+p.map(v=>v.join(",")).join(" ")+'" fill="'+fill+'" stroke="#315dd1" stroke-width="3"/>';
+function picture(mode,a,b,t,base){
+ let svg=null;
+ if(["interval","inequality"].includes(mode)){
+ const l=Math.min(a,b),r=Math.max(a,b),X=v=>380+v*31;
+ svg=line(65,200,695,200,"#788cad",2)+line(X(l),200,X(r),200,"#7656e2",7);
+ for(let n=-9;n<=9;n+=3)svg+=label(X(n)-9,233,n);
+ svg+=dot(X(l),200,"#7656e2")+dot(X(r),200,"#7656e2");
+ }else if(["quadraticEq","graphPower","graphTransforms"].includes(mode)){
+ const fn=mode==="graphTransforms"?x=>(x-a)**2+b:mode==="quadraticEq"?x=>x*x+a*x+b:x=>a*x*x+b;
+ svg=coordinatePlot(fn);
+ }else if(mode==="system"){svg=coordinatePlot(x=>x+a,x=>-x+b)}
+ else if(mode==="rationalFunction"){svg=coordinatePlot(x=>Math.abs(x)<.01?NaN:a/x+b)}
+ else if(mode==="log"){svg=coordinatePlot(x=>x<=0?NaN:a*Math.log(x)+b)}
+ else if(mode==="exp"){svg=coordinatePlot(x=>Math.pow(a,x/2)+b)}
+ else if(mode==="pythagorean"){
+ const k=32,A=[230,310],B=[230+a*k,310],C=[230,310-b*k];
+ svg=poly([A,B,C])+line(A[0]+17,A[1],A[0]+17,A[1]-17)+line(A[0]+17,A[1]-17,A[0],A[1]-17);
+ svg+=label(240+a*k/2,336,fmt(a))+label(193,310-b*k/2,fmt(b))+label(272+a*k/2,307-b*k/2,"c");
+ }else if(mode==="triangleCongruence"||mode==="triangleSimilarity"){
+ const k=mode==="triangleSimilarity"?b:1,len=mode==="triangleSimilarity"?a*43:a*43,high=mode==="triangleSimilarity"?a*25:b*39;
+ const A=[[80,320],[80+len,320],[80+len*.5,320-high]];
+ const B=[[430,320],[430+len*k,320],[430+len*k*.5,320-high*k]];
+ svg=poly(A)+poly(B,"#ffe8dd")+label(115,370,"ABC")+label(455,370,"A′B′C′");
+ }else if(mode==="vector"||mode==="spatialCoord"){
+ svg=line(70,310,700,310)+line(310,35,310,385);svg+=line(310,310,310+a*34,310-b*34,"#e17a47",4)+dot(310+a*34,310-b*34);
+ }else if(mode==="transform"){
+ const ang=a*Math.PI/180,c=Math.cos(ang),s=Math.sin(ang),scale=b,p=[[90,0],[0,-70],[-60,0]],center=[370,205];
+ const old=p.map(([x,y])=>[center[0]+x,center[1]+y]);
+ const fresh=p.map(([x,y])=>[center[0]+scale*(x*c-y*s),center[1]+scale*(x*s+y*c)]);
+ svg=poly(old)+poly(fresh,"#f9dece");
+ }else if(mode==="circleAngles"||mode==="circle"||mode==="circleMeasure"){
+ const r=120,A=[360,205],ang=a*Math.PI/180;
+ svg='<circle cx="360" cy="205" r="'+r+'" fill="#e6efff" stroke="#3666c4" stroke-width="3"/>'+line(360,205,480,205)+line(360,205,360+r*Math.cos(ang),205-r*Math.sin(ang));
+ svg+=dot(360,205)+dot(360+r*Math.cos(ang),205-r*Math.sin(ang),"#e77e42");
+ }else if(mode==="angle"||mode==="anglePair"||mode==="parallel"){
+ const rad=a*Math.PI/180;
+ if(mode==="parallel")svg=line(60,130,700,130)+line(60,300,700,300)+line(260,370,260+190*Math.cos(rad),370-360*Math.sin(rad),"#e77e42",3);
+ else svg=line(260,280,540,280)+line(260,280,260+250*Math.cos(rad),280-250*Math.sin(rad),"#e77e42",3)+dot(260,280);
+ }else if(mode==="numberAbs"||mode==="numberOrder"||mode==="natural"||mode==="integerOps"){
+ svg=line(60,210,700,210);for(let n=-10;n<=10;n+=2)svg+=line(370+n*29,205,370+n*29,215)+label(365+n*29,241,n);
+ svg+=dot(370+a*29,210)+dot(370+b*29,210,"#e77942");
+ }else if(mode==="solid"||mode==="spaceAngles"){
+ svg=B.render("spatial",{a:Math.min(8,Math.abs(a)||3),b:Math.min(8,Math.abs(b)||3)},t).svg;
+ }else if(mode==="geomSeq"||mode==="arithSeq"){
+ const values=Array.from({length:7},(_,i)=>mode==="geomSeq"?a*b**i:a+i*b);const max=Math.max(...values),min=Math.min(...values),range=Math.max(1,max-min);
+ svg=line(60,350,710,350);
+ values.forEach((n,i)=>{const x=95+i*88,y=325-250*(n-min)/range;svg+=line(x,350,x,y,"#bdc7e6")+dot(x,y)+label(x-10,y-13,fmt(n))});
+ }else if(mode==="complex"){
+ svg=line(60,210,700,210)+line(365,20,365,380)+line(365,210,365+a*35,210-b*32,"#e77e42",4)+dot(365+a*35,210-b*32);
+ }else if(mode==="statistics"||mode==="mean"||mode==="probability"||mode==="permutations"){
+ svg='<rect x="100" y="'+(310-a*8)+'" width="150" height="'+(a*8)+'" fill="#745cda"/><rect x="360" y="'+(310-b*8)+'" width="150" height="'+(b*8)+'" fill="#93aff2"/>'+line(70,310,690,310);
+ svg+=label(130,343,"A = "+fmt(a))+label(400,343,"B = "+fmt(b));
+ }else if(mode==="motion"||mode==="applied"||mode==="percent"){
+ svg='<rect x="90" y="155" width="580" height="80" rx="10" fill="#e6ecff"/><rect x="90" y="155" width="'+(580*Math.min(1,Math.max(0,mode==="percent"?a/100:a*b/200)))+'" height="80" rx="10" fill="#7d6bd9"/>';
+ }else if(mode==="polynomial"||mode==="power"||mode==="root"){
+ const f=mode==="power"?x=>a**Math.max(1,Math.round(b)):mode==="root"?x=>Math.sqrt(Math.max(0,x)):x=>(x+a)*(x+b);
+ svg=coordinatePlot(f,undefined,mode==="power"?true:false);
+ }
+ if(svg===null)return base.svg;
+ return '<svg viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Тематический математический эксперимент">'+svg+'</svg>';
+}
+function coordinatePlot(f,g,constant=false){
+ let svg=line(380,20,380,385)+line(20,210,740,210);
+ for(let x=60;x<740;x+=60)svg+=line(x,20,x,385,"#eaf0f7",1);
+ function path(fn,color){
+  let d="",started=false;
+  for(let i=0;i<=280;i++){const x=-8+i*16/280,y=fn(x);if(!Number.isFinite(y)||Math.abs(y)>23){started=false;continue}d+=(started?"L":"M")+(380+x*39).toFixed(1)+","+(210-y*21).toFixed(1);started=true}
+  return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="3.5"/>';
+ }
+ svg+=path(f,"#2563eb");if(g)svg+=path(g,"#f1834b");return svg;
+}
+function compute(topic,v){
+ const {mode}=topic,a=v.a,b=v.b,t=topic.topic.toLowerCase();let f="",m=[],note="";
+ const set=(formula,entries,n="")=>{f=formula;m=entries;note=n};
+ switch(mode){
+ case "numberOrder":set("a "+(a===b?"=":a>b?">":"<")+" b",[metric("a",a),metric("b",b)]);break;
+ case "integerOps":{const op=/вычитан/.test(t)?"−":/умножен/.test(t)?"×":/делен/.test(t)?"÷":"+";set("a "+op+" b = "+fmt(op==="−"?a-b:op==="×"?a*b:op==="÷"?b?a/b:NaN:a+b),[metric("Сумма",fmt(a+b)),metric("Разность",fmt(a-b)),metric("Произведение",fmt(a*b))],op==="÷"&&b===0?"Деление на ноль не определено.":"");break}
+ case "natural":set("a = "+fmt(a)+"; b = "+fmt(b),[metric("Расстояние",fmt(Math.abs(b-a))),metric("Сумма",fmt(a+b))]);break;
+ case "numberAbs":set("|a| = "+fmt(Math.abs(a)),[metric("Противоположное −a",fmt(-a)),metric("|a − b|",fmt(Math.abs(a-b)))]);break;
+ case "interval":case "inequality":set(fmt(Math.min(a,b))+" ≤ x ≤ "+fmt(Math.max(a,b)),[metric("Левая граница",fmt(Math.min(a,b))),metric("Правая граница",fmt(Math.max(a,b)))],"Границы включены в модель; для строгих неравенств используются пустые точки.");break;
+ case "periodic":{const n=Math.abs(Math.round(a))%100,d=n>=10?99:9;set("0,("+n+") = "+n+"/"+d,[metric("Период",n),metric("Значение",fmt(n/d))],"Периодически повторяется весь указанный блок цифр.");break}
+ case "fractionOps":{const den=Math.max(1,Math.round(b)),num=Math.round(a);set("a/b = "+num+"/"+den,[metric("Доля",fmt(num/den)),metric("Проценты",fmt(100*num/den)+"%")]);break}
+ case "percent":set(fmt(a)+"% от "+fmt(b)+" = "+fmt(a*b/100),[metric("Доля",fmt(a/100)),metric("Остаток",fmt(b-a*b/100))]);break;
+ case "mean":case "statistics":set("x̄ = (a + b)/2",[metric("Среднее",fmt((a+b)/2)),metric("Разброс",fmt(Math.abs(a-b)))]);break;
+ case "set":{const A=Array.from({length:Math.round(a)},(_,i)=>i+1),B=[Math.round(b),Math.round(b)+1,Math.round(b)+2],common=A.filter(x=>B.includes(x));set("A ∩ B = {"+common.join(", ")+"}",[metric("|A|",A.length),metric("|B|",B.length),metric("|A ∩ B|",common.length)]);break}
+ case "motion":case "applied":set("s = v·t",[metric("Расстояние s",fmt(a*b)),metric("Скорость v",fmt(a)),metric("Время t",fmt(b))]);break;
+ case "power":set(fmt(a)+"^"+Math.round(b)+" = "+fmt(a**Math.round(b)),[metric("Основание",fmt(a)),metric("Показатель",Math.round(b))]);break;
+ case "polynomial":{const val=(a+b)**2;set("(a+b)² = a²+2ab+b²",[metric("Левая часть",fmt(val)),metric("Правая часть",fmt(a*a+2*a*b+b*b))],"Это пример преобразования многочлена; для методов Горнера и Безу требуется отдельная задача с многочленом.");break}
+ case "root":set("ⁿ√a = a^(1/n)",[metric("Корень",fmt(a**(1/Math.round(b)))),metric("Проверка",fmt((a**(1/Math.round(b)))**Math.round(b)))]);break;
+ case "quadraticEq":{const D=a*a-4*b,k=D>=0?Math.sqrt(D):NaN;set("x² + px + q = 0",[metric("D = p²−4q",fmt(D)),metric("x₁",D<0?"Нет действит.":fmt((-a+k)/2)),metric("x₂",D<0?"Нет действит.":fmt((-a-k)/2))]);break}
+ case "complex":set("z = a + bi",[metric("|z|",fmt(Math.hypot(a,b))),metric("Аргумент",fmt(Math.atan2(b,a)*180/pi)+"°")]);break;
+ case "equation":set("ax + b = 0",[metric("Решение",a===0?(b===0?"Все x":"Нет"):fmt(-b/a)),metric("Проверка",a===0?"—":fmt(a*(-b/a)+b))]);break;
+ case "system":{const x=(b-a)/2,y=x+a;set("y=x+a; y=−x+b",[metric("x",fmt(x)),metric("y",fmt(y))]);break}
+ case "rationalFunction":set("y = k/x + b",[metric("Вертикальная асимптота","x=0"),metric("Горизонтальная асимптота","y="+fmt(b))],"При k=0 функция остаётся не определена в x=0 согласно записи дроби.");break;
+ case "graphPower":set("y = ax² + b",[metric("Вершина","(0; "+fmt(b)+")"),metric("Ветви",a>0?"Вверх":a<0?"Вниз":"Прямая")]);break;
+ case "graphTransforms":set("y = (x−a)² + b",[metric("Вершина","("+fmt(a)+"; "+fmt(b)+")"),metric("Ось симметрии","x="+fmt(a))]);break;
+ case "exp":set("y = aˣ + b",[metric("y(0)",fmt(1+b)),metric("Основание",fmt(a))],a===1?"При a=1 график постоянный.":"");break;
+ case "log":set("y = a ln(x) + b",[metric("y(1)",fmt(b)),metric("Область определения","x > 0")]);break;
+ case "function":set("y = ax + b",[metric("f(0)",fmt(b)),metric("f(1)",fmt(a+b))]);break;
+ case "anglePair":case "angle":set("α + (180°−α) = 180°",[metric("Угол α",fmt(a)+"°"),metric("Смежный",fmt(180-a)+"°")]);break;
+ case "parallel":set("Соответствующие углы равны",[metric("α",fmt(a)+"°"),metric("Смежный",fmt(180-a)+"°")]);break;
+ case "triangleCongruence":set("SAS: a, b, ∠C=60°",[metric("Сторона a",fmt(a)),metric("Сторона b",fmt(b)),metric("Площадь",fmt(a*b*Math.sin(pi/3)/2))]);break;
+ case "triangleSimilarity":set("Соответствующие длины × k",[metric("Коэффициент",fmt(b)),metric("Площадь ×",fmt(b*b)),metric("Новая сторона",fmt(a*b))]);break;
+ case "pythagorean":set("a² + b² = c²",[metric("a²+b²",fmt(a*a+b*b)),metric("c",fmt(Math.hypot(a,b)))]);break;
+ case "vector":set("v = (a; b)",[metric("Длина",fmt(Math.hypot(a,b))),metric("Квадрат длины",fmt(a*a+b*b))]);break;
+ case "transform":set("Поворот на "+fmt(a)+"°, k="+fmt(b),[metric("Угол",fmt(a)+"°"),metric("Масштаб длин",fmt(Math.abs(b))),metric("Масштаб площадей",fmt(b*b))]);break;
+ case "circleAngles":set("Вписанный угол = центральный / 2",[metric("Центральный",fmt(a)+"°"),metric("Вписанный",fmt(a/2)+"°")]);break;
+ case "circle":set("L=2πr; S=πr²",[metric("Длина",fmt(2*pi*a)),metric("Площадь",fmt(pi*a*a)),metric("Сектор",fmt(pi*a*a*b/360))]);break;
+ case "circleMeasure":set("L / (2r) = π",[metric("Радиус",fmt(a)),metric("Длина",fmt(2*pi*a)),metric("Отношение",fmt(pi))]);break;
+ case "areaTriangle":{const trap=/трапеци/.test(t),par=/параллелограмм|прямоугольник/.test(t);set(trap?"S=(a+b)h/2":par?"S=ah":"S=ah/2",[metric("Площадь",fmt(trap?(a+b)*b/2:par?a*b:a*b/2)),metric("Основание",fmt(a))]);break}
+ case "triangle":set("S = ab·sin60°/2",[metric("Площадь",fmt(a*b*Math.sin(pi/3)/2)),metric("Третья сторона",fmt(Math.sqrt(a*a+b*b-a*b)))]);break;
+ case "polygon":set("S = a·b",[metric("Площадь",fmt(a*b)),metric("Периметр прямоугольника",fmt(2*(a+b)))]);break;
+ case "construction":set("A = (a; b)",[metric("OA",fmt(Math.hypot(a,b))),metric("x",fmt(a)),metric("y",fmt(b))]);break;
+ case "spaceAngles":set("Угол между прямыми",[metric("Угол",fmt(a)+"°"),metric("Длина ребра",fmt(b))],"Объёмная иллюстрация схематична: размеры и углы пространственных объектов зависят от проекции.");break;
+ case "spatialCoord":set("d = √(Δx²+Δy²+Δz²)",[metric("Δz (фиксировано)",3),metric("Расстояние",fmt(Math.hypot(a,b,3)))]);break;
+ case "solid":{const sphere=/сфер|шар/.test(t),cone=/конус/.test(t),cylinder=/цилиндр/.test(t),pyramid=/пирамид/.test(t);const V=sphere?4*pi*a**3/3:cone||pyramid?pi*a*a*b/3:cylinder?pi*a*a*b:a*a*b;set(sphere?"V=4πr³/3":cone?"V=πr²h/3":cylinder?"V=πr²h":pyramid?"V=Sh/3":"V=Sh",[metric("Объём модели",fmt(V)),metric("Высота",sphere?"—":fmt(b))],"Для пирамиды показана условная модель с круглым основанием, числовая формула подходит конусу. Площадь основания пирамиды рассматривается отдельно.");break}
+ case "permutations":{const n=Math.round(a),k=Math.min(n,Math.round(b)),fact=n=>n<=1?1:n*fact(n-1);set("C(n,k) = n!/[k!(n−k)!]",[metric("n!",fmt(fact(n))),metric("Сочетания",fmt(fact(n)/(fact(k)*fact(n-k))))]);break}
+ case "probability":{const n=Math.max(1,Math.round(b)),k=Math.min(n,Math.round(a));set("P(A) = m/n",[metric("Благоприятных",k),metric("Всего",n),metric("Вероятность",fmt(k/n))]);break}
+ case "statistics":case "mean":set("Среднее = (a+b)/2",[metric("Среднее",fmt((a+b)/2)),metric("Размах",fmt(Math.abs(a-b)))]);break;
+ case "geomSeq":{const n=6,sum=Math.abs(b-1)<1e-9?a*n:a*(1-b**n)/(1-b);set("bₙ = b₁qⁿ⁻¹",[metric("b₆",fmt(a*b**5)),metric("S₆",fmt(sum))]);break}
+ case "arithSeq":case "sequence":{const n=6;set("aₙ=a₁+(n−1)d",[metric("a₆",fmt(a+5*b)),metric("S₆",fmt(n*(2*a+5*b)/2))]);break}
+ case "trigEquation":{const theta=Math.asin(a)*180/pi;set(/неравен/.test(t)?"sin x > "+fmt(a):"sin x = "+fmt(a),[metric("Основной arcsin",fmt(theta)+"°"),metric("Второе решение",fmt(180-theta)+"°")],"Период решений: 360°; для строгих неравенств нужны интервалы, приведены лишь граничные углы.");break}
+ case "trig":set("sin²α + cos²α = 1",[metric("sin",fmt(Math.sin(a*pi/180))),metric("cos",fmt(Math.cos(a*pi/180))),metric("tg",Math.abs(Math.cos(a*pi/180))<1e-9?"Не опред.":fmt(Math.tan(a*pi/180)))]);break;
+ case "derivative":set("f(x)=bx²; f′(x)=2bx",[metric("f(x₀)",fmt(b*a*a)),metric("Наклон",fmt(2*b*a))]);break;
+ case "integral":{const l=Math.min(a,b),r=Math.max(a,b);set("∫ₐᵇ (1+0.2x²)dx",[metric("a",fmt(l)),metric("b",fmt(r)),metric("Значение",fmt(r-l+(r**3-l**3)/15))]);break}
+ case "overview":default:break;
+ }
+ return {formula:f,metrics:m,note};
+}
+function render(topic,values){
+ const family=B.pick(topic.topic,topic.subject),base=B.render(family,values,topic.topic),calc=compute(topic,values);
+ return {...base,...calc,svg:picture(topic.mode,values.a,values.b,topic.topic,base),question:topic.question,challenge:topic.challenge};
+}
+window.MAcademyLabSpecial={parameters,render};
+})();
