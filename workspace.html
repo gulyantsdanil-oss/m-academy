@@ -730,8 +730,12 @@ else if(location.hash&&mapping[location.hash.slice(1)]!==undefined)view=location
 render();
 (function(){
  const a=document.getElementById("studioLiveLaunch");if(!a)return;
- const lesson=selectedLesson;
- if(lesson?.planKey&&Number.isInteger(lesson.rowIndex))a.href="./lesson-studio-live.html?plan="+encodeURIComponent(lesson.planKey)+"&row="+lesson.rowIndex;
+ a.addEventListener("click",event=>{
+  const lesson=selectedLesson;
+  if(lesson?.planKey&&Number.isInteger(lesson.rowIndex))
+   a.href="./lesson-studio-live.html?plan="+encodeURIComponent(lesson.planKey)+"&row="+lesson.rowIndex;
+  else a.href="./lesson-studio-live.html";
+ });
 })();
 if(view==="studio"){requestAnimationFrame(()=>{switchView("studio");const node=document.getElementById("studioLessonTitle");if(node&&selectedLesson)node.scrollIntoView({block:"start"})})}
 </script><script src="./teacher-context.js"></script></body></html>
