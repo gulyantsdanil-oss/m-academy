@@ -76,7 +76,7 @@ function renderCatalog(){
   const b=document.createElement("button");b.type="button";b.className="topic"+(item.course===selected.course&&item.row===selected.row?" selected":"");
   const strong=document.createElement("strong"),meta=document.createElement("small");strong.textContent=item.topic;
   meta.textContent=item.grade+" кл. · "+item.subjectLabel+" · "+engine.families[item.family][0];b.append(strong,meta);
-  b.addEventListener("click",()=>{selected=item;grade=String(item.grade);markGrades();load();renderCatalog();window.scrollTo({top:0,behavior:"smooth"})});
+  b.addEventListener("click",()=>{selected=item;load();renderCatalog();window.scrollTo({top:0,behavior:"smooth"})});
   $("topics").append(b)
  }
 }
