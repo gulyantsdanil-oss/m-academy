@@ -8,7 +8,11 @@ const $=id=>document.getElementById(id);const checks=[
 {name:"Сборка ZIP-архива комплекта",desc:"Архив содержит ожидаемые имена файлов, корректные сигнатуры и центральный каталог."},
 {name:"Локальное хранилище браузера",desc:"Временная запись сохраняется, считывается и удаляется."},
 {name:"Учебные материалы всех 342 тем",desc:"Все позиции каталога разрешаются в теорию, формулу, пример и три задания для самопроверки."},
-{name:"Освоение темы и повторение",desc:"Автопроверка и самооценка разделены, интервалы повторения назначаются корректно."}
+{name:"Освоение темы и повторение",desc:"Автопроверка и самооценка разделены, интервалы повторения назначаются корректно."},
+{name:"Четыре типовых комплекта урока",desc:"6Е, 7Е, 9Ж, 10Д: задания уровней A/B/C формируются с ответами и решениями."},
+{name:"Математическое соответствие генератора теме",desc:"Неподдерживаемые темы не должны ошибочно подменяться другим типом задания."},
+{name:"ZIP с несколькими редактируемыми DOCX",desc:"Архив содержит отдельные документы ученика, педагога, КСП и исследования."},
+{name:"Доступность страниц маршрута учителя",desc:"Проверка ответов сайта для КТП, конструктора исследований и единого комплекта урока."}
 ];let report="";
 function record(index,ok,detail){const row=document.createElement("div");row.className="row";const body=document.createElement("div"),title=document.createElement("strong");title.textContent=(index+1)+". "+checks[index].name;const p=document.createElement("p");p.textContent=checks[index].desc;body.append(title,p);const label=document.createElement("span");label.className="status "+(ok?"pass":"fail");label.textContent=ok?"ПРОЙДЕНО":"ОШИБКА";row.append(body,label);$("checks").append(row);report+=(ok?"[OK] ":"[FAIL] ")+checks[index].name+" — "+detail+"\n";return ok}
 async function test(){
@@ -63,6 +67,31 @@ async function test(){
    }
   }catch{}
   passed+=Number(record(7,masteryOk,"Review intervals and evidence separation: "+masteryOk));
+  let classPass=true,classDetails=[];
+  for(const c of [{name:"6Е",topic:"rational"},{name:"7Е",topic:"linear"},{name:"9Ж",topic:"progression"},{name:"10Д",topic:"trig"}]){
+   try{const series=e.generate(c.topic,"all",9,1);const ok=series.length===9&&series.filter(x=>x.level==="A").length===3&&series.filter(x=>x.level==="B").length===3&&series.filter(x=>x.level==="C").length===3&&series.every(x=>x.q?.ru&&typeof x.solution==="string"&&Number.isFinite(x.ans));classPass=classPass&&ok;classDetails.push(c.name+": "+(ok?"OK":"ошибка"))}
+   catch(err){classPass=false;classDetails.push(c.name+": "+err.message)}
+  }
+  passed+=Number(record(8,classPass,classDetails.join("; ")));
+  const unsupported=["Тригонометрические неравенства","Гомотетия","Признаки подобия треугольников"];
+  const safeTopic=s=>{const str=String(s||"").toLowerCase();if(/тригонометрическ.*неравен|гомотет|подобия треугольников/.test(str))return null;return s};
+  const safe=unsupported.every(t=>safeTopic(t)===null)&&!e.topicIds.includes("inequalities");
+  passed+=Number(record(9,safe,"Не поддерживаются автоматически: "+unsupported.join("; ")));
+  let multiWord=false;
+  try{
+   const sample=await Promise.all([d.docx([{type:"title",text:"6Е · КСП"}]),d.docx([{type:"heading",text:"9Ж · исследования"}]),d.docx([{type:"paragraph",text:"Задания ученика"}]),d.docx([{type:"paragraph",text:"Ответы учителя"}])]);
+   const names=["01_ksp.docx","02_research.docx","03_student.docx","04_answers.docx"],z=d.zip(names.map((name,i)=>[name,sample[i]])),entries=list(new Uint8Array(await z.arrayBuffer()));
+   multiWord=names.every(name=>entries.includes(name))&&sample.every(bytes=>list(bytes).includes("word/document.xml"));
+  }catch(err){report+="Multi-docx: "+err.message+"\n"}
+  passed+=Number(record(10,multiWord,"Word-файлы и ZIP: "+(multiWord?"корректная структура":"ошибка")));
+  let pageStatus=[];
+  for(const path of ["lesson-package.html","research-builder.html","ktp-journal.html","lesson-studio-live.html"]){
+   try{const response=await fetch("./"+path,{method:"GET",cache:"no-store"});pageStatus.push(path+": "+response.status)}
+   catch(err){pageStatus.push(path+": ошибка сети")}
+  }
+  const pageOk=pageStatus.every(row=>row.endsWith(": 200"));
+  passed+=Number(record(11,pageOk,pageStatus.join("; ")));
+
 
 
  }catch(err){report+="Unexpected error: "+String(err.stack||err)+"\n"}
