@@ -77,7 +77,7 @@ try{
   await page.locator('#topics .topic').first().waitFor({state:'visible'});
   assert.match(await page.locator('#statTopics').innerText(),/342/,'Curriculum count not 342');
   const families=await page.locator('#family option').count();
-  assert.equal(families,13,'Expected 12 visual models + all');
+  assert.ok(families>=56,'Expected specialized topic models (plus all)');
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
   assert.ok(overflow<=4,'Math Lab horizontal overflow at '+width+'px: '+overflow);
   for(const grade of ['5','6','7','8','9','10','11']){
@@ -86,7 +86,7 @@ try{
     await page.locator('#topics .topic').first().click();
     assert.ok((await page.locator('#model svg').count())===1,'No model for grade '+grade);
   }
-  const kinds=['number','fractions','equations','functions','geometry','area','sequence','stats','trig','spatial','derivative','integral'];
+  const kinds=await page.locator('#family option').evaluateAll(options=>options.map(o=>o.value).filter(Boolean));
   await page.locator('#grades button').filter({hasText:/^Все$/}).click();
   for(const kind of kinds){
     await page.locator('#family').selectOption(kind);
@@ -98,6 +98,16 @@ try{
     assert.ok(await page.locator('#model svg').count()===1,'Model missing after '+kind+' slider change');
     await page.locator('#capture').click();
     assert.ok(await page.locator('#observations .observation').count()>=1,'Observation absent for '+kind);
+    const check=page.locator('#quickQuestion');assert.ok((await check.innerText()).length>30,'Mini-check missing '+kind);
+    const current=await page.evaluate(()=>{
+      const raw=window.__mathLabQuickAnswer;
+      return typeof raw==='number'&&Number.isFinite(raw)?String(raw):null;
+    });
+    if(current!==null){
+      await page.locator('#quickAnswer').fill(current);
+      await page.locator('#quickCheck').click();
+      assert.match(await page.locator('#quickFeedback').innerText(),/Верно/,'Mini-check failed for '+kind);
+    }
     console.log('PASS Math Lab model',kind,width+'px',before);
   }
   await page.locator('#hypothesis').fill('Тестовая гипотеза');
