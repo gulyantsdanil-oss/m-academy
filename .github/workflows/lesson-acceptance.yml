@@ -8,6 +8,10 @@ on:
       - 'lesson-package-export.js'
       - 'docx-utils.js'
       - 'math-engine.js'
+      - 'math-lab.html'
+      - 'math-lab-explorer.js'
+      - 'math-lab-engines.js'
+      - 'curriculum-data.js'
       - 'math-topic-match.js'
       - '.github/workflows/lesson-acceptance.yml'
   pull_request:
@@ -17,6 +21,10 @@ on:
       - 'lesson-package-export.js'
       - 'docx-utils.js'
       - 'math-engine.js'
+      - 'math-lab.html'
+      - 'math-lab-explorer.js'
+      - 'math-lab-engines.js'
+      - 'curriculum-data.js'
       - 'math-topic-match.js'
       - '.github/workflows/lesson-acceptance.yml'
   workflow_dispatch:
