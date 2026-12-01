@@ -95,7 +95,11 @@ async function exportPackage(){
   const stages=lessonDoc(c,c.live?.updated?c.live:c.draft);
   if(stages)jobs.push(["02_Lesson_stages.docx",stages,false]);
   if(generated){jobs.push(["03_Student_tasks_ABC.docx",generated.student,false],["04_Teacher_answers.docx",generated.teacher,false])}
-  c.research.slice(0,30).forEach((r,i)=>jobs.push(["Research_"+String(i+1).padStart(2,"0")+".docx",researchDoc(r,c,true),false]));
+  c.research.slice(0,30).forEach((r,i)=>{
+   const n=String(i+1).padStart(2,"0");
+   jobs.push(["Research_"+n+"_student.docx",researchDoc(r,c,false),false]);
+   if(r.teacherNotes)jobs.push(["Research_"+n+"_teacher_notes.docx",[title("Рекомендации учителю"),head(text(r.topic)),para(text(r.teacherNotes))],false]);
+  });
   if(!jobs.length){status.textContent="Нет сохранённых документов, а генератор не поддерживает выбранную тему. Сначала подготовьте материалы.";return}
   const entries=await Promise.all(jobs.map(async ([name,blocks,landscape])=>[name,await docs.docx(blocks,{landscape})]));
   entries.push(["00_README.txt","\uFEFF"+describe(c,entries,generated)]);
@@ -107,7 +111,11 @@ async function exportPackage(){
 }
 function exportReadme(){
  const c=context();if(!c){$("exportStatus").textContent="Выберите урок.";return}
- const entries=[["КСП",null],["Задания A/B/C",null],["Исследование",null]];
+ const entries=[];
+ if(c.ksp?.fields&&Array.isArray(c.ksp.phases))entries.push(["Сохранённый КСП"]);
+ if((c.live?.updated&&Array.isArray(c.live.parts))||Array.isArray(c.draft?.parts))entries.push(["Этапы урока"]);
+ if(engineId(c.topic)){entries.push(["Задания A/B/C"],["Ответы педагога"])}
+ c.research.forEach((r,i)=>{entries.push(["Исследование "+(i+1)]);if(r.teacherNotes)entries.push(["Рекомендации педагогу "+(i+1)])});
  const t="\uFEFF"+describe(c,entries,engineId(c.topic)?{id:engineId(c.topic),variant:c.index+1}:null);
  window.MAcademyDocs?.download(new Blob([t],{type:"text/plain;charset=utf-8"}),"M-academy-lesson-inventory.txt");
 }
