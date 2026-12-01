@@ -19,7 +19,24 @@ function studioDraft(){
  return drafts[draftKey]||null;
 }
 const draft=studioDraft();
-function emptyState(){return {version:1,context:contextId,topic:context?.topic||"Свободный урок",goals:String(draft?.goals||context?.goals||""),parts:Array.isArray(draft?.parts)?STAGES.map((_,i)=>String(draft.parts[i]||"")):[...defaults],task:"",taskMode:"individual",taskVisible:false,stage:0,reflection:{good:0,question:0,help:0},updated:null}}
+function kspDraft(){
+ if(!context)return null;
+ const saved=read("m-academy-ksp-v1"),key="ktp-row::"+encodeURIComponent(context.key)+"::"+context.index;
+ if(saved[key]?.phases?.length)return saved[key];
+ return Object.values(saved).find(p=>p?.ktpRef?.planKey===context.key&&p?.ktpRef?.rowIndex===context.index&&Array.isArray(p.phases))||null;
+}
+const ksp=kspDraft();
+function kspText(phase){
+ if(!phase)return "";
+ return [["Действия учителя",phase.teacher],["Действия учащихся",phase.student],["Формативное оценивание",phase.evaluation],["Ресурсы",phase.resources]]
+  .filter(([,value])=>String(value||"").trim()).map(([title,value])=>title+":\n"+String(value)).join("\n\n");
+}
+function lessonParts(){
+ if(Array.isArray(draft?.parts))return STAGES.map((_,i)=>String(draft.parts[i]||""));
+ if(Array.isArray(ksp?.phases))return STAGES.map((_,i)=>kspText(ksp.phases[i]));
+ return [...defaults];
+}
+function emptyState(){return {version:1,context:contextId,topic:context?.topic||"Свободный урок",goals:String(draft?.goals||ksp?.fields?.objectives||context?.goals||""),parts:lessonParts(),task:"",taskMode:"individual",taskVisible:false,stage:0,reflection:{good:0,question:0,help:0},updated:null}}
 const existing=read(STORE)?.[contextId];
 let state=existing?.context===contextId&&Array.isArray(existing.parts)?{...emptyState(),...existing,parts:STAGES.map((_,i)=>String(existing.parts[i]||""))}:emptyState();
 let stage=Math.max(0,Math.min(STAGES.length-1,Number(state.stage)||0));
@@ -80,7 +97,7 @@ $("quickMinutes").addEventListener("click",event=>{const mins=Number(event.targe
 $("showTask").addEventListener("click",()=>updateTask(true));$("hideTask").addEventListener("click",()=>updateTask(false));
 $("reflectReset").addEventListener("click",()=>{if(!confirm("Сбросить анонимные результаты рефлексии?"))return;state.reflection={good:0,question:0,help:0};drawReflection();save(true)});
 document.querySelectorAll("[data-reflect]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.reflect;if(!["good","question","help"].includes(key))return;state.reflection[key]=Math.min(9999,(Number(state.reflection[key])||0)+1);drawReflection();save(true)}));
-$("reload").addEventListener("click",()=>{const d=studioDraft();if(!d||!Array.isArray(d.parts)){toast("Черновик старого Lesson Studio для этого урока не найден");return}if(!confirm("Заменить текущие этапы содержанием из старого редактора? Сначала рекомендуется экспортировать сценарий."))return;state.parts=STAGES.map((_,i)=>String(d.parts[i]||""));state.goals=String(d.goals||state.goals);renderStage();save()});
+$("reload").addEventListener("click",()=>{const d=studioDraft(),k=kspDraft();if(!Array.isArray(d?.parts)&&!Array.isArray(k?.phases)){toast("Сохранённый черновик Lesson Studio или КСП для этого урока не найден");return}if(!confirm("Заменить текущие этапы содержанием подготовленного урока? Сначала рекомендуется экспортировать сценарий."))return;state.parts=Array.isArray(d?.parts)?STAGES.map((_,i)=>String(d.parts[i]||"")):STAGES.map((_,i)=>kspText(k.phases[i]));state.goals=String(d?.goals||k?.fields?.objectives||state.goals);renderStage();save()});
 $("export").addEventListener("click",exportTxt);
 $("projection").addEventListener("click",()=>{const enabled=document.body.classList.toggle("projector");$("projection").textContent=enabled?"Обычный вид":"Режим проектора"});
 window.addEventListener("pagehide",()=>{if(interval!==null)clearInterval(interval)});
