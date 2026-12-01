@@ -3,6 +3,11 @@
 "use strict";
 function match(topic,ids){
  const s=String(topic??"").toLowerCase().trim(),available=new Set(ids||[]);
+ // Do not replace a targeted operation with the generic rational-numbers generator.
+ if(/(?:умножени|делени|қосу|азайту|көбейту|бөлу).*(?:рациональн|рационал)|(?:рациональн|рационал).*(?:умножени|делени|көбейту|бөлу)/.test(s))return null;
+ // Distinct trigonometrical inequalities need their own solver, not the equations generator.
+ if(/тригонометрич.*неравен|тригонометриялық теңсіздік/.test(s))return null;
+
  if(available.has(s))return s;
  const patterns=[
   [/арифметическ.*прогресс|арифметикалық прогресс/,"progression"],
