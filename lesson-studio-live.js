@@ -12,6 +12,9 @@ const plan=planKey&&read(KTP)[planKey],row=index>=0?plan?.rows?.[index]:null;
 const valid=!!(plan&&Array.isArray(plan.rows)&&row&&typeof row.topic==="string");
 const context=valid?{key:planKey,index,grade:String(plan.grade||""),subject:String(plan.subjectLabel||plan.subject||""),year:String(plan.year||""),topic:row.topic,goals:String(row.goals||"")}:null;
 const contextId=context?"ktp-row::"+encodeURIComponent(context.key)+"::"+context.index:"standalone";
+const researchLink=$("liveResearchLink");
+if(researchLink&&context)researchLink.href="./research-builder.html?"+new URLSearchParams({plan:context.key,row:String(context.index)}).toString();
+
 const defaults=STAGES.map(()=>""),drafts=read(DRAFTS);
 function studioDraft(){
  if(!context)return null;
