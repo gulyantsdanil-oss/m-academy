@@ -1,7 +1,7 @@
 (function(){"use strict";
-const $=id=>document.getElementById(id),curriculum=window.MAcademyCurriculum||[],engine=window.MAcademyLabEngines,STORE="m-academy-math-lab-explorer-v1";
-if(!engine||!curriculum.length){$("status").textContent="Не удалось загрузить каталог или модели. Обновите страницу.";return}
-const all=curriculum.flatMap((p,course)=>p.topics.map((topic,row)=>({course,row,grade:p.grade,subject:p.subject,subjectLabel:p.subjectRu,profile:p.profile,topic,family:engine.pick(topic,p.subject)})));
+const $=id=>document.getElementById(id),curriculum=window.MAcademyCurriculum||[],engine=window.MAcademyLabEngines,registry=window.MAcademyLabTopics,advanced=window.MAcademyLabSpecial,STORE="m-academy-math-lab-explorer-v1";
+if(!engine||!registry||!advanced||!curriculum.length){$("status").textContent="Не удалось загрузить каталог или модели. Обновите страницу.";return}
+const all=curriculum.flatMap((p,course)=>p.topics.map((topic,row)=>({...registry.create(p,topic,course,row),course,row,subjectLabel:p.subjectRu,family:engine.pick(topic,p.subject)})));
 let grade="",selected=all[0],values={},records={};
 try{const x=JSON.parse(localStorage.getItem(STORE)||"{}");if(x&&typeof x==="object")records=x}catch{}
 const query=new URLSearchParams(location.search),startGrade=query.get("grade"),startCourse=Number(query.get("course")),startTopic=Number(query.get("topic"));
@@ -17,7 +17,7 @@ function save(){
  catch{status("Не удалось сохранить данные. Экспортируйте отчёт TXT.")}
 }
 function load(){
- const d=engine.families[selected.family],saved=records[key()]||{};
+ const d=advanced.parameters(selected),saved=records[key()]||{};
  values={a:Number.isFinite(Number(saved.values?.a))?Number(saved.values.a):d[4],b:Number.isFinite(Number(saved.values?.b))?Number(saved.values.b):d[9]};
  values.a=Math.min(d[3],Math.max(d[2],values.a));
  values.b=Math.min(d[8],Math.max(d[7],values.b));
@@ -33,8 +33,8 @@ function load(){
  }
  $("badge").textContent=selected.grade+" класс · "+selected.subjectLabel;
  $("topicTitle").textContent=selected.topic;
- $("modelTitle").textContent="Модель раздела: "+d[0]+(selected.profile?" · "+selected.profile.toUpperCase():"");
- $("question").textContent=questionFor(selected);
+ $("modelTitle").textContent="Тематический эксперимент: "+selected.focus+(selected.profile?" · "+selected.profile.toUpperCase():"");
+ $("question").textContent=selected.question+" "+selected.challenge;
  $("taskLink").href="./tasks.html?"+new URLSearchParams({topic:selected.topic,grade:String(selected.grade),subject:selected.subject});
  $("researchLink").href="./research-builder.html?"+new URLSearchParams({topic:selected.topic,grade:String(selected.grade),subject:selected.subject});
  history.replaceState(null,"","?"+new URLSearchParams({grade:String(selected.grade),course:String(selected.course),topic:String(selected.row)}));
@@ -51,7 +51,7 @@ function questionFor(t){
  return "Измените оба параметра. Какие закономерности вы наблюдаете? Сформулируйте гипотезу и проверьте её на трёх наборах.";
 }
 function draw(){
- const result=engine.render(selected.family,values,selected.topic);
+ const result=advanced.render(selected,values);
  $("model").innerHTML=result.svg;
  $("formula").textContent=result.formula;
  $("metrics").replaceChildren();
@@ -69,13 +69,13 @@ function renderObservations(){
 }
 function renderCatalog(){
  const q=$("search").value.trim().toLowerCase(),family=$("family").value,subject=$("subject").value;
- const list=all.filter(t=>(!grade||String(t.grade)===grade)&&(!subject||t.subject===subject)&&(!family||t.family===family)&&(!q||t.topic.toLowerCase().includes(q)));
+ const list=all.filter(t=>(!grade||String(t.grade)===grade)&&(!subject||t.subject===subject)&&(!family||t.mode===family)&&(!q||t.topic.toLowerCase().includes(q)));
  $("topics").replaceChildren();
  $("count").textContent="Показано "+list.length+" из "+all.length+" тем каталога";
  for(const item of list){
   const b=document.createElement("button");b.type="button";b.className="topic"+(item.course===selected.course&&item.row===selected.row?" selected":"");
   const strong=document.createElement("strong"),meta=document.createElement("small");strong.textContent=item.topic;
-  meta.textContent=item.grade+" кл. · "+item.subjectLabel+" · "+engine.families[item.family][0];b.append(strong,meta);
+  meta.textContent=item.grade+" кл. · "+item.subjectLabel+" · "+item.focus;b.append(strong,meta);
   b.addEventListener("click",()=>{selected=item;load();renderCatalog();window.scrollTo({top:0,behavior:"smooth"})});
   $("topics").append(b)
  }
@@ -87,18 +87,18 @@ function markGrades(){
   b.addEventListener("click",()=>{grade=v;markGrades();renderCatalog()});$("grades").append(b)
  }
 }
-for(const [id,d] of Object.entries(engine.families)){const op=document.createElement("option");op.value=id;op.textContent=d[0];$("family").append(op)}
+for(const mode of [...new Set(all.map(t=>t.mode))].sort()){const sample=all.find(t=>t.mode===mode),op=document.createElement("option");op.value=mode;op.textContent=sample.focus;$("family").append(op)}
 $("statTopics").textContent=all.length+" тем каталога";
 for(const id of ["search","subject","family"])$(id).addEventListener("input",renderCatalog);
 for(const id of ["hypothesis","conclusion"])$(id).addEventListener("input",save);
 $("capture").addEventListener("click",()=>{
- const model=engine.render(selected.family,values,selected.topic),item="a="+format(values.a)+"; b="+format(values.b)+"; "+model.formula+"; "+model.metrics.map(x=>x.join(": ")).join("; ");
+ const model=advanced.render(selected,values),item="a="+format(values.a)+"; b="+format(values.b)+"; "+model.formula+"; "+model.metrics.map(x=>x.join(": ")).join("; ");
  const entry=records[key()]||{};entry.observations=[...(entry.observations||[]),item].slice(-25);records[key()]=entry;save();renderObservations();status("Наблюдение добавлено.")
 });
 $("clear").addEventListener("click",()=>{if(!confirm("Очистить наблюдения этой темы?"))return;const entry=records[key()]||{};entry.observations=[];records[key()]=entry;save();renderObservations()});
-$("reset").addEventListener("click",()=>{const d=engine.families[selected.family];values={a:d[4],b:d[9]};save();load()});
+$("reset").addEventListener("click",()=>{const d=advanced.parameters(selected);values={a:d[4],b:d[9]};save();load()});
 $("download").addEventListener("click",()=>{
- const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Интерактивная модель: "+engine.families[selected.family][0],"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","","Важное замечание: используется модель раздела, не обязательно специализированная модель темы."].join("\r\n");
+ const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Тематическая модель: "+selected.focus,"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","","Исследовательский вопрос: "+selected.question,"Эксперимент: "+selected.challenge,"","Математическая иллюстрация не заменяет строгое доказательство."].join("\r\n");
  const blob=new Blob(["\uFEFF"+report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="M-academy-Math-Lab-"+selected.grade+".txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
 });
 markGrades();load();renderCatalog();
