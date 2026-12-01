@@ -74,7 +74,7 @@ async function test(){
   }
   passed+=Number(record(8,classPass,classDetails.join("; ")));
   const match=window.MAcademyTopicMatch?.match;
-  const unsupported=["Тригонометрические неравенства","Гомотетия","Признаки подобия треугольников","Рациональная функция"];
+  const unsupported=["Тригонометрические неравенства","Гомотетия","Признаки подобия треугольников","Рациональная функция","Деление рациональных чисел","Умножение рациональных чисел"];
   const safe=typeof match==="function"&&unsupported.every(t=>match(t,e.topicIds)===null)&&match("Арифметическая прогрессия",e.topicIds)==="progression"&&match("Рациональные числа",e.topicIds)==="rational";
   passed+=Number(record(9,safe,"Не поддерживаются автоматически: "+unsupported.join("; ")));
   let multiWord=false;
