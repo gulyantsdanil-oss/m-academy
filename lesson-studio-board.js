@@ -137,6 +137,59 @@ function geoDraw(w,h){
  $("geoMeasurements").textContent=report.join(" · ")||"Добавьте точки, затем постройте отрезок, угол или треугольник.";
  $("boardFormula").textContent="Точек: "+board.points.length+" · построений: "+board.constructions.length;
 }
+
+function transformParameters(){
+ const val=(id,fallback)=>{const n=Number($(id).value);return Number.isFinite(n)?limit(n,-1000,1000):fallback};
+ return {kind:$("geoTransformType").value,dx:val("geoDx",2),dy:val("geoDy",1),
+ cx:val("geoCenterX",0),cy:val("geoCenterY",0),angle:val("geoRotation",90),k:val("geoScale",2)};
+}
+function transformPoint(p,options){
+ const {kind,dx,dy,cx,cy,angle,k}=options;
+ const x=p.x,y=p.y,rad=angle*Math.PI/180,cs=Math.cos(rad),sn=Math.sin(rad);
+ if(kind==="translate")return {x:x+dx,y:y+dy};
+ if(kind==="rotate")return {x:cx+(x-cx)*cs-(y-cy)*sn,y:cy+(x-cx)*sn+(y-cy)*cs};
+ if(kind==="reflect-x")return {x,y:-y};
+ if(kind==="reflect-y")return {x:-x,y};
+ if(kind==="central")return {x:2*cx-x,y:2*cy-y};
+ if(kind==="homothety")return {x:cx+k*(x-cx),y:cy+k*(y-cy)};
+ return {x,y};
+}
+function activeTriangle(){
+ const tri=board.constructions.find(x=>x?.kind==="triangle"&&Array.isArray(x.indices)&&x.indices.length===3&&x.indices.every(i=>Number.isInteger(i)&&board.points[i]&&Number.isFinite(board.points[i].x)&&Number.isFinite(board.points[i].y)));
+ const indices=tri?.indices||board.points.slice(0,3).map((p,i)=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?i:-1);
+ return indices.length===3&&indices.every(i=>i>=0)?indices:null;
+}
+function transformedTriangle(){
+ const indices=activeTriangle();if(!indices)return null;
+ const points=indices.map(i=>board.points[i]),options=transformParameters();
+ const image=points.map(p=>transformPoint(p,options));
+ if(image.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))return null;
+ const pairs=[[0,1],[1,2],[2,0]],sourceLength=pairs.map(([a,b])=>geoMetric(points[a],points[b])),
+ targetLength=pairs.map(([a,b])=>geoMetric(image[a],image[b]));
+ const scale=options.kind==="homothety"?Math.abs(options.k):1;
+ return {indices,points,image,options,sourceLength,targetLength,scale,sourceArea:geoArea(...points),imageArea:geoArea(...image)};
+}
+function geoTransformedOverlay(w,h){
+ const data=transformedTriangle(),result=$("geoTransformResult");
+ if(!data){result.textContent="Добавьте три точки или постройте треугольник для предпросмотра преобразований.";return}
+ const coords=pts=>pts.map((p,i)=>String.fromCharCode(65+i)+"("+p.x.toFixed(2)+"; "+p.y.toFixed(2)+")").join(", ");
+ const formatted=data.image.map((p,i)=>String.fromCharCode(65+i)+"′("+p.x.toFixed(2)+"; "+p.y.toFixed(2)+")").join(", ");
+ const invariant=data.options.kind==="homothety"?"Подобие: длины × "+data.scale.toFixed(2)+", площади × "+(data.scale*data.scale).toFixed(2):"Равенство: расстояния и площадь сохраняются";
+ result.textContent="Образ: "+formatted+"\n"+invariant+"\nS исходной = "+data.sourceArea.toFixed(2)+"; S образа = "+data.imageArea.toFixed(2);
+ if(!$("geoShowImage").checked)return;
+ const original=data.points.map(p=>xy(p.x,p.y,w,h)),image=data.image.map(p=>xy(p.x,p.y,w,h));
+ ctx.save();ctx.setLineDash([6,4]);ctx.strokeStyle="#3b80ac";ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(...original[0]);original.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.stroke();ctx.restore();
+ ctx.save();ctx.lineWidth=3;ctx.fillStyle="rgba(244,115,44,.10)";ctx.strokeStyle="#e66c2b";ctx.beginPath();ctx.moveTo(...image[0]);image.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fill();ctx.stroke();
+ image.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],5,0,2*Math.PI);ctx.fillStyle="#e66c2b";ctx.fill();ctx.font="bold 14px system-ui";ctx.fillText(String.fromCharCode(65+i)+"′",p[0]+8,p[1]-8)});
+ ctx.restore();
+}
+function applyGeometryTransform(){
+ const data=transformedTriangle();if(!data){message("Сначала создайте треугольник или три точки.");return}
+ if(data.options.kind==="homothety"&&data.options.k===0&&!confirm("При k = 0 все вершины совпадут в центре. Продолжить?"))return;
+ geoSnapshot();
+ for(let i=0;i<data.indices.length;i++)board.points[data.indices[i]]={x:Math.round(data.image[i].x*1e6)/1e6,y:Math.round(data.image[i].y*1e6)/1e6};
+ geoSelection=[];persist();render();message("Преобразование применено. Отменить можно кнопкой «Отменить».");
+}
 function geoSetTool(value){
  geoTool=value;geoSelection=[];dragPoint=-1;
  for(const [id,toolName] of [["geoPoint","point"],["geoMove","move"],["geoSegment","segment"],["geoAngle","angle"],["geoTriangle","triangle"]])
@@ -187,7 +240,7 @@ function render(){
  board.mode=mode;
  $("boardGraphTools").hidden=mode!=="graph";$("boardShapeTools").hidden=mode!=="geometry";
  $("boardDrawTools").hidden=mode!=="draw";
- $("boardConstructTools").hidden=mode!=="construct";$("geoHelp").hidden=mode!=="construct";$("geoMeasurements").hidden=mode!=="construct";
+ $("boardConstructTools").hidden=mode!=="construct";$("geoHelp").hidden=mode!=="construct";$("geoMeasurements").hidden=mode!=="construct";$("geoTransformPanel").hidden=mode!=="construct";
  $("mathMode").value=mode;
  $("mathFunc").value=board.type;
  $("mathA").value=board.a;$("mathB").value=board.b;
@@ -195,7 +248,7 @@ function render(){
  const {w,h}=setup();grid(w,h);
  if(mode==="graph")graph(w,h);
  if(mode==="geometry")shapeDrawing(w,h);
- if(mode==="construct")geoDraw(w,h);
+ if(mode==="construct"){geoDraw(w,h);geoTransformedOverlay(w,h)}
  if(mode==="draw"){$("boardFormula").textContent="Свободное рисование";for(const st of board.drawings)paintStroke(st.points,st.color,st.width);if(stroke)paintStroke(stroke.points,stroke.color,stroke.width)}
  message("Режим: "+({graph:"график функции",geometry:"геометрия",draw:"рисование",construct:"геометрические построения"}[mode])+" · изменения сохраняются локально");
 }
@@ -213,6 +266,9 @@ for(const [id,value] of [["geoPoint","point"],["geoMove","move"],["geoSegment","
  $(id).addEventListener("click",()=>{geoSetTool(value);render()});
 $("geoUndo").addEventListener("click",()=>{const prior=geoHistory.pop();if(!prior)return;const restored=JSON.parse(prior);board.points=restored.points;board.constructions=restored.constructions;geoSelection=[];persist();render()});
 $("geoClear").addEventListener("click",()=>{if(!confirm("Очистить геометрические точки и построения?"))return;geoSnapshot();board.points=[];board.constructions=[];geoSelection=[];persist();render()});
+for(const id of ["geoTransformType","geoDx","geoDy","geoCenterX","geoCenterY","geoRotation","geoScale","geoShowImage"])
+ $(id).addEventListener("input",render);
+$("geoApplyTransform").addEventListener("click",applyGeometryTransform);
 $("shapeType").addEventListener("change",render);
 $("boardPen").addEventListener("click",()=>{tool="pen";message("Инструмент: карандаш")});
 $("boardEraser").addEventListener("click",()=>{tool="eraser";message("Инструмент: ластик")});
