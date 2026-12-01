@@ -68,7 +68,7 @@ const special=new Set(["numberOrder","integerOps","numberAbs","interval","period
 function create(p,topic,course,index){
  const exact=String(topic).toLowerCase();
  const priority=["integral","derivative","trigEquation","trig","spaceAngles","solid","triangleSimilarity","triangleCongruence","pythagorean","vector","circleAngles","circle","areaTriangle","polygon","anglePair","parallel","transform","quadraticEq","inequality","interval","system","rationalFunction","graphPower","graphTransforms","exp","log","geomSeq","arithSeq","sequence","permutations","probability","statistics"];
- const ordered=[...priority.map(x=>R.find(r=>r[0]===x)).filter(Boolean),...R.filter(r=>!priority.includes(r[0]))];
+ const ordered=[...priority.flatMap(x=>R.filter(r=>r[0]===x)),...R.filter(r=>!priority.includes(r[0]))];
  const rule=ordered.find(r=>r[1].test(exact));
  const mode=rule?.[0]||"overview",kind=mode==="overview"?"Базовая визуализация":"Тематический эксперимент";
  const stable=course+":"+index;
