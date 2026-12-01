@@ -52,6 +52,10 @@ function questionFor(t){
 }
 function draw(){
  const result=advanced.render(selected,values);
+ const numeric=result.metrics.find(([name,value])=>Number.isFinite(Number(String(value).replace(",", "."))));
+ window.__mathLabQuickAnswer=numeric?Number(String(numeric[1]).replace(",", ".")):null;
+ $("quickQuestion").textContent=numeric?"По теме «"+selected.topic+"» вычислите показатель «"+numeric[0]+"» при текущих параметрах. Ответ можно округлить до тысячных.": "По теме «"+selected.topic+"» объясните полученный результат через гипотезу и наблюдения.";
+ $("quickAnswer").value="";$("quickFeedback").textContent=numeric?"Введите число и проверьте себя.":"Для этого вопроса требуется письменное объяснение.";
  $("model").innerHTML=result.svg;
  $("formula").textContent=result.formula;
  $("metrics").replaceChildren();
@@ -91,6 +95,14 @@ for(const mode of [...new Set(all.map(t=>t.mode))].sort()){const sample=all.find
 $("statTopics").textContent=all.length+" тем каталога";
 for(const id of ["search","subject","family"])$(id).addEventListener("input",renderCatalog);
 for(const id of ["hypothesis","conclusion"])$(id).addEventListener("input",save);
+$("quickCheck").addEventListener("click",()=>{
+ const answer=window.__mathLabQuickAnswer;
+ if(answer===null||!Number.isFinite(answer)){ $("quickFeedback").textContent="Сформулируйте математическое объяснение в поле «Вывод».";return }
+ const raw=$("quickAnswer").value.trim().replace(/\s+/g,"").replace(",",".");
+ if(!raw||!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)){ $("quickFeedback").textContent="Введите числовой ответ, например 3,5.";return }
+ const v=Number(raw),correct=Math.abs(v-answer)<=Math.max(.005,Math.abs(answer)*.0001);
+ $("quickFeedback").textContent=correct?"✓ Верно. Сравните результат с другим набором параметров.":"Пока неверно. Проверьте формулу и попробуйте ещё раз.";
+});
 $("capture").addEventListener("click",()=>{
  const model=advanced.render(selected,values),item="a="+format(values.a)+"; b="+format(values.b)+"; "+model.formula+"; "+model.metrics.map(x=>x.join(": ")).join("; ");
  const entry=records[key()]||{};entry.observations=[...(entry.observations||[]),item].slice(-25);records[key()]=entry;save();renderObservations();status("Наблюдение добавлено.")
