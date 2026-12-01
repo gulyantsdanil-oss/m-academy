@@ -11,6 +11,9 @@ on:
       - 'math-lab.html'
       - 'math-lab-explorer.js'
       - 'math-lab-engines.js'
+      - 'scripts/math-lab-audit.mjs'
+      - 'math-lab-topic-render.js'
+      - 'math-lab-topic-specs.js'
       - 'curriculum-data.js'
       - 'math-topic-match.js'
       - '.github/workflows/lesson-acceptance.yml'
@@ -24,6 +27,9 @@ on:
       - 'math-lab.html'
       - 'math-lab-explorer.js'
       - 'math-lab-engines.js'
+      - 'scripts/math-lab-audit.mjs'
+      - 'math-lab-topic-render.js'
+      - 'math-lab-topic-specs.js'
       - 'curriculum-data.js'
       - 'math-topic-match.js'
       - '.github/workflows/lesson-acceptance.yml'
@@ -41,6 +47,8 @@ jobs:
           node-version: '22'
       - name: Test DOCX ZIP and lesson routes (synthetic local data)
         run: node scripts/lesson-acceptance.mjs
+      - name: Verify 342 topic experiments and mathematical invariants
+        run: node scripts/math-lab-audit.mjs
 
   classroom-browser:
     runs-on: ubuntu-latest
