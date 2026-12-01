@@ -48,6 +48,12 @@ quick.append(button);
 const plan=document.createElement("button");plan.type="button";plan.className="alt";plan.textContent=lang==="ru"?"КСП":"ҚМЖ";plan.title=lang==="ru"?"Открыть редактор КСП с выбранной темой":"Тақырып бойынша ҚМЖ редакторын ашу";plan.addEventListener("click",()=>{
  const params=new URLSearchParams({topic,grade:String(course.grade),subject:course.subject,profile:course.profile||""});location.href="./ksp.html?"+params.toString()
 });quick.append(plan);
+const research=document.createElement("a");
+research.className="study";
+research.href="./research-builder.html?"+new URLSearchParams({topic,grade:String(course.grade),subject:course.subject}).toString();
+research.textContent=lang==="ru"?"Исследование":"Зерттеу";
+research.title=lang==="ru"?"Создать исследовательское задание по теме":"Тақырып бойынша зерттеу тапсырмасын құрастыру";
+quick.append(research);
 if(hasTaskGenerator(topic,course.grade)){const task=document.createElement("button");task.type="button";task.className="alt";task.textContent=lang==="ru"?"Задания":"Тапсырмалар";task.addEventListener("click",()=>{const params=new URLSearchParams({topic,grade:String(course.grade),subject:course.subject});location.href="./tasks.html?"+params.toString()});quick.append(task)}
 const labType=labForTopic(topic,course.grade);
 if(labType){const lab=document.createElement("button");lab.type="button";lab.className="alt";lab.textContent="Math Lab";lab.title=lang==="ru"?"Исследовать закономерность интерактивно":"Интерактивті зерттеу";lab.addEventListener("click",()=>location.href="./math-lab.html?lab="+labType);quick.append(lab)}
