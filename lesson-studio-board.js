@@ -10,11 +10,12 @@ const presets={linear:"y = ax + b",quadratic:"y = ax² + b",inverse:"y = a/x + b
 const limit=(n,min,max)=>Math.max(min,Math.min(max,n));
 const number=(id,fallback)=>{const n=Number($(id).value);return Number.isFinite(n)?limit(n,-100,100):fallback};
 let mode="graph",tool="pen",drawing=false,origin=null,stroke=null;
-let board={mode:"graph",type:"quadratic",a:1,b:0,zoom:28,drawings:[],shapes:[],showGrid:true};
-try{const all=JSON.parse(localStorage.getItem(STORE)||"{}");const v=all?.[ref];if(v&&typeof v==="object"&&["graph","geometry","draw"].includes(v.mode))board={...board,...v,drawings:Array.isArray(v.drawings)?v.drawings.slice(0,100):[],shapes:Array.isArray(v.shapes)?v.shapes.slice(0,100):[]}}catch{}
+let geoTool="move",geoSelection=[],dragPoint=-1,geoHistory=[];
+let board={mode:"graph",type:"quadratic",a:1,b:0,zoom:28,drawings:[],shapes:[],showGrid:true,points:[],constructions:[]};
+try{const all=JSON.parse(localStorage.getItem(STORE)||"{}");const v=all?.[ref];if(v&&typeof v==="object"&&["graph","geometry","draw","construct"].includes(v.mode))board={...board,...v,drawings:Array.isArray(v.drawings)?v.drawings.slice(0,100):[],shapes:Array.isArray(v.shapes)?v.shapes.slice(0,100):[],points:Array.isArray(v.points)?v.points.slice(0,80):[],constructions:Array.isArray(v.constructions)?v.constructions.slice(0,80):[]}}catch{}
 mode=board.mode;
 function persist(){
- try{const all=JSON.parse(localStorage.getItem(STORE)||"{}");all[ref]={...board,drawings:board.drawings.slice(-70),shapes:board.shapes.slice(-70)};localStorage.setItem(STORE,JSON.stringify(all))}catch{message("Не удалось сохранить доску на этом устройстве")}
+ try{const all=JSON.parse(localStorage.getItem(STORE)||"{}");all[ref]={...board,drawings:board.drawings.slice(-70),shapes:board.shapes.slice(-70),points:board.points.slice(-80),constructions:board.constructions.slice(-80)};localStorage.setItem(STORE,JSON.stringify(all))}catch{message("Не удалось сохранить доску на этом устройстве")}
 }
 function message(text){$("mathBoardStatus").textContent=text}
 function setup(){
@@ -84,6 +85,97 @@ function shapeDrawing(w,h){
   $("boardFormula").textContent="S = πr²";
  }
 }
+
+function geoMetric(a,b){return Math.hypot(b.x-a.x,b.y-a.y)}
+function geoArea(a,b,c){return Math.abs((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x))/2}
+function geoAngleValue(a,v,c){
+ const ux=a.x-v.x,uy=a.y-v.y,vx=c.x-v.x,vy=c.y-v.y;
+ const lengths=Math.hypot(ux,uy)*Math.hypot(vx,vy);
+ if(lengths<1e-10)return NaN;
+ return Math.acos(limit((ux*vx+uy*vy)/lengths,-1,1))*180/Math.PI;
+}
+function geoPointName(i){return i<26?String.fromCharCode(65+i):"P"+(i+1)}
+function geoSnapshot(){
+ geoHistory.push(JSON.stringify({points:board.points,constructions:board.constructions}));
+ if(geoHistory.length>40)geoHistory.shift();
+}
+function geoNearest(pos,w,h){
+ let found=-1,dist=18;
+ board.points.forEach((p,i)=>{
+  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
+  const [x,y]=xy(p.x,p.y,w,h),d=Math.hypot(x-pos[0],y-pos[1]);
+  if(d<dist){found=i;dist=d}
+ });
+ return found;
+}
+function geoDraw(w,h){
+ const report=[];
+ for(const item of board.constructions){
+  const ps=Array.isArray(item?.indices)?item.indices.map(i=>board.points[i]):[];
+  if(!ps.length||ps.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)))continue;
+  const pixels=ps.map(p=>xy(p.x,p.y,w,h)),names=item.indices.map(geoPointName);
+  if(item.kind==="segment"&&ps.length===2){
+   line(pixels[0],pixels[1],"#0f81a3",3);
+   report.push(names.join("")+": "+geoMetric(ps[0],ps[1]).toFixed(2)+" ед.");
+  }else if(item.kind==="triangle"&&ps.length===3){
+   polygon(pixels,"#7659bf");
+   const perimeter=geoMetric(ps[0],ps[1])+geoMetric(ps[1],ps[2])+geoMetric(ps[2],ps[0]);
+   report.push("△"+names.join("")+": P = "+perimeter.toFixed(2)+", S = "+geoArea(...ps).toFixed(2));
+  }else if(item.kind==="angle"&&ps.length===3){
+   line(pixels[1],pixels[0],"#d07a23",3);line(pixels[1],pixels[2],"#d07a23",3);
+   const value=geoAngleValue(...ps);
+   report.push("∠"+names.join("")+" = "+(Number.isFinite(value)?value.toFixed(1)+"°":"не определён"));
+  }
+ }
+ board.points.forEach((p,i)=>{
+  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
+  const [x,y]=xy(p.x,p.y,w,h);
+  ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle=geoSelection.includes(i)?"#ec922b":"#2563eb";ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="#173657";ctx.font="bold 15px system-ui";ctx.fillText(geoPointName(i),x+9,y-9);
+ });
+ $("geoMeasurements").textContent=report.join(" · ")||"Добавьте точки, затем постройте отрезок, угол или треугольник.";
+ $("boardFormula").textContent="Точек: "+board.points.length+" · построений: "+board.constructions.length;
+}
+function geoSetTool(value){
+ geoTool=value;geoSelection=[];dragPoint=-1;
+ for(const [id,toolName] of [["geoPoint","point"],["geoMove","move"],["geoSegment","segment"],["geoAngle","angle"],["geoTriangle","triangle"]])
+  $(id).classList.toggle("geo-active",geoTool===toolName);
+ message({point:"Нажмите на плоскость, чтобы поставить точку",move:"Перетаскивайте точку мышью или пальцем",segment:"Выберите две разные точки",angle:"Выберите три точки: луч — вершина — луч",triangle:"Выберите три точки"}[value]);
+}
+function geoPick(e){
+ if(mode!=="construct")return;
+ e.preventDefault();
+ const r=canvas.getBoundingClientRect(),pos=position(e),i=geoNearest(pos,r.width,r.height);
+ if(geoTool==="move"){
+  if(i<0)return;
+  geoSnapshot();dragPoint=i;canvas.setPointerCapture(e.pointerId);return;
+ }
+ if(geoTool==="point"){
+  if(board.points.length>=80){message("Лимит: 80 точек");return}
+  geoSnapshot();const [x,y]=coordinates(...pos,r.width,r.height);
+  board.points.push({x:Math.round(x*100)/100,y:Math.round(y*100)/100});persist();render();return;
+ }
+ if(i<0){message("Сначала добавьте точки, затем выберите их.");return}
+ if(geoSelection.includes(i)){message("Для этого построения выберите разные точки.");return}
+ geoSelection.push(i);
+ const need=geoTool==="segment"?2:3;
+ if(geoSelection.length===need){
+  geoSnapshot();board.constructions.push({kind:geoTool,indices:[...geoSelection]});
+  board.constructions=board.constructions.slice(-80);geoSelection=[];
+  persist();
+ }
+ render();
+}
+function geoDrag(e){
+ if(mode!=="construct"||dragPoint<0)return false;
+ e.preventDefault();
+ const r=canvas.getBoundingClientRect(),pos=position(e);
+ const [x,y]=coordinates(...pos,r.width,r.height);
+ board.points[dragPoint]={x:Math.round(x*100)/100,y:Math.round(y*100)/100};
+ render();return true;
+}
+function geoFinish(){if(dragPoint<0)return;dragPoint=-1;persist();render()}
 function paintStroke(points,color,width=3){
  if(!Array.isArray(points)||!points.length)return;
  ctx.lineWidth=width;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=color;ctx.beginPath();
@@ -95,6 +187,7 @@ function render(){
  board.mode=mode;
  $("boardGraphTools").hidden=mode!=="graph";$("boardShapeTools").hidden=mode!=="geometry";
  $("boardDrawTools").hidden=mode!=="draw";
+ $("boardConstructTools").hidden=mode!=="construct";$("geoHelp").hidden=mode!=="construct";$("geoMeasurements").hidden=mode!=="construct";
  $("mathMode").value=mode;
  $("mathFunc").value=board.type;
  $("mathA").value=board.a;$("mathB").value=board.b;
@@ -102,19 +195,24 @@ function render(){
  const {w,h}=setup();grid(w,h);
  if(mode==="graph")graph(w,h);
  if(mode==="geometry")shapeDrawing(w,h);
+ if(mode==="construct")geoDraw(w,h);
  if(mode==="draw"){$("boardFormula").textContent="Свободное рисование";for(const st of board.drawings)paintStroke(st.points,st.color,st.width);if(stroke)paintStroke(stroke.points,stroke.color,stroke.width)}
- message("Режим: "+({graph:"график функции",geometry:"геометрия",draw:"рисование"}[mode])+" · изменения сохраняются локально");
+ message("Режим: "+({graph:"график функции",geometry:"геометрия",draw:"рисование",construct:"геометрические построения"}[mode])+" · изменения сохраняются локально");
 }
 function position(e){const r=canvas.getBoundingClientRect();return [limit(e.clientX-r.left,0,r.width),limit(e.clientY-r.top,0,r.height)]}
-canvas.addEventListener("pointerdown",e=>{if(mode!=="draw")return;e.preventDefault();canvas.setPointerCapture(e.pointerId);drawing=true;stroke={color:tool==="eraser"?"#fff":"#2563eb",width:tool==="eraser"?24:3,points:[position(e)]};render()});
-canvas.addEventListener("pointermove",e=>{if(!drawing||mode!=="draw"||!stroke)return;stroke.points.push(position(e));const p=stroke.points;if(p.length>2&&Math.hypot(p[p.length-1][0]-p[p.length-2][0],p[p.length-1][1]-p[p.length-2][1])<1)return;render()});
+canvas.addEventListener("pointerdown",e=>{if(mode==="construct"){geoPick(e);return}if(mode!=="draw")return;e.preventDefault();canvas.setPointerCapture(e.pointerId);drawing=true;stroke={color:tool==="eraser"?"#fff":"#2563eb",width:tool==="eraser"?24:3,points:[position(e)]};render()});
+canvas.addEventListener("pointermove",e=>{if(mode==="construct"){geoDrag(e);return}if(!drawing||mode!=="draw"||!stroke)return;stroke.points.push(position(e));const p=stroke.points;if(p.length>2&&Math.hypot(p[p.length-1][0]-p[p.length-2][0],p[p.length-1][1]-p[p.length-2][1])<1)return;render()});
 function finish(){if(!drawing||!stroke)return;drawing=false;board.drawings.push(stroke);board.drawings=board.drawings.slice(-70);stroke=null;persist();render()}
-canvas.addEventListener("pointerup",finish);canvas.addEventListener("pointercancel",finish);
-$("mathMode").addEventListener("change",e=>{mode=e.target.value;persist();render()});
+canvas.addEventListener("pointerup",()=>{geoFinish();finish()});canvas.addEventListener("pointercancel",()=>{geoFinish();finish()});
+$("mathMode").addEventListener("change",e=>{mode=e.target.value;geoSelection=[];persist();render()});
 $("mathFunc").addEventListener("change",e=>{board.type=e.target.value;persist();render()});
 for(const [id,key] of [["mathA","a"],["mathB","b"],["mathZoom","zoom"]]){
  $(id).addEventListener("input",()=>{board[key]=key==="zoom"?limit(Number($(id).value)||28,12,65):number(id,0);persist();render()})
 }
+for(const [id,value] of [["geoPoint","point"],["geoMove","move"],["geoSegment","segment"],["geoAngle","angle"],["geoTriangle","triangle"]])
+ $(id).addEventListener("click",()=>{geoSetTool(value);render()});
+$("geoUndo").addEventListener("click",()=>{const prior=geoHistory.pop();if(!prior)return;const restored=JSON.parse(prior);board.points=restored.points;board.constructions=restored.constructions;geoSelection=[];persist();render()});
+$("geoClear").addEventListener("click",()=>{if(!confirm("Очистить геометрические точки и построения?"))return;geoSnapshot();board.points=[];board.constructions=[];geoSelection=[];persist();render()});
 $("shapeType").addEventListener("change",render);
 $("boardPen").addEventListener("click",()=>{tool="pen";message("Инструмент: карандаш")});
 $("boardEraser").addEventListener("click",()=>{tool="eraser";message("Инструмент: ластик")});
@@ -127,5 +225,5 @@ $("boardExport").addEventListener("click",()=>{
 });
 let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,100)});
 window.addEventListener("storage",e=>{if(e.key===STORE){const value=JSON.parse(e.newValue||"{}")?.[ref];if(value&&typeof value==="object"){board={...board,...value};mode=board.mode||"graph";render()}}});
-render();
+geoSetTool("move");render();
 })();
