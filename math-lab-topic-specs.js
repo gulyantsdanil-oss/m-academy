@@ -4,6 +4,9 @@
 (function(){
 "use strict";
 const R=[
+["circlePolygon",/вписанные и описанные многоугольники/,"Многоугольники в окружности","Как число сторон влияет на периметр и площадь вписанного многоугольника?"],
+["limit",/предел функции|непрерывность функции/,"Предел и непрерывность","Как близкие к точке значения функции определяют её предел?"],
+
 ["natural",/натуральные числа и нуль|положительные и отрицательные числа|целые числа|координатная прямая|координатная плоскость/,"Числовая ось и координаты","Как связаны знак, положение точки и расстояние до начала координат?"],
 ["circleMeasure",/длина окружности/,"Длина окружности","Проверьте отношение длины окружности к диаметру."],
 ["angle",/углы и их измерение/,"Измерение угла","Меняйте угол и сравнивайте его величину с прямым углом."],
@@ -67,7 +70,7 @@ const R=[
 const special=new Set(["numberOrder","integerOps","numberAbs","interval","periodic","fractionOps","percent","mean","motion","power","polynomial","root","quadraticEq","complex","system","rationalFunction","graphPower","graphTransforms","log","exp","anglePair","parallel","triangleCongruence","triangleSimilarity","pythagorean","vector","transform","circleAngles","circle","areaTriangle","triangle","polygon","construction","spaceAngles","solid","permutations","probability","statistics","geomSeq","arithSeq","trigEquation","derivative","integral"]);
 function create(p,topic,course,index){
  const exact=String(topic).toLowerCase();
- const priority=["integral","derivative","trigEquation","trig","spaceAngles","solid","triangleSimilarity","triangleCongruence","pythagorean","vector","circleAngles","circle","areaTriangle","polygon","anglePair","parallel","transform","quadraticEq","inequality","interval","system","rationalFunction","graphPower","graphTransforms","exp","log","geomSeq","arithSeq","sequence","permutations","probability","statistics"];
+ const priority=["circlePolygon","limit","integral","derivative","trigEquation","trig","spaceAngles","solid","triangleSimilarity","triangleCongruence","pythagorean","vector","circleAngles","circle","areaTriangle","polygon","anglePair","parallel","transform","quadraticEq","inequality","interval","system","rationalFunction","graphPower","graphTransforms","exp","log","geomSeq","arithSeq","sequence","permutations","probability","statistics"];
  const ordered=[...priority.flatMap(x=>R.filter(r=>r[0]===x)),...R.filter(r=>!priority.includes(r[0]))];
  const rule=ordered.find(r=>r[1].test(exact));
  const mode=rule?.[0]||"overview",kind=mode==="overview"?"Базовая визуализация":"Тематический эксперимент";
