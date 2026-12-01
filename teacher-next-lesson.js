@@ -71,7 +71,7 @@ function render(){
   const status=make("small","ma-next-status",statusText);
   details.append(pre,heading,status);
   const actions=make("div","ma-next-actions");
-  actions.append(link("Провести урок","./lesson-studio-live.html"+params(item.key,item.index),true),link("Карточка урока","./lesson-register.html"+params(item.key,item.index)),link("КСП","./ksp.html"+params(item.key,item.index)),link("Исследование","./research-builder.html"+params(item.key,item.index)),link("КТП","./ktp-journal.html?plan="+encodeURIComponent(item.key)));
+  actions.append(link("Комплект урока","./lesson-package.html"+params(item.key,item.index),true),link("Провести урок","./lesson-studio-live.html"+params(item.key,item.index),true),link("Карточка урока","./lesson-register.html"+params(item.key,item.index)),link("КСП","./ksp.html"+params(item.key,item.index)),link("Исследование","./research-builder.html"+params(item.key,item.index)),link("КТП","./ktp-journal.html?plan="+encodeURIComponent(item.key)));
   card.append(details,actions);root.append(card)
  }
 }
