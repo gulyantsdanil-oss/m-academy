@@ -53,7 +53,7 @@ function render(){
   const x0=cx+offset;const t=290*scale;
   line(p(x0-t*Math.cos(ang),cy+t*Math.sin(ang)),p(x0+t*Math.cos(ang),cy-t*Math.sin(ang)),"orange");
   const delta=130*scale/Math.tan(ang);
-  label("α = "+format(a)+"°",x0-delta+10,topY-12);label("β = "+format(a)+"°",x0+delta+10,bottomY-12);
+  label("α = "+format(a)+"°",x0+delta+8,topY-12);label("β = "+format(a)+"°",x0-delta+8,bottomY-12);
   explanation="При параллельных прямых соответствующие углы равны: α = β = "+format(a)+"°.\nСмежный угол равен "+format(180-a)+"°. Сдвиг секущей не меняет величины этих углов.";
  }
  $("theoremResult").textContent=explanation;
