@@ -81,9 +81,7 @@ try{
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
   assert.ok(overflow<=4,'Math Lab horizontal overflow at '+width+'px: '+overflow);
   for(const grade of ['5','6','7','8','9','10','11']){
-    await page.locator('#grades button').filter({hasText:new RegExp('^'+grade+'
-console.log('Browser acceptance complete.');
-)}).click();
+    await page.locator('#grades button').filter({hasText:grade}).first().click();;
     assert.ok(await page.locator('#topics .topic').count()>0,'No subjects for grade '+grade);
     await page.locator('#topics .topic').first().click();
     assert.ok((await page.locator('#model svg').count())===1,'No model for grade '+grade);
