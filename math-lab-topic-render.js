@@ -46,7 +46,7 @@ function picture(mode,a,b,t,base){
  const x0=a,f=x=>(x*x-1)/(x-1)+b;
  svg=coordinatePlot(x=>Math.abs(x-1)<.001?NaN:f(x));
  svg+='<circle cx="'+(380+39)+'" cy="'+(210-(2+b)*21)+'" r="7" fill="white" stroke="#df783a" stroke-width="3"/>';
- svg+=dot(380+x0*39,210-(x0+1+b)*21);
+ if(Math.abs(x0-1)>1e-9)svg+=dot(380+x0*39,210-(x0+1+b)*21);
  }else if(["interval","inequality"].includes(mode)){
  const l=Math.min(a,b),r=Math.max(a,b),X=v=>380+v*31;
  svg=line(65,200,695,200,"#788cad",2)+line(X(l),200,X(r),200,"#7656e2",7);
@@ -108,6 +108,9 @@ function picture(mode,a,b,t,base){
  const values=Array.from({length:7},(_,i)=>mode==="geomSeq"?a*b**i:a+i*b);const max=Math.max(...values),min=Math.min(...values),range=Math.max(1,max-min);
  svg=line(60,350,710,350);
  values.forEach((n,i)=>{const x=95+i*88,y=325-250*(n-min)/range;svg+=line(x,350,x,y,"#bdc7e6")+dot(x,y)+label(x-10,y-13,fmt(n))});
+ }else if(mode==="probability"&&/геометрическая вероятность/.test(t.toLowerCase())){
+ const r=110;
+ svg='<rect x="255" y="90" width="'+(2*r)+'" height="'+(2*r)+'" fill="#edf2ff" stroke="#315fd1" stroke-width="2"/><circle cx="365" cy="200" r="'+r+'" fill="#b3d0ff" stroke="#2861cc" stroke-width="3"/>'+label(500,180,"P=π/4","#3152a3");
  }else if(mode==="periodic"){
  svg='<rect x="150" y="145" width="460" height="115" rx="14" stroke="#b3c5ef" stroke-width="2" fill="#eaf0ff"/>'+label(180,217,"Период = "+Math.abs(Math.round(a))+"; 0,("+Math.abs(Math.round(a))+")", "#244baf");
  }else if(mode==="trigEquation"){
@@ -172,7 +175,7 @@ function compute(topic,v){
  break}
  case "root":set("ⁿ√a = a^(1/n)",[metric("Корень",fmt(a**(1/Math.round(b)))),metric("Проверка",fmt((a**(1/Math.round(b)))**Math.round(b)))]);break;
  case "quadraticEq":{const D=a*a-4*b,k=D>=0?Math.sqrt(D):NaN;set("x² + px + q = 0",[metric("D = p²−4q",fmt(D)),metric("x₁",D<0?"Нет действит.":fmt((-a+k)/2)),metric("x₂",D<0?"Нет действит.":fmt((-a-k)/2))]);break}
- case "limit":{const fx=x=>x+1+b;set("lim x→1 (x²−1)/(x−1) + b = 2+b",[metric("x₀",fmt(a)),metric("f(x₀)",fmt(fx(a))),metric("Предел при x→1",fmt(2+b))],"В x=1 исходное дробное выражение не определено, хотя предел существует.");break}
+ case "limit":{const fx=x=>x+1+b;set("lim x→1 (x²−1)/(x−1) + b = 2+b",[metric("x₀",fmt(a)),metric("f(x₀)",Math.abs(a-1)<1e-9?"Не определено":fmt(fx(a))),metric("Предел при x→1",fmt(2+b))],"В x=1 исходное дробное выражение не определено, хотя предел существует.");break}
  case "circlePolygon":{const n=Math.round(a),r=b;set("P = 2nr sin(π/n)",[metric("Число сторон",n),metric("Периметр",fmt(2*n*r*Math.sin(pi/n))),metric("Площадь",fmt(n*r*r*Math.sin(2*pi/n)/2))]);break}
  case "complex":set("z = a + bi",[metric("|z|",fmt(Math.hypot(a,b))),metric("Аргумент",fmt(Math.atan2(b,a)*180/pi)+"°")]);break;
  case "equation":set("ax + b = 0",[metric("Решение",a===0?(b===0?"Все x":"Нет"):fmt(-b/a)),metric("Проверка",a===0?"—":fmt(a*(-b/a)+b))]);break;
@@ -202,7 +205,8 @@ function compute(topic,v){
  "Угол между исходными сторонами a и b равен 60°.");
  break}
  case "polygon":{
- const trapezoid=/трапеци/.test(t),rhombus=/ромб/.test(t),square=/квадрат/.test(t)&&!/прямоугольник/.test(t);
+ const mixed=/прямоугольник ромб квадрат/.test(t),trapezoid=/трапеци/.test(t),rhombus=/ромб/.test(t),square=/квадрат/.test(t)&&!/прямоугольник/.test(t);
+ if(mixed){set("Сравнение площадей трёх фигур",[metric("Прямоугольник",fmt(a*b)),metric("Ромб (диагонали a,b)",fmt(a*b/2)),metric("Квадрат (сторона a)",fmt(a*a))]);break}
  const area=trapezoid?3*a*b/4:rhombus?a*b/2:square?a*a:a*b;
  set(trapezoid?"S = (a + a/2)h/2":rhombus?"S = d₁d₂/2":square?"S=a²":"S=a·b",
  [metric("Площадь",fmt(area)),metric("Параметр a",fmt(a)),metric("Параметр b",fmt(b))],
