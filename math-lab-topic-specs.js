@@ -4,6 +4,16 @@
 (function(){
 "use strict";
 const R=[
+["natural",/натуральные числа и нуль|положительные и отрицательные числа|целые числа|координатная прямая|координатная плоскость/,"Числовая ось и координаты","Как связаны знак, положение точки и расстояние до начала координат?"],
+["circleMeasure",/длина окружности/,"Длина окружности","Проверьте отношение длины окружности к диаметру."],
+["angle",/углы и их измерение/,"Измерение угла","Меняйте угол и сравнивайте его величину с прямым углом."],
+["applied",/решение прикладных задач|решение практических задач|математическое моделирование|повторение курса алгебры|повторение алгебры/,"Математическая модель задачи","Как изменение условия влияет на результат математической модели?"],
+["spatialCoord",/координаты в пространстве|расстояния и углы в пространстве/,"Координаты в 3D","Проверьте формулу пространственного расстояния."],
+["spaceAngles",/основы стереометрии|параллельные плоскости|перпендикулярные плоскости|угол между прямой и плоскостью/,"Прямые и плоскости 3D","Сравните наклон пространственных прямых и плоскостей."],
+["fractionOps",/алгебраические дроби|рациональные выражения/,"Рациональные выражения","Проверьте значения выражения в допустимой области."],
+["solid",/объём фигур|площади поверхностей тел вращения/,"Объёмное тело","Как меняется объём или площадь поверхности при изменении размеров?"],
+["derivative",/правила дифференцирования/,"Производная","Проверьте изменение наклона касательной."],
+
 ["numberOrder",/сравнение (натуральных|рациональных|десятичных)|сравнение чисел/,"Порядок чисел","Меняйте два числа и проверьте знак сравнения."],
 ["integerOps",/(сложение|вычитание|умножение|деление) рациональных|действия с натуральными|арифметические действия с десятичными|сложение и вычитание многочленов/,"Арифметическая операция","Меняйте числа и проверяйте результат соответствующего действия."],
 ["numberAbs",/модуль числа|противоположные числа/,"Модуль и противоположные числа","Покажите расстояние до нуля и найдите противоположное число."],
@@ -56,7 +66,10 @@ const R=[
 ];
 const special=new Set(["numberOrder","integerOps","numberAbs","interval","periodic","fractionOps","percent","mean","motion","power","polynomial","root","quadraticEq","complex","system","rationalFunction","graphPower","graphTransforms","log","exp","anglePair","parallel","triangleCongruence","triangleSimilarity","pythagorean","vector","transform","circleAngles","circle","areaTriangle","triangle","polygon","construction","spaceAngles","solid","permutations","probability","statistics","geomSeq","arithSeq","trigEquation","derivative","integral"]);
 function create(p,topic,course,index){
- const rule=R.find(r=>r[1].test(topic.toLowerCase()));
+ const exact=String(topic).toLowerCase();
+ const priority=["integral","derivative","trigEquation","trig","spaceAngles","solid","triangleSimilarity","triangleCongruence","pythagorean","vector","circleAngles","circle","areaTriangle","polygon","anglePair","parallel","transform","quadraticEq","inequality","interval","system","rationalFunction","graphPower","graphTransforms","exp","log","geomSeq","arithSeq","sequence","permutations","probability","statistics"];
+ const ordered=[...priority.map(x=>R.find(r=>r[0]===x)).filter(Boolean),...R.filter(r=>!priority.includes(r[0]))];
+ const rule=ordered.find(r=>r[1].test(exact));
  const mode=rule?.[0]||"overview",kind=mode==="overview"?"Базовая визуализация":"Тематический эксперимент";
  const stable=course+":"+index;
  const focus=rule?.[2]||"Математическая модель";
