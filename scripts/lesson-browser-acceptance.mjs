@@ -68,5 +68,50 @@ try{
    await context.close();
   }
  }
+
+ for(const width of [390,1366]){
+  const context=await browser.newContext({viewport:{width,height:850},acceptDownloads:true});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(BASE+'/math-lab.html',{waitUntil:'load'});
+  await page.locator('#topics .topic').first().waitFor({state:'visible'});
+  assert.match(await page.locator('#statTopics').innerText(),/342/,'Curriculum count not 342');
+  const families=await page.locator('#family option').count();
+  assert.equal(families,13,'Expected 12 visual models + all');
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+  assert.ok(overflow<=4,'Math Lab horizontal overflow at '+width+'px: '+overflow);
+  for(const grade of ['5','6','7','8','9','10','11']){
+    await page.locator('#grades button').filter({hasText:new RegExp('^'+grade+'
+console.log('Browser acceptance complete.');
+)}).click();
+    assert.ok(await page.locator('#topics .topic').count()>0,'No subjects for grade '+grade);
+    await page.locator('#topics .topic').first().click();
+    assert.ok((await page.locator('#model svg').count())===1,'No model for grade '+grade);
+  }
+  const kinds=['number','fractions','equations','functions','geometry','area','sequence','stats','trig','spatial','derivative','integral'];
+  await page.locator('#grades button').filter({hasText:/^Все$/}).click();
+  for(const kind of kinds){
+    await page.locator('#family').selectOption(kind);
+    assert.ok(await page.locator('#topics .topic').count()>0,'No topic mapped to '+kind);
+    await page.locator('#topics .topic').first().click();
+    const before=await page.locator('#formula').innerText();
+    const slider=page.locator('#params input[type=range]').first();
+    await slider.evaluate(el=>{el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}))});
+    assert.ok(await page.locator('#model svg').count()===1,'Model missing after '+kind+' slider change');
+    await page.locator('#capture').click();
+    assert.ok(await page.locator('#observations .observation').count()>=1,'Observation absent for '+kind);
+    console.log('PASS Math Lab model',kind,width+'px',before);
+  }
+  await page.locator('#hypothesis').fill('Тестовая гипотеза');
+  await page.locator('#conclusion').fill('Тестовый вывод');
+  await page.reload({waitUntil:'load'});
+  assert.equal(await page.locator('#hypothesis').inputValue(),'Тестовая гипотеза');
+  assert.equal(await page.locator('#conclusion').inputValue(),'Тестовый вывод');
+  const downloaded=page.waitForEvent('download');
+  await page.locator('#download').click();
+  assert.ok((await downloaded).suggestedFilename().endsWith('.txt'));
+  assert.equal(errors.length,0,'Math Lab runtime errors: '+errors.join('; '));
+  await context.close();
+ }
 }finally{await browser.close()}
 console.log('Browser acceptance complete.');
