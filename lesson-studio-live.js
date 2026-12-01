@@ -102,7 +102,7 @@ $("reflectReset").addEventListener("click",()=>{if(!confirm("Сбросить а
 document.querySelectorAll("[data-reflect]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.reflect;if(!["good","question","help"].includes(key))return;state.reflection[key]=Math.min(9999,(Number(state.reflection[key])||0)+1);drawReflection();save(true)}));
 $("reload").addEventListener("click",()=>{const d=studioDraft(),k=kspDraft();if(!Array.isArray(d?.parts)&&!Array.isArray(k?.phases)){toast("Сохранённый черновик Lesson Studio или КСП для этого урока не найден");return}if(!confirm("Заменить текущие этапы содержанием подготовленного урока? Сначала рекомендуется экспортировать сценарий."))return;state.parts=Array.isArray(d?.parts)?STAGES.map((_,i)=>String(d.parts[i]||"")):STAGES.map((_,i)=>kspText(k.phases[i]));state.goals=String(d?.goals||k?.fields?.objectives||state.goals);renderStage();save()});
 $("export").addEventListener("click",exportTxt);
-$("projection").addEventListener("click",()=>{const enabled=document.body.classList.toggle("projector");$("projection").textContent=enabled?"Обычный вид":"Режим проектора"});
+$("projection").addEventListener("click",()=>{const enabled=document.body.classList.toggle("projector");$("projection").textContent=enabled?"Обычный вид":"Режим проектора";window.dispatchEvent(new Event("resize"))});
 window.addEventListener("pagehide",()=>{if(interval!==null)clearInterval(interval)});
 renderStage();drawClock();
 })();
