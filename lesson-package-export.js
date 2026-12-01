@@ -18,25 +18,8 @@ function context(){
  return {key,index,plan,row,ref,ksp,journal,draft,live,research,topic:S(row.topic||"Без названия"),grade:S(plan.grade||""),subject:S(plan.subjectLabel||plan.subject||"")};
 }
 function engineId(topic){
- const t=S(topic).toLowerCase();
- const engine=window.MAcademyMath;
- if(engine?.topicIds.includes(topic))return topic;
- const aliases=[
- [/арифметическ.*прогресс|арифметикалық прогресс/,"progression"],
- [/квадратные корни|квадрат түбір/,"roots"],
- [/квадратные уравнения|квадрат теңдеу/,"quadratic"],
- [/рационал/,"rational"],[/процент|пайыз/,"percent"],
- [/линейн.*функц|сызықтық функция/,"linear"],
- [/тригонометрич.*уравнен|тригонометриялық теңдеу/,"trig"],
- [/обыкновенные дроби|жай бөлшек/,"fractions"],
- [/пропорци|пропорция/,"proportion"],
- [/свойства степеней|дәрежелердің қасиеттері/,"powers"],
- [/теорема пифагора|пифагор теоремасы/,"pythagoras"],
- [/геометрическая прогрессия|геометриялық прогрессия/,"geometric"],
- [/производная функции|туынды/,"derivative"],
- [/логарифм числа|логарифм/,"logarithm"]
- ];
- const match=aliases.find(([re])=>re.test(t));return match&&engine?.topicIds.includes(match[1])?match[1]:null;
+ const matcher=window.MAcademyTopicMatch;
+ return matcher?.match(topic,window.MAcademyMath?.topicIds||[])||null;
 }
 const title=(str)=>({type:"title",text:str}),head=str=>({type:"heading",text:str}),para=str=>({type:"paragraph",text:str});
 function packageKsp(c){
