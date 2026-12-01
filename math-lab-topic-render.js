@@ -8,6 +8,8 @@ interval:["Левая граница",-9,8,-2,1,"Правая граница",-8
 mean:["Число a",0,20,6,1,"Число b",0,20,10,1],set:["Размер A",1,10,5,1,"Начало B",1,10,3,1],motion:["Скорость",1,20,6,1,"Время",1,10,4,1],
 power:["Основание",-4,4,2,1,"Показатель",1,7,3,1],polynomial:["Коэффициент a",-5,5,2,1,"Число b",-5,5,3,1],root:["Подкоренное число",0,100,16,1,"Индекс n",2,5,2,1],
 quadraticEq:["Коэффициент p",-6,6,-5,1,"Свободный член q",-9,9,6,1],complex:["Действительная часть",-8,8,3,1,"Мнимая часть",-8,8,4,1],
+limit:["Точка x₀",0,3,1,.05,"Сдвиг b",-4,4,0,.5],
+circlePolygon:["Число сторон n",3,12,6,1,"Радиус",1,7,4,.5],
 inequality:["Граница a",-8,8,-2,1,"Граница b",-8,8,4,1],equation:["Коэффициент a",-5,5,2,1,"Слагаемое b",-10,10,4,1],system:["b₁",-8,8,2,1,"b₂",-8,8,6,1],
 rationalFunction:["Числитель k",-5,5,2,1,"Вертикальный сдвиг",-4,4,0,1],graphPower:["Коэффициент a",-3,3,1,.5,"Смещение b",-7,7,-3,.5],
 graphTransforms:["Сдвиг по x",-5,5,2,.5,"Сдвиг по y",-6,6,1,.5],log:["Множитель a",.5,3,1,.25,"Вертикальный сдвиг",-5,5,0,.5],
@@ -36,7 +38,16 @@ const dot=(x,y,c="#2563eb")=>'<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+c+'"/>
 const poly=(p,fill="#dce6ff")=>'<polygon points="'+p.map(v=>v.join(",")).join(" ")+'" fill="'+fill+'" stroke="#315dd1" stroke-width="3"/>';
 function picture(mode,a,b,t,base){
  let svg=null;
- if(["interval","inequality"].includes(mode)){
+ if(mode==="circlePolygon"){
+ const n=Math.max(3,Math.round(a)),r=35+25*b;
+ const pts=Array.from({length:n},(_,i)=>[370+r*Math.cos(2*pi*i/n-pi/2),205+r*Math.sin(2*pi*i/n-pi/2)]);
+ svg='<circle cx="370" cy="205" r="'+r+'" stroke="#8e9fbd" fill="none" stroke-width="2"/>'+poly(pts,"#d6e8ff");
+ }else if(mode==="limit"){
+ const x0=a,f=x=>(x*x-1)/(x-1)+b;
+ svg=coordinatePlot(x=>Math.abs(x-1)<.001?NaN:f(x));
+ svg+='<circle cx="'+(380+39)+'" cy="'+(210-(2+b)*21)+'" r="7" fill="white" stroke="#df783a" stroke-width="3"/>';
+ svg+=dot(380+x0*39,210-(x0+1+b)*21);
+ }else if(["interval","inequality"].includes(mode)){
  const l=Math.min(a,b),r=Math.max(a,b),X=v=>380+v*31;
  svg=line(65,200,695,200,"#788cad",2)+line(X(l),200,X(r),200,"#7656e2",7);
  for(let n=-9;n<=9;n+=3)svg+=label(X(n)-9,233,n);
@@ -97,6 +108,12 @@ function picture(mode,a,b,t,base){
  const values=Array.from({length:7},(_,i)=>mode==="geomSeq"?a*b**i:a+i*b);const max=Math.max(...values),min=Math.min(...values),range=Math.max(1,max-min);
  svg=line(60,350,710,350);
  values.forEach((n,i)=>{const x=95+i*88,y=325-250*(n-min)/range;svg+=line(x,350,x,y,"#bdc7e6")+dot(x,y)+label(x-10,y-13,fmt(n))});
+ }else if(mode==="periodic"){
+ svg='<rect x="150" y="145" width="460" height="115" rx="14" stroke="#b3c5ef" stroke-width="2" fill="#eaf0ff"/>'+label(180,217,"Период = "+Math.abs(Math.round(a))+"; 0,("+Math.abs(Math.round(a))+")", "#244baf");
+ }else if(mode==="trigEquation"){
+ const threshold=Math.max(-1,Math.min(1,a)),angle=Math.asin(threshold),x=365+125*Math.sqrt(Math.max(0,1-threshold*threshold)),y=200-125*threshold;
+ svg='<circle cx="365" cy="200" r="125" stroke="#7196c9" stroke-width="3" fill="#e5f0ff"/>'+line(230,y,505,y,"#e78043",3)+line(240,200,490,200)+line(365,62,365,338)+dot(x,y,"#e78043");
+ svg+=label(530,160,"sin x = "+fmt(threshold));
  }else if(mode==="complex"){
  svg=line(60,210,700,210)+line(365,20,365,380)+line(365,210,365+a*35,210-b*32,"#e77e42",4)+dot(365+a*35,210-b*32);
  }else if(mode==="statistics"||mode==="mean"||mode==="probability"||mode==="permutations"){
@@ -131,15 +148,32 @@ function compute(topic,v){
  case "numberAbs":set("|a| = "+fmt(Math.abs(a)),[metric("Противоположное −a",fmt(-a)),metric("|a − b|",fmt(Math.abs(a-b)))]);break;
  case "interval":case "inequality":set(fmt(Math.min(a,b))+" ≤ x ≤ "+fmt(Math.max(a,b)),[metric("Левая граница",fmt(Math.min(a,b))),metric("Правая граница",fmt(Math.max(a,b)))],"Границы включены в модель; для строгих неравенств используются пустые точки.");break;
  case "periodic":{const n=Math.abs(Math.round(a))%100,d=n>=10?99:9;set("0,("+n+") = "+n+"/"+d,[metric("Период",n),metric("Значение",fmt(n/d))],"Периодически повторяется весь указанный блок цифр.");break}
- case "fractionOps":{const den=Math.max(1,Math.round(b)),num=Math.round(a);set("a/b = "+num+"/"+den,[metric("Доля",fmt(num/den)),metric("Проценты",fmt(100*num/den)+"%")]);break}
- case "percent":set(fmt(a)+"% от "+fmt(b)+" = "+fmt(a*b/100),[metric("Доля",fmt(a/100)),metric("Остаток",fmt(b-a*b/100))]);break;
+ case "fractionOps":{
+ const den=Math.max(1,Math.round(b)),num=Math.round(a),sum=(num+1)/den,diff=(num-1)/den,mult=num/(2*den),div=2*num/den;
+ const op=/сложени/.test(t)?"sum":/вычитани/.test(t)?"difference":/умножени/.test(t)?"product":/делени/.test(t)?"quotient":"fraction";
+ const result=op==="sum"?sum:op==="difference"?diff:op==="product"?mult:op==="quotient"?div:num/den;
+ set(op==="sum"?"a/b + 1/b = (a+1)/b":op==="difference"?"a/b − 1/b = (a−1)/b":op==="product"?"a/b × 1/2 = a/(2b)":op==="quotient"?"a/b ÷ 1/2 = 2a/b":"a/b = "+num+"/"+den,
+ [metric("Значение",fmt(result)),metric("Проценты",fmt(100*result)+"%")],"Для операции используется фиксированная вторая дробь 1/b или 1/2.");
+ break}
+ case "percent":{
+ const inverse=/нахождение числа по проценту/.test(t);
+ set(inverse?"Целое = часть / (p/100)":fmt(a)+"% от "+fmt(b)+" = "+fmt(a*b/100),
+ [metric(inverse?"Исходное целое":"Часть",inverse?(a===0?"Не определено":fmt(100*b/a)):fmt(a*b/100)),metric("Процент",fmt(a)+"%")],
+ inverse&&a===0?"По нулевому проценту восстановить целое нельзя.":"");
+ break}
  case "mean":case "statistics":set("x̄ = (a + b)/2",[metric("Среднее",fmt((a+b)/2)),metric("Разброс",fmt(Math.abs(a-b)))]);break;
  case "set":{const A=Array.from({length:Math.round(a)},(_,i)=>i+1),B=[Math.round(b),Math.round(b)+1,Math.round(b)+2],common=A.filter(x=>B.includes(x));set("A ∩ B = {"+common.join(", ")+"}",[metric("|A|",A.length),metric("|B|",B.length),metric("|A ∩ B|",common.length)]);break}
  case "motion":case "applied":set("s = v·t",[metric("Расстояние s",fmt(a*b)),metric("Скорость v",fmt(a)),metric("Время t",fmt(b))]);break;
  case "power":set(fmt(a)+"^"+Math.round(b)+" = "+fmt(a**Math.round(b)),[metric("Основание",fmt(a)),metric("Показатель",Math.round(b))]);break;
- case "polynomial":{const val=(a+b)**2;set("(a+b)² = a²+2ab+b²",[metric("Левая часть",fmt(val)),metric("Правая часть",fmt(a*a+2*a*b+b*b))],"Это пример преобразования многочлена; для методов Горнера и Безу требуется отдельная задача с многочленом.");break}
+ case "polynomial":{
+ if(/горнера|безу/.test(t)){
+  const rem=1+a+b;set("P(x)=x²+ax+b; P(1)="+fmt(rem),[metric("Остаток при делении на x−1",fmt(rem)),metric("Коэффициент x",fmt(a)),metric("b",fmt(b))],"По теореме Безу остаток от деления P(x) на x−1 равен P(1).");
+ }else{const val=(a+b)**2;set("(a+b)² = a²+2ab+b²",[metric("Левая часть",fmt(val)),metric("Правая часть",fmt(a*a+2*a*b+b*b))]);}
+ break}
  case "root":set("ⁿ√a = a^(1/n)",[metric("Корень",fmt(a**(1/Math.round(b)))),metric("Проверка",fmt((a**(1/Math.round(b)))**Math.round(b)))]);break;
  case "quadraticEq":{const D=a*a-4*b,k=D>=0?Math.sqrt(D):NaN;set("x² + px + q = 0",[metric("D = p²−4q",fmt(D)),metric("x₁",D<0?"Нет действит.":fmt((-a+k)/2)),metric("x₂",D<0?"Нет действит.":fmt((-a-k)/2))]);break}
+ case "limit":{const fx=x=>x+1+b;set("lim x→1 (x²−1)/(x−1) + b = 2+b",[metric("x₀",fmt(a)),metric("f(x₀)",fmt(fx(a))),metric("Предел при x→1",fmt(2+b))],"В x=1 исходное дробное выражение не определено, хотя предел существует.");break}
+ case "circlePolygon":{const n=Math.round(a),r=b;set("P = 2nr sin(π/n)",[metric("Число сторон",n),metric("Периметр",fmt(2*n*r*Math.sin(pi/n))),metric("Площадь",fmt(n*r*r*Math.sin(2*pi/n)/2))]);break}
  case "complex":set("z = a + bi",[metric("|z|",fmt(Math.hypot(a,b))),metric("Аргумент",fmt(Math.atan2(b,a)*180/pi)+"°")]);break;
  case "equation":set("ax + b = 0",[metric("Решение",a===0?(b===0?"Все x":"Нет"):fmt(-b/a)),metric("Проверка",a===0?"—":fmt(a*(-b/a)+b))]);break;
  case "system":{const x=(b-a)/2,y=x+a;set("y=x+a; y=−x+b",[metric("x",fmt(x)),metric("y",fmt(y))]);break}
@@ -160,7 +194,13 @@ function compute(topic,v){
  case "circle":set("L=2πr; S=πr²",[metric("Длина",fmt(2*pi*a)),metric("Площадь",fmt(pi*a*a)),metric("Сектор",fmt(pi*a*a*b/360))]);break;
  case "circleMeasure":set("L / (2r) = π",[metric("Радиус",fmt(a)),metric("Длина",fmt(2*pi*a)),metric("Отношение",fmt(pi))]);break;
  case "areaTriangle":{const trap=/трапеци/.test(t),par=/параллелограмм|прямоугольник/.test(t);set(trap?"S=(a+a/2)h/2":par?"S=ah":"S=ah/2",[metric("Площадь",fmt(trap?3*a*b/4:par?a*b:a*b/2)),metric("Основание",fmt(a))],"Для трапеции верхнее основание принято равным a/2, h=b.");break}
- case "triangle":set("S = ab·sin60°/2",[metric("Площадь",fmt(a*b*Math.sin(pi/3)/2)),metric("Третья сторона",fmt(Math.sqrt(a*a+b*b-a*b)))]);break;
+ case "triangle":{
+ const c=Math.sqrt(a*a+b*b-a*b),sin60=Math.sin(pi/3),A=Math.asin(Math.min(1,a*sin60/c)),B=Math.asin(Math.min(1,b*sin60/c));
+ const cosines=/косинусов/.test(t),sines=/синусов/.test(t),triangleIneq=/неравенство треугольника/.test(t);
+ set(cosines?"c²=a²+b²−2ab cos60°":sines?"a/sinA=b/sinB=c/sin60°":triangleIneq?"|a−b| < c < a+b":"S=ab sin60°/2",
+ [metric("Третья сторона c",fmt(c)),metric(sines?"a/sinA":triangleIneq?"|a−b|":"Площадь",fmt(sines?a/Math.sin(A):triangleIneq?Math.abs(a-b):a*b*sin60/2))],
+ "Угол между исходными сторонами a и b равен 60°.");
+ break}
  case "polygon":{
  const trapezoid=/трапеци/.test(t),rhombus=/ромб/.test(t),square=/квадрат/.test(t)&&!/прямоугольник/.test(t);
  const area=trapezoid?3*a*b/4:rhombus?a*b/2:square?a*a:a*b;
@@ -180,7 +220,11 @@ function compute(topic,v){
  frustum?"Для модели усечённого тела верхний радиус или сторона основания равны половине нижних.":surfaceTopic?"При вычислении площади поверхности учитываются все основания и боковые грани.":"Схематический рисунок: для разных тел используются соответствующие геометрические формулы.");
  break}
  case "permutations":{const n=Math.round(a),k=Math.min(n,Math.round(b)),fact=n=>n<=1?1:n*fact(n-1);set("C(n,k) = n!/[k!(n−k)!]",[metric("n!",fmt(fact(n))),metric("Сочетания",fmt(fact(n)/(fact(k)*fact(n-k))))]);break}
- case "probability":{const n=Math.max(1,Math.round(b)),k=Math.min(n,Math.round(a));set("P(A) = m/n",[metric("Благоприятных",k),metric("Всего",n),metric("Вероятность",fmt(k/n))]);break}
+ case "probability":{
+ const geometric=/геометрическая вероятность/.test(t),n=Math.max(1,Math.round(b)),k=Math.min(n,Math.round(a));
+ if(geometric){set("P = S_круга / S_квадрата = π/4",[metric("Радиус модели",fmt(a)),metric("Вероятность",fmt(pi/4))],"Точка равномерно выбирается в квадрате со стороной 2r; событие — попадание в вписанный круг.");}
+ else set("P(A) = m/n",[metric("Благоприятных",k),metric("Всего",n),metric("Вероятность",fmt(k/n))]);
+ break}
  case "statistics":case "mean":set("Среднее = (a+b)/2",[metric("Среднее",fmt((a+b)/2)),metric("Размах",fmt(Math.abs(a-b)))]);break;
  case "geomSeq":{const n=6,sum=Math.abs(b-1)<1e-9?a*n:a*(1-b**n)/(1-b);set("bₙ = b₁qⁿ⁻¹",[metric("b₆",fmt(a*b**5)),metric("S₆",fmt(sum))]);break}
  case "arithSeq":case "sequence":{const n=6;set("aₙ=a₁+(n−1)d",[metric("a₆",fmt(a+5*b)),metric("S₆",fmt(n*(2*a+5*b)/2))]);break}
