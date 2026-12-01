@@ -17,7 +17,7 @@ function setup([grade,topic,subject],empty=false){
  };
  if(!empty){
   db['m-academy-ksp-v1']={[ref]:{fields:{topic,grade,objectives:'Цель теста'},phases:[{title:'Объяснение',minutes:10,teacher:'Текст учителя',student:'Решает'}]}};
-  db['m-academy-lesson-drafts-v1']={[grade,subject,'2026-2027',1].join('::'):{parts:['Первый этап']}};
+  db['m-academy-lesson-drafts-v1']={[ [grade,subject,'2026-2027',1].join('::') ]:{parts:['Первый этап']}};
   db['m-academy-custom-research-v1']={sample:{id:'sample',topic:'Тест исследования',question:'Что изменится?',hypothesis:'Проверяем',steps:['Эксперимент'],rubric:[{text:'Гипотеза',points:1}],teacherNotes:'SECRET_TEACHER_NOTES',context:{planKey:key,rowIndex:0}}};
  }
  const els=new Map(),downloads=[],get=id=>{
