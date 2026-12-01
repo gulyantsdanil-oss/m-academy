@@ -39,6 +39,31 @@ try{
     assert.equal(await page.locator('#topic').inputValue(),topic,'Research prefill incorrect');
     assert.equal(errors.length,0,grade+' research errors: '+errors.join('; '));
     console.log('PASS research context',grade);
+    await page.goto(BASE+'/ksp.html?plan='+encodeURIComponent(id)+'&row=0',{waitUntil:'load'});
+    await page.locator('#topic').waitFor({state:'visible'});
+    assert.equal(await page.locator('#topic').inputValue(),topic,'KSP context missing');
+    await page.locator('#objectives').fill('Проверочная цель урока');
+    await page.locator('#saveBtn').click();
+    const kspSaved=await page.evaluate(k=>{
+      const all=JSON.parse(localStorage.getItem('m-academy-ksp-v1')||'{}');
+      return all['ktp-row::'+encodeURIComponent(k)+'::0']||null;
+    },id);
+    assert.ok(kspSaved?.fields&&Array.isArray(kspSaved.phases),'KSP save missing '+grade);
+    console.log('PASS KSP editor',grade);
+    await page.goto(BASE+'/lesson-studio-live.html?plan='+encodeURIComponent(id)+'&row=0',{waitUntil:'load'});
+    await page.locator('#lessonTitle').waitFor({state:'visible'});
+    assert.equal(await page.locator('#lessonTitle').innerText(),topic,'Studio lesson context missing');
+    await page.locator('#stageEditor').fill('Тестовый этап урока');
+    await page.locator('#applyStage').click();
+    await page.locator('#save').click();
+    const saved=await page.evaluate(k=>{
+      const all=JSON.parse(localStorage.getItem('m-academy-live-studio-v1')||'{}');
+      return all['ktp-row::'+encodeURIComponent(k)+'::0']||null;
+    },id);
+    assert.ok(saved?.parts?.includes('Тестовый этап урока'),'Studio did not save stage '+grade);
+    assert.equal(errors.length,0,grade+' KSP/Studio errors: '+errors.join('; '));
+    console.log('PASS Lesson Studio',grade);
+
    }
    await context.close();
   }
