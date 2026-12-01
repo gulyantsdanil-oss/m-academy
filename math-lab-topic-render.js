@@ -52,6 +52,10 @@ function picture(mode,a,b,t,base){
  const k=32,A=[230,310],B=[230+a*k,310],C=[230,310-b*k];
  svg=poly([A,B,C])+line(A[0]+17,A[1],A[0]+17,A[1]-17)+line(A[0]+17,A[1]-17,A[0],A[1]-17);
  svg+=label(240+a*k/2,336,fmt(a))+label(193,310-b*k/2,fmt(b))+label(272+a*k/2,307-b*k/2,"c");
+ }else if(mode==="polygon"||mode==="areaTriangle"){
+ const trap=/трапеци/.test(t.toLowerCase()),rhombus=/ромб/.test(t.toLowerCase()),triangle=mode==="areaTriangle"&&!/параллелограмм|прямоугольник|трапеци/.test(t.toLowerCase());
+ const w=Math.min(340,60*a),h=Math.min(260,32*b),x=360,y=310;
+ svg=trap?poly([[x-w/2,y],[x+w/2,y],[x+w/4,y-h],[x-w/4,y-h]]):rhombus?poly([[x,y-h/2],[x+w/2,y],[x,y+h/2],[x-w/2,y]]):triangle?poly([[x-w/2,y],[x+w/2,y],[x,y-h]]):poly([[x-w/2,y],[x+w/2,y],[x+w/2-35,y-h],[x-w/2-35,y-h]]);
  }else if(mode==="triangleCongruence"||mode==="triangleSimilarity"){
  const k=mode==="triangleSimilarity"?b:1,len=mode==="triangleSimilarity"?a*43:a*43,high=mode==="triangleSimilarity"?a*25:b*39;
  const A=[[80,320],[80+len,320],[80+len*.5,320-high]];
@@ -76,7 +80,19 @@ function picture(mode,a,b,t,base){
  svg=line(60,210,700,210);for(let n=-10;n<=10;n+=2)svg+=line(370+n*29,205,370+n*29,215)+label(365+n*29,241,n);
  svg+=dot(370+a*29,210)+dot(370+b*29,210,"#e77942");
  }else if(mode==="solid"||mode==="spaceAngles"){
- svg=B.render("spatial",{a:Math.min(8,Math.abs(a)||3),b:Math.min(8,Math.abs(b)||3)},t).svg;
+ const sphere=/сфер|шар/.test(t.toLowerCase()),cone=/конус/.test(t.toLowerCase()),cylinder=/цилиндр/.test(t.toLowerCase()),pyramid=/пирамид/.test(t.toLowerCase());
+ const r=55+a*11,h=60+b*19,x=365,y=315;
+ if(sphere){
+  svg='<circle cx="'+x+'" cy="210" r="'+r+'" fill="#deecff" stroke="#315fd1" stroke-width="3"/><ellipse cx="'+x+'" cy="210" rx="'+r+'" ry="'+(r*.25)+'" fill="none" stroke="#7c9ed0" stroke-width="2"/>'+line(x,210,x+r,210,"#e5814a",3);
+ }else if(cone){
+  svg='<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*.27)+'" fill="#bed5fa" stroke="#315fd1" stroke-width="2"/>'+poly([[x,y-h],[x-r,y],[x+r,y]],"#dce9ff");
+ }else if(cylinder){
+  svg='<rect x="'+(x-r)+'" y="'+(y-h)+'" width="'+(2*r)+'" height="'+h+'" fill="#dce9ff" stroke="#315fd1" stroke-width="2"/><ellipse cx="'+x+'" cy="'+(y-h)+'" rx="'+r+'" ry="'+r*.27+'" fill="#a6cafa" stroke="#315fd1" stroke-width="2"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+r*.27+'" fill="none" stroke="#315fd1" stroke-width="2"/>';
+ }else if(pyramid){
+  svg=poly([[x-r,y],[x,y+35],[x+r,y],[x,y-35]],"#c7ddff")+poly([[x,y-h],[x-r,y],[x,y+35]],"#deeaff")+poly([[x,y-h],[x,y+35],[x+r,y]],"#afcdf6");
+ }else{
+  svg=poly([[x-r,y],[x,y+35],[x+r,y],[x,y-35]],"#c7ddff")+poly([[x-r,y-h],[x+r,y-h],[x+r,y],[x-r,y]],"#deeaff")+poly([[x,y+35-h],[x+r,y-h],[x+r,y],[x,y+35]],"#b4d2f8");
+ }
  }else if(mode==="geomSeq"||mode==="arithSeq"){
  const values=Array.from({length:7},(_,i)=>mode==="geomSeq"?a*b**i:a+i*b);const max=Math.max(...values),min=Math.min(...values),range=Math.max(1,max-min);
  svg=line(60,350,710,350);
@@ -143,13 +159,26 @@ function compute(topic,v){
  case "circleAngles":set("Вписанный угол = центральный / 2",[metric("Центральный",fmt(a)+"°"),metric("Вписанный",fmt(a/2)+"°")]);break;
  case "circle":set("L=2πr; S=πr²",[metric("Длина",fmt(2*pi*a)),metric("Площадь",fmt(pi*a*a)),metric("Сектор",fmt(pi*a*a*b/360))]);break;
  case "circleMeasure":set("L / (2r) = π",[metric("Радиус",fmt(a)),metric("Длина",fmt(2*pi*a)),metric("Отношение",fmt(pi))]);break;
- case "areaTriangle":{const trap=/трапеци/.test(t),par=/параллелограмм|прямоугольник/.test(t);set(trap?"S=(a+b)h/2":par?"S=ah":"S=ah/2",[metric("Площадь",fmt(trap?(a+b)*b/2:par?a*b:a*b/2)),metric("Основание",fmt(a))]);break}
+ case "areaTriangle":{const trap=/трапеци/.test(t),par=/параллелограмм|прямоугольник/.test(t);set(trap?"S=(a+a/2)h/2":par?"S=ah":"S=ah/2",[metric("Площадь",fmt(trap?3*a*b/4:par?a*b:a*b/2)),metric("Основание",fmt(a))],"Для трапеции верхнее основание принято равным a/2, h=b.");break}
  case "triangle":set("S = ab·sin60°/2",[metric("Площадь",fmt(a*b*Math.sin(pi/3)/2)),metric("Третья сторона",fmt(Math.sqrt(a*a+b*b-a*b)))]);break;
- case "polygon":set("S = a·b",[metric("Площадь",fmt(a*b)),metric("Периметр прямоугольника",fmt(2*(a+b)))]);break;
+ case "polygon":{
+ const trapezoid=/трапеци/.test(t),rhombus=/ромб/.test(t),square=/квадрат/.test(t)&&!/прямоугольник/.test(t);
+ const area=trapezoid?3*a*b/4:rhombus?a*b/2:square?a*a:a*b;
+ set(trapezoid?"S = (a + a/2)h/2":rhombus?"S = d₁d₂/2":square?"S=a²":"S=a·b",
+ [metric("Площадь",fmt(area)),metric("Параметр a",fmt(a)),metric("Параметр b",fmt(b))],
+ trapezoid?"Верхнее основание модели принято равным a/2.":rhombus?"a и b — диагонали ромба.":square?"В модели квадрат имеет сторону a.":"Модель параллелограмма или прямоугольника с основанием a и высотой b.");
+ break}
  case "construction":set("A = (a; b)",[metric("OA",fmt(Math.hypot(a,b))),metric("x",fmt(a)),metric("y",fmt(b))]);break;
  case "spaceAngles":set("Угол между прямыми",[metric("Угол",fmt(a)+"°"),metric("Длина ребра",fmt(b))],"Объёмная иллюстрация схематична: размеры и углы пространственных объектов зависят от проекции.");break;
  case "spatialCoord":set("d = √(Δx²+Δy²+Δz²)",[metric("Δz (фиксировано)",3),metric("Расстояние",fmt(Math.hypot(a,b,3)))]);break;
- case "solid":{const sphere=/сфер|шар/.test(t),cone=/конус/.test(t),cylinder=/цилиндр/.test(t),pyramid=/пирамид/.test(t);const V=sphere?4*pi*a**3/3:cone||pyramid?pi*a*a*b/3:cylinder?pi*a*a*b:a*a*b;set(sphere?"V=4πr³/3":cone?"V=πr²h/3":cylinder?"V=πr²h":pyramid?"V=Sh/3":"V=Sh",[metric("Объём модели",fmt(V)),metric("Высота",sphere?"—":fmt(b))],"Для пирамиды показана условная модель с круглым основанием, числовая формула подходит конусу. Площадь основания пирамиды рассматривается отдельно.");break}
+ case "solid":{
+ const sphere=/сфер|шар/.test(t),cone=/конус/.test(t),cylinder=/цилиндр/.test(t),pyramid=/пирамид/.test(t),frustum=/усеч[её]н/.test(t);
+ const V=sphere?4*pi*a**3/3:cone?frustum?7*pi*a*a*b/12:pi*a*a*b/3:pyramid?frustum?7*a*a*b/12:a*a*b/3:cylinder?pi*a*a*b:a*a*b;
+ const surface=sphere?4*pi*a*a:cone?pi*a*(a+Math.hypot(a,b)):cylinder?2*pi*a*(a+b):pyramid?a*a+2*a*Math.hypot(a/2,b):2*a*a+4*a*b;
+ const surfaceTopic=/площад|поверхност/.test(t);
+ set(sphere?"Сфера r: V=4πr³/3":cone?frustum?"Усечённый конус: V=πh(R²+Rr+r²)/3": "Конус: V=πr²h/3":pyramid?frustum?"Усечённая пирамида: V=h(S₁+√(S₁S₂)+S₂)/3":"Пирамида: V=Sh/3":cylinder?"Цилиндр: V=πr²h":"Призма: V=Sh",[metric("Объём",fmt(V)),metric("Полная поверхность",frustum?"Зависит от образующей":fmt(surface)),metric("Высота",sphere?"—":fmt(b))],
+ frustum?"Для модели усечённого тела верхний радиус или сторона основания равны половине нижних.":surfaceTopic?"При вычислении площади поверхности учитываются все основания и боковые грани.":"Схематический рисунок: для разных тел используются соответствующие геометрические формулы.");
+ break}
  case "permutations":{const n=Math.round(a),k=Math.min(n,Math.round(b)),fact=n=>n<=1?1:n*fact(n-1);set("C(n,k) = n!/[k!(n−k)!]",[metric("n!",fmt(fact(n))),metric("Сочетания",fmt(fact(n)/(fact(k)*fact(n-k))))]);break}
  case "probability":{const n=Math.max(1,Math.round(b)),k=Math.min(n,Math.round(a));set("P(A) = m/n",[metric("Благоприятных",k),metric("Всего",n),metric("Вероятность",fmt(k/n))]);break}
  case "statistics":case "mean":set("Среднее = (a+b)/2",[metric("Среднее",fmt((a+b)/2)),metric("Размах",fmt(Math.abs(a-b)))]);break;
