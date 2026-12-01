@@ -1,0 +1,33 @@
+name: M-academy classroom acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/lesson-acceptance.mjs'
+      - 'lesson-package-export.js'
+      - 'docx-utils.js'
+      - 'math-engine.js'
+      - 'math-topic-match.js'
+      - '.github/workflows/lesson-acceptance.yml'
+  pull_request:
+    paths:
+      - 'scripts/lesson-acceptance.mjs'
+      - 'lesson-package-export.js'
+      - 'docx-utils.js'
+      - 'math-engine.js'
+      - 'math-topic-match.js'
+      - '.github/workflows/lesson-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  classroom-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test DOCX ZIP and lesson routes (synthetic local data)
+        run: node scripts/lesson-acceptance.mjs
