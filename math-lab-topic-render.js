@@ -142,7 +142,7 @@ function picture(mode,a,b,t,base){
  }else if(mode==="trigEquation"){
  const threshold=Math.max(-1,Math.min(1,a)),angle=Math.asin(threshold),x=365+125*Math.sqrt(Math.max(0,1-threshold*threshold)),y=200-125*threshold;
  svg='<circle cx="365" cy="200" r="125" stroke="#7196c9" stroke-width="3" fill="#e5f0ff"/>'+line(230,y,505,y,"#e78043",3)+line(240,200,490,200)+line(365,62,365,338)+dot(x,y,"#e78043");
- svg+=label(530,160,"sin x = "+fmt(threshold));
+ svg+=label(530,160,(/неравен/.test(t.toLowerCase())?"sin x > ":"sin x = ")+fmt(threshold));
  }else if(mode==="complex"){
  svg=line(60,210,700,210)+line(365,20,365,380)+line(365,210,365+a*35,210-b*32,"#e77e42",4)+dot(365+a*35,210-b*32);
  }else if(mode==="statistics"||mode==="mean"||mode==="probability"||mode==="permutations"){
@@ -292,7 +292,24 @@ function compute(topic,v){
  case "statistics":case "mean":set("Среднее = (a+b)/2",[metric("Среднее",fmt((a+b)/2)),metric("Размах",fmt(Math.abs(a-b)))]);break;
  case "geomSeq":{const n=6,sum=Math.abs(b-1)<1e-9?a*n:a*(1-b**n)/(1-b);set("bₙ = b₁qⁿ⁻¹",[metric("b₆",fmt(a*b**5)),metric("S₆",fmt(sum))]);break}
  case "arithSeq":case "sequence":{const n=6;set("aₙ=a₁+(n−1)d",[metric("a₆",fmt(a+5*b)),metric("S₆",fmt(n*(2*a+5*b)/2))]);break}
- case "trigEquation":{const theta=Math.asin(a)*180/pi;set(/неравен/.test(t)?"sin x > "+fmt(a):"sin x = "+fmt(a),[metric("Основной arcsin",fmt(theta)+"°"),metric("Второе решение",fmt(180-theta)+"°")],"Период решений: 360°; для строгих неравенств нужны интервалы, приведены лишь граничные углы.");break}
+ case "trigEquation":{
+ const theta=Math.asin(a)*180/pi;
+ if(/неравен/.test(t)){
+  const segments=[];
+  for(let k=-1;k<=1;k++){
+   const L=theta+360*k,R=180-theta+360*k,start=Math.max(0,L),end=Math.min(360,R);
+   if(end-start>1e-8)segments.push({start,end,left:start===0?"[":"(",right:")"});
+  }
+  const measure=segments.reduce((sum,v)=>sum+v.end-v.start,0);
+  const rows=segments.map((v,i)=>metric("Интервал "+(i+1),v.left+fmt(v.start)+"°; "+fmt(v.end)+"°"+v.right));
+  set("sin x > "+fmt(a)+" на 0° ≤ x < 360°",
+   [metric("Длина множества решений",fmt(measure)+"°"),...rows],
+   "Найдены открытые относительно корней интервалы. Граница 0° входит в решение, если sin 0° > "+fmt(a)+". Полный ответ периодичен с периодом 360°.");
+ }else{
+  set("sin x = "+fmt(a),[metric("Решение x₁",fmt((theta+360)%360)+"°"),metric("Решение x₂",fmt((180-theta+360)%360)+"°")],
+  "Решения показаны на периоде 0° ≤ x < 360°. К каждому углу можно прибавить 360°·k, k∈Z.");
+ }
+ break}
  case "trig":set("sin²α + cos²α = 1",[metric("sin",fmt(Math.sin(a*pi/180))),metric("cos",fmt(Math.cos(a*pi/180))),metric("tg",Math.abs(Math.cos(a*pi/180))<1e-9?"Не опред.":fmt(Math.tan(a*pi/180)))]);break;
  case "derivative":set("f(x)=bx²; f′(x)=2bx",[metric("f(x₀)",fmt(b*a*a)),metric("Наклон",fmt(2*b*a))]);break;
  case "integral":{const l=Math.min(a,b),r=Math.max(a,b);set("∫ₐᵇ (1+0.2x²)dx",[metric("a",fmt(l)),metric("b",fmt(r)),metric("Значение",fmt(r-l+(r**3-l**3)/15))]);break}
