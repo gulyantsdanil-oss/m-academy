@@ -33,7 +33,9 @@ function load(){
  }
  $("badge").textContent=selected.grade+" класс · "+selected.subjectLabel;
  $("topicTitle").textContent=selected.topic;
- $("modelTitle").textContent="Тематический эксперимент: "+selected.focus+(selected.profile?" · "+selected.profile.toUpperCase():"");
+ $("modelTitle").textContent="Раздел модели: "+selected.focus+(selected.profile?" · "+selected.profile.toUpperCase():"");
+ const scope=$("scopeNote");scope.classList.toggle("limited",!!selected.limited);
+ scope.textContent=selected.limited?"Иллюстрация частного случая. "+selected.reviewNote:"Интерактивная тематическая модель. Проверяйте отдельные выводы на разных параметрах и отличайте наблюдение от математического доказательства.";
  $("question").textContent=selected.question+" "+selected.challenge;
  $("taskLink").href="./tasks.html?"+new URLSearchParams({topic:selected.topic,grade:String(selected.grade),subject:selected.subject});
  $("researchLink").href="./research-builder.html?"+new URLSearchParams({topic:selected.topic,grade:String(selected.grade),subject:selected.subject});
@@ -55,7 +57,7 @@ function draw(){
  const numeric=result.metrics.find(([name,value])=>Number.isFinite(Number(String(value).replace(",", "."))));
  window.__mathLabQuickAnswer=numeric?Number(String(numeric[1]).replace(",", ".")):null;
  $("quickQuestion").textContent=numeric?"По теме «"+selected.topic+"» вычислите показатель «"+numeric[0]+"» при текущих параметрах. Ответ можно округлить до тысячных.": "По теме «"+selected.topic+"» объясните полученный результат через гипотезу и наблюдения.";
- $("quickAnswer").value="";$("quickFeedback").textContent=numeric?"Введите число и проверьте себя.":"Для этого вопроса требуется письменное объяснение.";
+ $("quickAnswer").value="";$("quickFeedback").textContent=numeric?"Введите число и проверьте себя."+(selected.limited?" Это проверка частного примера, а не всей темы.":""):"Для этого вопроса требуется письменное объяснение.";
  $("model").innerHTML=result.svg;
  $("formula").textContent=result.formula;
  $("metrics").replaceChildren();
@@ -79,7 +81,7 @@ function renderCatalog(){
  for(const item of list){
   const b=document.createElement("button");b.type="button";b.className="topic"+(item.course===selected.course&&item.row===selected.row?" selected":"");
   const strong=document.createElement("strong"),meta=document.createElement("small");strong.textContent=item.topic;
-  meta.textContent=item.grade+" кл. · "+item.subjectLabel+" · "+item.focus;b.append(strong,meta);
+  meta.textContent=item.grade+" кл. · "+item.subjectLabel+" · "+item.focus+(item.limited?" · Частный пример":"");b.append(strong,meta);
   b.addEventListener("click",()=>{selected=item;load();renderCatalog();window.scrollTo({top:0,behavior:"smooth"})});
   $("topics").append(b)
  }
@@ -110,7 +112,7 @@ $("capture").addEventListener("click",()=>{
 $("clear").addEventListener("click",()=>{if(!confirm("Очистить наблюдения этой темы?"))return;const entry=records[key()]||{};entry.observations=[];records[key()]=entry;save();renderObservations()});
 $("reset").addEventListener("click",()=>{const d=advanced.parameters(selected);values={a:d[4],b:d[9]};save();load()});
 $("download").addEventListener("click",()=>{
- const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Тематическая модель: "+selected.focus,"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","","Исследовательский вопрос: "+selected.question,"Эксперимент: "+selected.challenge,"","Математическая иллюстрация не заменяет строгое доказательство."].join("\r\n");
+ const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Тематическая модель: "+selected.focus,"Статус: "+selected.kind,"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","","Исследовательский вопрос: "+selected.question,"Методическое ограничение: "+(selected.reviewNote||"Модель иллюстрирует свойства, но не заменяет доказательство."),"Эксперимент: "+selected.challenge,"","Математическая иллюстрация не заменяет строгое доказательство."].join("\r\n");
  const blob=new Blob(["\uFEFF"+report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="M-academy-Math-Lab-"+selected.grade+".txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
 });
 markGrades();load();renderCatalog();
