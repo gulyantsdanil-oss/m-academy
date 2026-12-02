@@ -20,7 +20,7 @@ rationalFunction:["Числитель k",-5,5,2,1,"Вертикальный сд
 graphTransforms:["Сдвиг по x",-5,5,2,.5,"Сдвиг по y",-6,6,1,.5],log:["Множитель a",.5,3,1,.25,"Вертикальный сдвиг",-5,5,0,.5],
 exp:["Основание",.5,4,2,.25,"Сдвиг",-4,4,0,.5],
 anglePair:["Угол α",10,170,60,5,"Угол β",10,170,120,5],angle:["Угол, °",10,170,60,5,"Длина луча",1,5,3,.5],parallel:["Угол, °",15,165,60,5,"Сдвиг",-.5,.5,0,.1],
-triangleCongruence:["Сторона a",1,8,4,.5,"Сторона b",1,8,3,.5],triangleSimilarity:["Сторона",1,7,3,.5,"Коэффициент k",.5,2.5,1.5,.25],
+triangleCongruence:["Сторона a",1,8,4,.5,"Сторона b / угол B",1,8,3,.5],triangleSimilarity:["Сторона",1,7,3,.5,"Коэффициент k",.5,2.5,1.5,.25],
 pythagorean:["Катет a",1,9,3,.5,"Катет b",1,9,4,.5],vector:["x-компонента",-8,8,3,1,"y-компонента",-8,8,4,1],
 transform:["Угол поворота, °",-180,180,90,15,"Масштаб / сдвиг",.5,3,1.5,.25],
 circleAngles:["Центральный угол",20,320,100,10,"Радиус",1,7,4,.5],circle:["Радиус",1,9,4,.5,"Угол сектора",30,360,90,15],circleMeasure:["Радиус",1,9,3,.5,"Масштаб",1,4,2,.5],
@@ -39,6 +39,8 @@ function parameters(topic){
  const d=(P[topic.mode]||B.families[B.pick(topic.topic,topic.subject)].slice(1)).slice();
  if(topic.grade===5&&["natural","numberOrder","integerOps"].includes(topic.mode)){d[1]=0;d[2]=10;d[3]=2;d[6]=0;d[7]=10;d[8]=5;}
  if(topic.grade===8&&topic.subject==="algebra"&&topic.mode==="root"){d[5]="Показатель корня (n=2)";d[6]=2;d[7]=2;d[8]=2;d[9]=1;}
+ if(topic.mode==="triangleCongruence"&&/второй признак/.test(topic.topic.toLowerCase())){d[5]="Второй угол B, °";d[6]=25;d[7]=95;d[8]=65;d[9]=5;}
+ if(topic.mode==="triangleCongruence"&&!/второй признак/.test(topic.topic.toLowerCase()))d[5]="Сторона b";
  return d;
 }
 function metric(k,v){return [k,String(v)]}
@@ -88,9 +90,13 @@ function picture(mode,a,b,t,base){
  const w=Math.min(340,60*a),h=Math.min(260,32*b),x=360,y=310;
  svg=trap?poly([[x-w/2,y],[x+w/2,y],[x+w/4,y-h],[x-w/4,y-h]]):rhombus?poly([[x,y-h/2],[x+w/2,y],[x,y+h/2],[x-w/2,y]]):triangle?poly([[x-w/2,y],[x+w/2,y],[x,y-h]]):poly([[x-w/2,y],[x+w/2,y],[x+w/2-35,y-h],[x-w/2-35,y-h]]);
  }else if(mode==="triangleCongruence"||mode==="triangleSimilarity"){
- const k=mode==="triangleSimilarity"?b:1,len=mode==="triangleSimilarity"?a*43:a*43,high=mode==="triangleSimilarity"?a*25:b*39;
- const A=[[80,320],[80+len,320],[80+len*.5,320-high]];
- const B=[[430,320],[430+len*k,320],[430+len*k*.5,320-high*k]];
+ const low=t.toLowerCase(),second=mode==="triangleCongruence"&&/второй признак/.test(low),third=mode==="triangleCongruence"&&/третий признак/.test(low),k=mode==="triangleSimilarity"?b:1;
+ let sx=a*31,xx=0,yy=0;
+ if(second){const A=45*pi/180,B=b*pi/180,C=pi-A-B;const dist=sx*Math.sin(B)/Math.sin(C);xx=dist*Math.cos(A);yy=dist*Math.sin(A);}
+ else if(third){xx=0;yy=b*31;}
+ else{xx=(mode==="triangleSimilarity"?a*21:b*31)*Math.cos(pi/3);yy=(mode==="triangleSimilarity"?a*21:b*31)*Math.sin(pi/3);}
+ const A=[[100,320],[100+sx,320],[100+xx,320-yy]];
+ const B=[[420,320],[420+sx*k,320],[420+xx*k,320-yy*k]];
  svg=poly(A)+poly(B,"#ffe8dd")+label(115,370,"ABC")+label(455,370,"A′B′C′");
  }else if(mode==="vector"||mode==="spatialCoord"){
  svg=line(70,310,700,310)+line(310,35,310,385);svg+=line(310,310,310+a*34,310-b*34,"#e17a47",4)+dot(310+a*34,310-b*34);
@@ -230,7 +236,14 @@ function compute(topic,v){
  case "function":set("y = ax + b",[metric("f(0)",fmt(b)),metric("f(1)",fmt(a+b))]);break;
  case "anglePair":case "angle":set("α + (180°−α) = 180°",[metric("Угол α",fmt(a)+"°"),metric("Смежный",fmt(180-a)+"°")]);break;
  case "parallel":set("Соответствующие углы равны",[metric("α",fmt(a)+"°"),metric("Смежный",fmt(180-a)+"°")]);break;
- case "triangleCongruence":set("SAS: a, b, ∠C=60°",[metric("Сторона a",fmt(a)),metric("Сторона b",fmt(b)),metric("Площадь",fmt(a*b*Math.sin(pi/3)/2))]);break;
+ case "triangleCongruence":{
+ if(/второй признак/.test(t)){
+  const C=135-b;
+  set("ASA: сторона a и два прилежащих угла 45° и B",[metric("Угол A","45°"),metric("Угол B",fmt(b)+"°"),metric("Угол C",fmt(C)+"°")],"Две пары равных углов и сторона между ними определяют равные треугольники.");
+ }else if(/третий признак/.test(t)){
+  set("SSS: три попарно равные стороны",[metric("Сторона a",fmt(a)),metric("Сторона b",fmt(b)),metric("Сторона c",fmt(Math.hypot(a,b)))],"В демонстрации третий размер c выбран по теореме Пифагора для прямоугольного треугольника.");
+ }else set("SAS: две стороны и угол 60° между ними",[metric("Сторона a",fmt(a)),metric("Сторона b",fmt(b)),metric("Площадь",fmt(a*b*Math.sin(pi/3)/2))]);
+ break}
  case "triangleSimilarity":set("Соответствующие длины × k",[metric("Коэффициент",fmt(b)),metric("Площадь ×",fmt(b*b)),metric("Новая сторона",fmt(a*b))]);break;
  case "pythagorean":set("a² + b² = c²",[metric("a²+b²",fmt(a*a+b*b)),metric("c",fmt(Math.hypot(a,b)))]);break;
  case "vector":set("v = (a; b)",[metric("Длина",fmt(Math.hypot(a,b))),metric("Квадрат длины",fmt(a*a+b*b))]);break;
