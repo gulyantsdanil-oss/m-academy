@@ -13,7 +13,7 @@ const key=()=>selected.course+":"+selected.row;
 const format=n=>Number.isFinite(n)?Number(n.toFixed(3)).toLocaleString("ru-RU"):"—";
 function status(t){$("status").textContent=t}
 function save(){
- try{records[key()]={values:{...values},hypothesis:$("hypothesis").value.slice(0,1200),conclusion:$("conclusion").value.slice(0,1800),observations:(records[key()]?.observations||[]).slice(-25)};localStorage.setItem(STORE,JSON.stringify(records))}
+ try{records[key()]={values:{...values},hypothesis:$("hypothesis").value.slice(0,1200),conclusion:$("conclusion").value.slice(0,1800),learningObjective:$("learningObjective").value.slice(0,500),observations:(records[key()]?.observations||[]).slice(-25)};localStorage.setItem(STORE,JSON.stringify(records))}
  catch{status("Не удалось сохранить данные. Экспортируйте отчёт TXT.")}
 }
 function load(){
@@ -23,6 +23,7 @@ function load(){
  values.b=Math.min(d[8],Math.max(d[7],values.b));
  $("hypothesis").value=String(saved.hypothesis||"").slice(0,1200);
  $("conclusion").value=String(saved.conclusion||"").slice(0,1800);
+ $("learningObjective").value=String(saved.learningObjective||"").slice(0,500);
  const p=$("params");p.replaceChildren();
  for(const [index,k] of [[1,"a"],[6,"b"]]){
   const block=document.createElement("div");block.className="slider";const label=document.createElement("label"),name=document.createElement("span"),val=document.createElement("strong");
@@ -96,7 +97,7 @@ function markGrades(){
 for(const mode of [...new Set(all.map(t=>t.mode))].sort()){const sample=all.find(t=>t.mode===mode),op=document.createElement("option");op.value=mode;op.textContent=sample.focus;$("family").append(op)}
 $("statTopics").textContent=all.length+" тем каталога";
 for(const id of ["search","subject","family"])$(id).addEventListener("input",renderCatalog);
-for(const id of ["hypothesis","conclusion"])$(id).addEventListener("input",save);
+for(const id of ["hypothesis","conclusion","learningObjective"])$(id).addEventListener("input",save);
 $("quickCheck").addEventListener("click",()=>{
  const answer=window.__mathLabQuickAnswer;
  if(answer===null||!Number.isFinite(answer)){ $("quickFeedback").textContent="Сформулируйте математическое объяснение в поле «Вывод».";return }
@@ -112,7 +113,7 @@ $("capture").addEventListener("click",()=>{
 $("clear").addEventListener("click",()=>{if(!confirm("Очистить наблюдения этой темы?"))return;const entry=records[key()]||{};entry.observations=[];records[key()]=entry;save();renderObservations()});
 $("reset").addEventListener("click",()=>{const d=advanced.parameters(selected);values={a:d[4],b:d[9]};save();load()});
 $("download").addEventListener("click",()=>{
- const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Тематическая модель: "+selected.focus,"Статус: "+selected.kind,"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","","Исследовательский вопрос: "+selected.question,"Методическое ограничение: "+(selected.reviewNote||"Модель иллюстрирует свойства, но не заменяет доказательство."),"Эксперимент: "+selected.challenge,"","Математическая иллюстрация не заменяет строгое доказательство."].join("\r\n");
+ const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Тематическая модель: "+selected.focus,"Статус: "+selected.kind,"Цель обучения из КТП: "+(data.learningObjective||"Не указана учителем"),"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","","Исследовательский вопрос: "+selected.question,"Методическое ограничение: "+(selected.reviewNote||"Модель иллюстрирует свойства, но не заменяет доказательство."),"Эксперимент: "+selected.challenge,"","Математическая иллюстрация не заменяет строгое доказательство."].join("\r\n");
  const blob=new Blob(["\uFEFF"+report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="M-academy-Math-Lab-"+selected.grade+".txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
 });
 markGrades();load();renderCatalog();
