@@ -123,14 +123,14 @@ function picture(mode,a,b,t,base){
   if(mode==="translation")image=original.map(([X,Y])=>[X+a*scale,Y-b*scale]);
   else if(mode==="rotation"){
    const c=Math.cos(a*pi/180),si=Math.sin(a*pi/180);
-   image=original.map(([X,Y])=>[center[0]+(X-center[0])*c-(Y-center[1])*si,center[1]+(X-center[0])*si+(Y-center[1])*c]);
+   image=original.map(([X,Y])=>[center[0]+(X-center[0])*c+(Y-center[1])*si,center[1]-(X-center[0])*si+(Y-center[1])*c]);
   }else image=original.map(([X,Y])=>[center[0]+a*(X-center[0]),center[1]+a*(Y-center[1])]);
   svg=poly(original)+poly(image,"#ffe3d4")+dot(center[0],center[1],"#157f88")+label(center[0]+7,center[1]-7,"O");
  }
  }else if(mode==="transform"){
  const ang=a*Math.PI/180,c=Math.cos(ang),s=Math.sin(ang),scale=b,p=[[90,0],[0,-70],[-60,0]],center=[370,205];
  const old=p.map(([x,y])=>[center[0]+x,center[1]+y]);
- const fresh=p.map(([x,y])=>[center[0]+scale*(x*c-y*s),center[1]+scale*(x*s+y*c)]);
+ const fresh=p.map(([x,y])=>[center[0]+scale*(x*c+y*s),center[1]+scale*(-x*s+y*c)]);
  svg=poly(old)+poly(fresh,"#f9dece");
  }else if(mode==="circleAngles"||mode==="circle"||mode==="circleMeasure"){
  const r=120,A=[360,205],ang=a*Math.PI/180;
