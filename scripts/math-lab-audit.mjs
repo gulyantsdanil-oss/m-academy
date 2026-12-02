@@ -34,7 +34,7 @@ const sample=(topic,values)=>{
  const p=c.find(p=>p.topics.includes(topic)),course=c.indexOf(p),i=p.topics.indexOf(topic);
  return engines.render(registry.create(p,topic,course,i),values);
 };
-const numeric=(result,key)=>{const found=result.metrics.find(x=>x[0]===key);assert.ok(found,'Metric missing '+key);return Number(found[1])};
+const numeric=(result,key)=>{const found=result.metrics.find(x=>x[0]===key);assert.ok(found,'Metric missing '+key);return Number(String(found[1]).replace("°","").replace(",", "."))};
 const approx=(a,b,context)=>assert.ok(Math.abs(a-b)<.012,context+' expected '+b+' got '+a);
 approx(numeric(sample('Теорема Пифагора',{a:3,b:4}),'c'),5,'Pythagoras');
 approx(numeric(sample('Нахождение процента от числа',{a:25,b:80}),'Часть'),20,'Percent');
