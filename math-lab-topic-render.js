@@ -9,6 +9,11 @@ mean:["Число a",0,20,6,1,"Число b",0,20,10,1],set:["Размер A",1,
 power:["Основание",-4,4,2,1,"Показатель",1,7,3,1],polynomial:["Коэффициент a",-5,5,2,1,"Число b",-5,5,3,1],root:["Подкоренное число",0,100,16,1,"Индекс n",2,5,2,1],
 quadraticEq:["Коэффициент p",-6,6,-5,1,"Свободный член q",-9,9,6,1],complex:["Действительная часть",-8,8,3,1,"Мнимая часть",-8,8,4,1],
 limit:["Точка x₀",0,3,1,.05,"Сдвиг b",-4,4,0,.5],
+rounding:["Число",0,99,12.56,.01,"Разряд (0=целые; 1=десятые)",0,1,1,1],
+triangleAngles:["Первый угол A",20,110,55,5,"Второй угол B",20,110,65,5],
+logEquation:["Основание логарифма",1.5,5,2,.5,"Правая часть",0,4,3,.5],
+expEquation:["Основание",1.5,5,2,.5,"Правая часть",1,32,8,1],
+radicalEquation:["Правая часть",0,12,3,.5,"Сдвиг под корнем",-8,8,4,1],
 circlePolygon:["Число сторон n",3,12,6,1,"Радиус",1,7,4,.5],
 inequality:["Граница a",-8,8,-2,1,"Граница b",-8,8,4,1],equation:["Коэффициент a",-5,5,2,1,"Слагаемое b",-10,10,4,1],system:["b₁",-8,8,2,1,"b₂",-8,8,6,1],
 rationalFunction:["Числитель k",-5,5,2,1,"Вертикальный сдвиг",-4,4,0,1],graphPower:["Коэффициент a",-3,3,1,.5,"Смещение b",-7,7,-3,.5],
@@ -38,7 +43,16 @@ const dot=(x,y,c="#2563eb")=>'<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+c+'"/>
 const poly=(p,fill="#dce6ff")=>'<polygon points="'+p.map(v=>v.join(",")).join(" ")+'" fill="'+fill+'" stroke="#315dd1" stroke-width="3"/>';
 function picture(mode,a,b,t,base){
  let svg=null;
- if(mode==="circlePolygon"){
+ if(mode==="rounding"){
+ svg='<rect x="140" y="135" width="480" height="120" rx="12" fill="#edf2ff" stroke="#b5caef" stroke-width="3"/>'+label(185,208,"x = "+fmt(a), "#2455bd")+label(390,208,b===0?"До единиц":"До десятых", "#d67a38");
+ }else if(mode==="triangleAngles"){
+ const A=Math.min(a,120),B=Math.min(b,Math.max(20,170-A)),C=180-A-B;
+ const ax=230,ay=300,L=220,cx=ax+L*Math.cos(A*pi/180),cy=ay-L*Math.sin(A*pi/180);
+ svg=poly([[ax,ay],[ax+L,ay],[cx,cy]])+label(ax+12,ay-10,"A")+label(ax+L-30,ay-10,"B")+label(cx+7,cy-10,"C");
+ }else if(mode==="logEquation"||mode==="expEquation"||mode==="radicalEquation"){
+ const fun=mode==="logEquation"?x=>x>0?Math.log(x)/Math.log(a):NaN:mode==="expEquation"?x=>a**x:x=>x+b>=0?Math.sqrt(x+b):NaN;
+ svg=coordinatePlot(fun,()=>mode==="expEquation"?b:mode==="logEquation"?b:a);
+ }else if(mode==="circlePolygon"){
  const n=Math.max(3,Math.round(a)),r=35+25*b;
  const pts=Array.from({length:n},(_,i)=>[370+r*Math.cos(2*pi*i/n-pi/2),205+r*Math.sin(2*pi*i/n-pi/2)]);
  svg='<circle cx="370" cy="205" r="'+r+'" stroke="#8e9fbd" fill="none" stroke-width="2"/>'+poly(pts,"#d6e8ff");
@@ -145,6 +159,24 @@ function compute(topic,v){
  const {mode}=topic,a=v.a,b=v.b,t=topic.topic.toLowerCase();let f="",m=[],note="";
  const set=(formula,entries,n="")=>{f=formula;m=entries;note=n};
  switch(mode){
+ case "rounding":{
+ const digits=Math.round(b),scale=10**digits;
+ const rounded=Math.round((a+Number.EPSILON)*scale)/scale;
+ set("Округление числа "+fmt(a)+" до "+(digits===0?"единиц":"десятых"),[metric("Результат",fmt(rounded)),metric("Погрешность",fmt(rounded-a))],"Используется обычное школьное округление положительных чисел.");
+ break}
+ case "triangleAngles":{
+ const B=Math.min(b,179-a),C=180-a-B;
+ set("∠A + ∠B + ∠C = 180°",[metric("Угол A",fmt(a)+"°"),metric("Угол B",fmt(B)+"°"),metric("Угол C",fmt(C)+"°")],"Внешний угол при C равен A+B = "+fmt(a+B)+"°.");
+ break}
+ case "logEquation":{
+ const x=a**b;set("logₐ(x) = c  ⇔  x = aᶜ",[metric("Основание a",fmt(a)),metric("c",fmt(b)),metric("Единственный корень x",fmt(x))],"Для действительного логарифма обязательно a>0, a≠1, x>0.");
+ break}
+ case "expEquation":{
+ const x=Math.log(b)/Math.log(a);set("aˣ = b  ⇔  x=logₐ(b)",[metric("Основание",fmt(a)),metric("b",fmt(b)),metric("Корень x",fmt(x))],"В модели a>1 и b>0: найденное значение проверяется подстановкой.");
+ break}
+ case "radicalEquation":{
+ const x=a*a-b;set("√(x+b)=a  ⇔  x=a²−b",[metric("Предполагаемый корень",fmt(x)),metric("Подкоренное x+b",fmt(x+b)),metric("Проверка",fmt(Math.sqrt(x+b)))],"Возведение в квадрат может дать посторонние корни; обязательно проверяйте найденное решение в исходном уравнении.");
+ break}
  case "numberOrder":set("a "+(a===b?"=":a>b?">":"<")+" b",[metric("a",a),metric("b",b)]);break;
  case "integerOps":{const op=/вычитан/.test(t)?"−":/умножен/.test(t)?"×":/делен/.test(t)?"÷":"+";set("a "+op+" b = "+fmt(op==="−"?a-b:op==="×"?a*b:op==="÷"?b?a/b:NaN:a+b),[metric("Сумма",fmt(a+b)),metric("Разность",fmt(a-b)),metric("Произведение",fmt(a*b))],op==="÷"&&b===0?"Деление на ноль не определено.":"");break}
  case "natural":set("a = "+fmt(a)+"; b = "+fmt(b),[metric("Расстояние",fmt(Math.abs(b-a))),metric("Сумма",fmt(a+b))]);break;
