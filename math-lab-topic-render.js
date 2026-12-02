@@ -41,6 +41,8 @@ function parameters(topic){
  if(topic.grade===8&&topic.subject==="algebra"&&topic.mode==="root"){d[5]="Показатель корня (n=2)";d[6]=2;d[7]=2;d[8]=2;d[9]=1;}
  if(topic.mode==="triangleCongruence"&&/второй признак/.test(topic.topic.toLowerCase())){d[5]="Второй угол B, °";d[6]=25;d[7]=95;d[8]=65;d[9]=5;}
  if(topic.mode==="triangleCongruence"&&!/второй признак/.test(topic.topic.toLowerCase()))d[5]="Сторона b";
+ if(topic.mode==="function"&&/прямая пропорциональность/.test(topic.topic.toLowerCase())){d[1]=0;d[2]=5;d[3]=2;d[5]="Аргумент x";d[6]=0;d[7]=10;d[8]=3;d[9]=.5;}
+ if(topic.mode==="rationalFunction"&&/обратная пропорциональность|y=k\/x/.test(topic.topic.toLowerCase())){d[5]="Аргумент x (x≠0)";d[6]=-8;d[7]=8;d[8]=2;d[9]=.5;}
  return d;
 }
 function metric(k,v){return [k,String(v)]}
@@ -78,10 +80,15 @@ function picture(mode,a,b,t,base){
  const fn=mode==="graphTransforms"?x=>(x-a)**2+b:mode==="quadraticEq"?x=>x*x+a*x+b:x=>a*x*x+b;
  svg=coordinatePlot(fn);
  }else if(mode==="system"){svg=coordinatePlot(x=>x+a,x=>-x+b)}
- else if(mode==="rationalFunction"){svg=coordinatePlot(x=>Math.abs(x)<.01?NaN:a/x+b)}
+ else if(mode==="rationalFunction"){
+ const inv=/обратная пропорциональность|y=k\/x/.test(t.toLowerCase());
+ svg=coordinatePlot(x=>Math.abs(x)<.01?NaN:a/x+(inv?0:b));
+ }
  else if(mode==="log"){svg=coordinatePlot(x=>x<=0?NaN:a*Math.log(x)+b)}
  else if(mode==="exp"){svg=coordinatePlot(x=>Math.pow(a,x/2)+b)}
- else if(mode==="pythagorean"){
+ else if(mode==="function"&&/прямая пропорциональность/.test(t.toLowerCase())){
+ svg=coordinatePlot(x=>a*x)+dot(380+b*39,210-a*b*21,"#e77842");
+ }else if(mode==="pythagorean"){
  const k=32,A=[230,310],B=[230+a*k,310],C=[230,310-b*k];
  svg=poly([A,B,C])+line(A[0]+17,A[1],A[0]+17,A[1]-17)+line(A[0]+17,A[1]-17,A[0],A[1]-17);
  svg+=label(240+a*k/2,336,fmt(a))+label(193,310-b*k/2,fmt(b))+label(272+a*k/2,307-b*k/2,"c");
@@ -228,12 +235,19 @@ function compute(topic,v){
  case "complex":set("z = a + bi",[metric("|z|",fmt(Math.hypot(a,b))),metric("Аргумент",fmt(Math.atan2(b,a)*180/pi)+"°")]);break;
  case "equation":set("ax + b = 0",[metric("Решение",a===0?(b===0?"Все x":"Нет"):fmt(-b/a)),metric("Проверка",a===0?"—":fmt(a*(-b/a)+b))]);break;
  case "system":{const x=(b-a)/2,y=x+a;set("y=x+a; y=−x+b",[metric("x",fmt(x)),metric("y",fmt(y))]);break}
- case "rationalFunction":set("y = k/x + b",[metric("Вертикальная асимптота","x=0"),metric("Горизонтальная асимптота","y="+fmt(b))],"При k=0 функция остаётся не определена в x=0 согласно записи дроби.");break;
+ case "rationalFunction":{
+ const inv=/обратная пропорциональность|y=k\/x/.test(t);
+ set(inv?"y=k/x":"y=k/x+b",inv?[metric("k",fmt(a)),metric("x",fmt(b)),metric("y(x)",Math.abs(b)<1e-9?"Не определено":fmt(a/b))]:[metric("Вертикальная асимптота","x=0"),metric("Горизонтальная асимптота","y="+fmt(b))],
+ inv?"Область определения: x≠0.":"Указана специальная форма дробно-линейной функции.");
+ break}
  case "graphPower":set("y = ax² + b",[metric("Вершина","(0; "+fmt(b)+")"),metric("Ветви",a>0?"Вверх":a<0?"Вниз":"Прямая")]);break;
  case "graphTransforms":set("y = (x−a)² + b",[metric("Вершина","("+fmt(a)+"; "+fmt(b)+")"),metric("Ось симметрии","x="+fmt(a))]);break;
  case "exp":set("y = aˣ + b",[metric("y(0)",fmt(1+b)),metric("Основание",fmt(a))],a===1?"При a=1 график постоянный.":"");break;
  case "log":set("y = a ln(x) + b",[metric("y(1)",fmt(b)),metric("Область определения","x > 0")]);break;
- case "function":set("y = ax + b",[metric("f(0)",fmt(b)),metric("f(1)",fmt(a+b))]);break;
+ case "function":{
+ if(/прямая пропорциональность/.test(t))set("y=kx",[metric("k",fmt(a)),metric("x",fmt(b)),metric("y",fmt(a*b))],"График проходит через начало координат.");
+ else set("y=ax+b",[metric("f(0)",fmt(b)),metric("f(1)",fmt(a+b))]);
+ break}
  case "anglePair":case "angle":set("α + (180°−α) = 180°",[metric("Угол α",fmt(a)+"°"),metric("Смежный",fmt(180-a)+"°")]);break;
  case "parallel":set("Соответствующие углы равны",[metric("α",fmt(a)+"°"),metric("Смежный",fmt(180-a)+"°")]);break;
  case "triangleCongruence":{
