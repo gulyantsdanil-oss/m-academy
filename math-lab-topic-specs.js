@@ -4,6 +4,12 @@
 (function(){
 "use strict";
 const R=[
+["rounding",/округление чисел/,"Округление десятичных чисел","Как изменяется число при округлении до десятых или единиц?"],
+["triangleAngles",/сумма углов треугольника|внешний угол треугольника/,"Сумма внутренних и внешний угол","Почему сумма внутренних углов треугольника равна 180°?"],
+["logEquation",/логарифмические уравнения/,"Логарифмическое уравнение","Как область определения влияет на допустимые решения?"],
+["expEquation",/показательные уравнения/,"Показательное уравнение","Как найти показатель в равенстве aˣ=b?"],
+["radicalEquation",/иррациональные уравнения/,"Уравнение с радикалом","Почему после возведения обеих частей в квадрат обязательна проверка корней?"],
+
 ["circlePolygon",/вписанные и описанные многоугольники/,"Многоугольники в окружности","Как число сторон влияет на периметр и площадь вписанного многоугольника?"],
 ["limit",/предел функции|непрерывность функции/,"Предел и непрерывность","Как близкие к точке значения функции определяют её предел?"],
 
@@ -71,21 +77,21 @@ const special=new Set(["numberOrder","integerOps","numberAbs","interval","period
 /* Expert review: explicit overrides prevent lexical collisions (e.g. square roots ≠ squares).
  Course index follows curriculum-data.js snapshot and is verified by the audit. */
 const overrides={
-  0:{0:"natural",3:"polynomial",14:"natural",20:"construction",24:"solid",25:"solid"},
+  0:{0:"natural",3:"polynomial",14:"rounding",20:"construction",24:"solid",25:"solid"},
   1:{3:"function",4:"rationalFunction",8:"natural",9:"natural",10:"natural",28:"equation",29:"system",30:"natural"},
   2:{4:"polynomial",8:"fractionOps",9:"function",10:"function",11:"system",12:"equation",13:"system",14:"system",15:"system",16:"graphPower",17:"rationalFunction"},
-  3:{2:"anglePair",3:"anglePair",4:"parallel",12:"parallel",13:"parallel",14:"parallel",15:"anglePair",16:"anglePair",17:"triangle"},
+  3:{2:"anglePair",3:"anglePair",4:"parallel",12:"parallel",13:"parallel",14:"parallel",15:"triangleAngles",16:"triangleAngles",17:"triangle"},
   4:{0:"root",1:"root",2:"root",3:"root",4:"root",5:"quadraticEq",6:"quadraticEq",7:"quadraticEq",8:"quadraticEq",9:"quadraticEq",10:"quadraticEq",11:"equation",12:"quadraticEq",13:"graphPower",14:"graphPower",15:"graphTransforms",16:"inequality",17:"inequality",18:"interval",19:"fractionOps",20:"applied"},
   5:{0:"polygon",1:"polygon",2:"polygon",3:"polygon",4:"polygon",5:"triangleSimilarity",6:"triangleSimilarity",7:"triangleSimilarity",8:"triangleSimilarity",9:"triangleSimilarity",10:"triangleSimilarity",11:"pythagorean",12:"trig",13:"pythagorean",14:"areaTriangle",15:"areaTriangle",16:"areaTriangle",17:"areaTriangle",18:"triangleSimilarity",19:"circle",20:"circleAngles"},
   6:{7:"permutations",17:"trig",18:"trig",19:"trig",20:"trig",21:"trig",22:"trig",23:"trig"},
-  7:{6:"spatialCoord",7:"equation",8:"triangle",9:"triangle",10:"triangle",11:"areaTriangle",12:"circle",13:"circlePolygon",14:"circlePolygon",15:"circle",16:"circle",17:"transform",18:"transform",19:"transform",20:"transform",21:"triangleSimilarity"},
+  7:{6:"vector",7:"function",8:"triangle",9:"triangle",10:"triangle",11:"areaTriangle",12:"circle",13:"circlePolygon",14:"circlePolygon",15:"circle",16:"circle",17:"transform",18:"transform",19:"transform",20:"transform",21:"triangleSimilarity"},
   8:{0:"function",1:"function",2:"graphTransforms",3:"rationalFunction",4:"graphTransforms",5:"graphTransforms",6:"trig",7:"trig",8:"trig",9:"trigEquation",10:"trigEquation",11:"trigEquation",12:"permutations",13:"probability",14:"probability",15:"probability",16:"probability",17:"polynomial",18:"equation",19:"polynomial",20:"polynomial",21:"limit",22:"limit",23:"derivative",24:"derivative",25:"derivative",26:"derivative",27:"derivative",28:"derivative",29:"derivative",30:"derivative",31:"probability"},
   9:{0:"spaceAngles",1:"spaceAngles",2:"spaceAngles",3:"spaceAngles",4:"spaceAngles",5:"spaceAngles",6:"spaceAngles",7:"spaceAngles",8:"spaceAngles",9:"spaceAngles",10:"spaceAngles",11:"spaceAngles",12:"spaceAngles",13:"spaceAngles",14:"spaceAngles",15:"spaceAngles",16:"spaceAngles",17:"transform"},
-  10:{0:"integral",1:"integral",2:"integral",3:"integral",4:"integral",5:"integral",6:"power",7:"root",8:"fractionOps",9:"equation",10:"exp",11:"equation",12:"inequality",13:"log",14:"log",15:"log",16:"equation",17:"inequality",18:"complex",19:"complex",20:"equation",21:"probability",22:"applied"},
+  10:{0:"integral",1:"integral",2:"integral",3:"integral",4:"integral",5:"integral",6:"power",7:"root",8:"fractionOps",9:"radicalEquation",10:"exp",11:"expEquation",12:"inequality",13:"log",14:"log",15:"log",16:"logEquation",17:"inequality",18:"complex",19:"complex",20:"equation",21:"probability",22:"applied"},
   11:{17:"spatialCoord",18:"vector",19:"spatialCoord"},
   12:{10:"derivative",11:"derivative",12:"derivative",13:"derivative",14:"derivative",15:"derivative"},
   13:{0:"spaceAngles",1:"spaceAngles",2:"spaceAngles",3:"spaceAngles",4:"spaceAngles",5:"spaceAngles",6:"spaceAngles",7:"spaceAngles",8:"spaceAngles",9:"spaceAngles",10:"spaceAngles",11:"transform"},
-  14:{0:"integral",1:"integral",2:"integral",3:"power",4:"equation",5:"exp",6:"equation",7:"log",8:"log",9:"equation",10:"inequality",11:"probability",12:"applied"},
+  14:{0:"integral",1:"integral",2:"integral",3:"power",4:"radicalEquation",5:"exp",6:"expEquation",7:"log",8:"log",9:"logEquation",10:"inequality",11:"probability",12:"applied"},
   15:{10:"spatialCoord",11:"applied"}
 };
 const demonstrationsOnly=[
@@ -99,13 +105,13 @@ const demonstrationsOnly=[
  /аксиомы стереометрии|теорема о трёх перпендикулярах|двугранный угол|ортогональное проектирование/,
  /теорема фалеса|третий признак равенства треугольников|второй признак равенства треугольников/,
  /усечённ|площади поверхностей|сечения|применение производной|исследование функций|решение прикладных задач/,
- /логарифмические уравнения|логарифмические неравенства|показательные уравнения|показательные неравенства/,
+ /логарифмические неравенства|показательные неравенства/,
  /основное свойство|теорема синусов|теорема косинусов|теорема виета|формулы сокращённого умножения/
 ];
 const illustrativeNote="Показан частный пример, который не охватывает все утверждения и способы решения этой темы. Используйте его для наблюдений, а доказательство и полный алгоритм разбирайте отдельно.";
 function create(p,topic,course,index){
  const exact=String(topic).toLowerCase();
- const priority=["circlePolygon","limit","integral","derivative","trigEquation","trig","spaceAngles","solid","triangleSimilarity","triangleCongruence","pythagorean","vector","circleAngles","circle","areaTriangle","polygon","anglePair","parallel","transform","quadraticEq","inequality","interval","system","rationalFunction","graphPower","graphTransforms","exp","log","geomSeq","arithSeq","sequence","permutations","probability","statistics"];
+ const priority=["rounding","triangleAngles","logEquation","expEquation","radicalEquation","circlePolygon","limit","integral","derivative","trigEquation","trig","spaceAngles","solid","triangleSimilarity","triangleCongruence","pythagorean","vector","circleAngles","circle","areaTriangle","polygon","anglePair","parallel","transform","quadraticEq","inequality","interval","system","rationalFunction","graphPower","graphTransforms","exp","log","geomSeq","arithSeq","sequence","permutations","probability","statistics"];
  const ordered=[...priority.flatMap(x=>R.filter(r=>r[0]===x)),...R.filter(r=>!priority.includes(r[0]))];
  const rule=ordered.find(r=>r[1].test(exact));
  const mode=overrides[course]?.[index]||rule?.[0]||"overview";
@@ -113,7 +119,7 @@ function create(p,topic,course,index){
  const kind=limited?"Иллюстрация частного случая":"Интерактивная тематическая модель";
  const stable=course+":"+index;
  const focus=R.find(r=>r[0]===mode)?.[2]||rule?.[2]||"Математическая модель";
- const question=rule?.[3]||"Как изменяется результат при изменении параметров?";
+ const question=R.find(r=>r[0]===mode)?.[3]||rule?.[3]||"Как изменяется результат при изменении параметров?";
  const challenge="Для темы «"+topic+"» измените оба параметра, выполните три наблюдения и объясните математическую закономерность.";
  return {id:stable,mode,focus,question,challenge,topic,grade:p.grade,subject:p.subject,profile:p.profile,kind,limited,reviewNote:limited?illustrativeNote:""};
 }
