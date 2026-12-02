@@ -23,6 +23,10 @@ anglePair:["Угол α",10,170,60,5,"Угол β",10,170,120,5],angle:["Уго�
 triangleCongruence:["Сторона a",1,8,4,.5,"Сторона b / угол B",1,8,3,.5],triangleSimilarity:["Сторона",1,7,3,.5,"Коэффициент k",.5,2.5,1.5,.25],
 pythagorean:["Катет a",1,9,3,.5,"Катет b",1,9,4,.5],vector:["x-компонента",-8,8,3,1,"y-компонента",-8,8,4,1],
 transform:["Угол поворота, °",-180,180,90,15,"Масштаб / сдвиг",.5,3,1.5,.25],
+symmetry:["Координата x",-6,6,3,1,"Координата y",-6,6,4,1],
+translation:["Сдвиг Δx",-6,6,2,1,"Сдвиг Δy",-6,6,1,1],
+rotation:["Угол поворота, °",-180,180,90,15,"Центр Cx",-3,3,0,.5],
+homothety:["Коэффициент k",.25,3,1.5,.25,"Центр Cx",-3,3,0,.5],
 circleAngles:["Центральный угол",20,320,100,10,"Радиус",1,7,4,.5],circle:["Радиус",1,9,4,.5,"Угол сектора",30,360,90,15],circleMeasure:["Радиус",1,9,3,.5,"Масштаб",1,4,2,.5],
 areaTriangle:["Основание",1,9,6,.5,"Высота",1,9,4,.5],triangle:["Сторона a",1,9,5,.5,"Сторона b",1,9,4,.5],
 polygon:["Основание",1,8,5,.5,"Высота",1,8,3,.5],construction:["Координата x",-5,5,2,.5,"Координата y",-5,5,3,.5],
@@ -107,6 +111,22 @@ function picture(mode,a,b,t,base){
  svg=poly(A)+poly(B,"#ffe8dd")+label(115,370,"ABC")+label(455,370,"A′B′C′");
  }else if(mode==="vector"||mode==="spatialCoord"){
  svg=line(70,310,700,310)+line(310,35,310,385);svg+=line(310,310,310+a*34,310-b*34,"#e17a47",4)+dot(310+a*34,310-b*34);
+ }else if(["symmetry","translation","rotation","homothety"].includes(mode)){
+ const x=350,y=210,scale=23;
+ if(mode==="symmetry"){
+  const X=x+a*scale,Y=y-b*scale;
+  svg=line(80,y,690,y)+line(x,25,x,380)+dot(X,Y)+dot(2*x-X,Y,"#e57a43")+dot(X,2*y-Y,"#7d5bd1")+dot(2*x-X,2*y-Y,"#168c80");
+  svg+=label(X+10,Y-10,"P")+label(2*x-X+10,Y-10,"Oy")+label(X+10,2*y-Y-10,"Ox")+label(2*x-X+10,2*y-Y-10,"O");
+ }else{
+  const center=[x+(mode==="translation"?0:b*scale),y],t=[[65,10],[120,10],[82,-55]],original=t.map(([X,Y])=>[center[0]+X,center[1]+Y]);
+  let image;
+  if(mode==="translation")image=original.map(([X,Y])=>[X+a*scale,Y-b*scale]);
+  else if(mode==="rotation"){
+   const c=Math.cos(a*pi/180),si=Math.sin(a*pi/180);
+   image=original.map(([X,Y])=>[center[0]+(X-center[0])*c-(Y-center[1])*si,center[1]+(X-center[0])*si+(Y-center[1])*c]);
+  }else image=original.map(([X,Y])=>[center[0]+a*(X-center[0]),center[1]+a*(Y-center[1])]);
+  svg=poly(original)+poly(image,"#ffe3d4")+dot(center[0],center[1],"#157f88")+label(center[0]+7,center[1]-7,"O");
+ }
  }else if(mode==="transform"){
  const ang=a*Math.PI/180,c=Math.cos(ang),s=Math.sin(ang),scale=b,p=[[90,0],[0,-70],[-60,0]],center=[370,205];
  const old=p.map(([x,y])=>[center[0]+x,center[1]+y]);
@@ -261,6 +281,18 @@ function compute(topic,v){
  case "triangleSimilarity":set("Соответствующие длины × k",[metric("Коэффициент",fmt(b)),metric("Площадь ×",fmt(b*b)),metric("Новая сторона",fmt(a*b))]);break;
  case "pythagorean":set("a² + b² = c²",[metric("a²+b²",fmt(a*a+b*b)),metric("c",fmt(Math.hypot(a,b)))]);break;
  case "vector":set("v = (a; b)",[metric("Длина",fmt(Math.hypot(a,b))),metric("Квадрат длины",fmt(a*a+b*b))]);break;
+ case "symmetry":set("P=(x;y); Ox=(x;−y); Oy=(−x;y); O=(−x;−y)",
+ [metric("Ox, y′",fmt(-b)),metric("Oy, x′",fmt(-a)),metric("Длина OP",fmt(Math.hypot(a,b)))],"Все три вида отражений сохраняют расстояние от начала координат.");
+ break;
+ case "translation":set("(x′;y′)=(x+Δx;y+Δy)",
+ [metric("Δx",fmt(a)),metric("Δy",fmt(b)),metric("Масштаб длин","1")],"Параллельный перенос сохраняет длины, углы и площадь.");
+ break;
+ case "rotation":set("Поворот на θ="+fmt(a)+"° около O=("+fmt(b)+";0)",
+ [metric("Угол θ",fmt(a)+"°"),metric("Масштаб длин","1"),metric("Масштаб площадей","1")],"Поворот сохраняет длины, углы и ориентацию.");
+ break;
+ case "homothety":set("P′=O+k(P−O)",
+ [metric("Коэффициент k",fmt(a)),metric("Масштаб длин",fmt(Math.abs(a))),metric("Масштаб площадей",fmt(a*a))],"Центр O имеет абсциссу "+fmt(b)+". Углы сохраняются, длины умножаются на |k|, площади — на k².");
+ break;
  case "transform":set("Поворот на "+fmt(a)+"°, k="+fmt(b),[metric("Угол",fmt(a)+"°"),metric("Масштаб длин",fmt(Math.abs(b))),metric("Масштаб площадей",fmt(b*b))]);break;
  case "circleAngles":set("Вписанный угол = центральный / 2",[metric("Центральный",fmt(a)+"°"),metric("Вписанный",fmt(a/2)+"°")]);break;
  case "circle":set("L=2πr; S=πr²",[metric("Длина",fmt(2*pi*a)),metric("Площадь",fmt(pi*a*a)),metric("Сектор",fmt(pi*a*a*b/360))]);break;
