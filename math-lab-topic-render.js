@@ -212,7 +212,11 @@ function compute(topic,v){
  }else{const val=(a+b)**2;set("(a+b)² = a²+2ab+b²",[metric("Левая часть",fmt(val)),metric("Правая часть",fmt(a*a+2*a*b+b*b))]);}
  break}
  case "root":set("ⁿ√a = a^(1/n)",[metric("Корень",fmt(a**(1/Math.round(b)))),metric("Проверка",fmt((a**(1/Math.round(b)))**Math.round(b)))]);break;
- case "quadraticEq":{const D=a*a-4*b,k=D>=0?Math.sqrt(D):NaN;set("x² + px + q = 0",[metric("D = p²−4q",fmt(D)),metric("x₁",D<0?"Нет действит.":fmt((-a+k)/2)),metric("x₂",D<0?"Нет действит.":fmt((-a-k)/2))]);break}
+ case "quadraticEq":{
+ const D=a*a-4*b,k=D>=0?Math.sqrt(D):NaN,vieta=/виета/.test(t);
+ set("x² + px + q = 0",vieta?[metric("x₁+x₂",D<0?"Нет действительных корней":fmt(-a)),metric("x₁·x₂",D<0?"Нет действительных корней":fmt(b)),metric("Дискриминант",fmt(D))]:[metric("D = p²−4q",fmt(D)),metric("x₁",D<0?"Нет действит.":fmt((-a+k)/2)),metric("x₂",D<0?"Нет действит.":fmt((-a-k)/2))],
+ vieta?"При D≥0 действительные корни удовлетворяют формулам Виета: x₁+x₂=−p, x₁x₂=q.":"");
+ break}
  case "limit":{const fx=x=>x+1+b;set("lim x→1 (x²−1)/(x−1) + b = 2+b",[metric("x₀",fmt(a)),metric("f(x₀)",Math.abs(a-1)<1e-9?"Не определено":fmt(fx(a))),metric("Предел при x→1",fmt(2+b))],"В x=1 исходное дробное выражение не определено, хотя предел существует.");break}
  case "circlePolygon":{const n=Math.round(a),r=b;set("P = 2nr sin(π/n)",[metric("Число сторон",n),metric("Периметр",fmt(2*n*r*Math.sin(pi/n))),metric("Площадь",fmt(n*r*r*Math.sin(2*pi/n)/2))]);break}
  case "complex":set("z = a + bi",[metric("|z|",fmt(Math.hypot(a,b))),metric("Аргумент",fmt(Math.atan2(b,a)*180/pi)+"°")]);break;
@@ -261,7 +265,12 @@ function compute(topic,v){
  set(sphere?"Сфера r: V=4πr³/3":cone?frustum?"Усечённый конус: V=πh(R²+Rr+r²)/3": "Конус: V=πr²h/3":pyramid?frustum?"Усечённая пирамида: V=h(S₁+√(S₁S₂)+S₂)/3":"Пирамида: V=Sh/3":cylinder?"Цилиндр: V=πr²h":"Призма: V=Sh",[metric("Объём",fmt(V)),metric("Полная поверхность",frustum?"Зависит от образующей":fmt(surface)),metric("Высота",sphere?"—":fmt(b))],
  frustum?"Для модели усечённого тела верхний радиус или сторона основания равны половине нижних.":surfaceTopic?"При вычислении площади поверхности учитываются все основания и боковые грани.":"Схематический рисунок: для разных тел используются соответствующие геометрические формулы.");
  break}
- case "permutations":{const n=Math.round(a),k=Math.min(n,Math.round(b)),fact=n=>n<=1?1:n*fact(n-1);set("C(n,k) = n!/[k!(n−k)!]",[metric("n!",fmt(fact(n))),metric("Сочетания",fmt(fact(n)/(fact(k)*fact(n-k))))]);break}
+ case "permutations":{
+ const n=Math.round(a),k=Math.min(n,Math.round(b)),fact=n=>n<=1?1:n*fact(n-1);
+ const p=fact(n),arr=p/fact(n-k),comb=arr/fact(k);
+ set("Pₙ=n!; Aₙᵏ=n!/(n−k)!; Cₙᵏ=Aₙᵏ/k!",[metric("Перестановки Pₙ",fmt(p)),metric("Размещения Aₙᵏ",fmt(arr)),metric("Сочетания Cₙᵏ",fmt(comb))],
+ "Все количества вычисляются без повторений; k≤n.");
+ break}
  case "probability":{
  const geometric=/геометрическая вероятность/.test(t),n=Math.max(1,Math.round(b)),k=Math.min(n,Math.round(a));
  if(geometric){set("P = S_круга / S_квадрата = π/4",[metric("Радиус модели",fmt(a)),metric("Вероятность",fmt(pi/4))],"Точка равномерно выбирается в квадрате со стороной 2r; событие — попадание в вписанный круг.");}
