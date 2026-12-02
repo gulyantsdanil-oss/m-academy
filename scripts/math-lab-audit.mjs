@@ -29,7 +29,7 @@ for(const [course,p] of c.entries()){
  }
 }
 assert.equal(count,342);
-assert.ok(modes.size>=55,'Too few specialized topic experiment types '+modes.size);
+assert.ok(modes.size>=61,'Too few specialized topic experiment types '+modes.size);
 const sample=(topic,values)=>{
  const p=c.find(p=>p.topics.includes(topic)),course=c.indexOf(p),i=p.topics.indexOf(topic);
  return engines.render(registry.create(p,topic,course,i),values);
@@ -47,5 +47,32 @@ approx(numeric(sample('Конус',{a:3,b:5}),'Объём'),15*Math.PI,'Cone');
 approx(numeric(sample('Призма',{a:3,b:5}),'Объём'),45,'Prism');
 approx(numeric(sample('Сложение и вычитание обыкновенных дробей',{a:3,b:8}),'Значение'),.5,'Fraction addition');
 approx(numeric(sample('Формула Ньютона—Лейбница',{a:0,b:3}),'Значение'),4.8,'Newton Leibniz');
+const lookup=(course,index)=>{
+ const p=c[course],topic=p.topics[index];return registry.create(p,topic,course,index);
+};
+for(const [course,index,expected] of [
+ [0,14,'rounding'],[3,15,'triangleAngles'],[4,0,'root'],[4,5,'quadraticEq'],
+ [4,13,'graphPower'],[4,14,'graphPower'],[5,11,'pythagorean'],
+ [7,9,'triangle'],[7,10,'triangle'],[8,27,'derivative'],
+ [10,9,'radicalEquation'],[10,11,'expEquation'],[10,16,'logEquation'],
+ [14,4,'radicalEquation'],[14,6,'expEquation'],[14,9,'logEquation']
+])assert.equal(lookup(course,index).mode,expected,'Wrong pedagogical model at '+course+':'+index);
+assert.ok(lookup(8,15).limited,'Bayes experiment must be identified as a partial example');
+assert.ok(lookup(9,10).limited,'Three perpendiculars theorem must be identified as partial');
+assert.match(lookup(4,0).question,/корн|степен/i,'Question must match overridden root model');
+const five=engines.parameters(lookup(0,0));assert.equal(five[1],0,'Grade 5 natural numbers must not include negatives');
+const square=engines.parameters(lookup(4,0));assert.equal(square[6],2);assert.equal(square[7],2);
+approx(numeric(sample('Округление чисел',{a:12.56,b:1}),'Результат'),12.6,'Rounding to tenths');
+approx(numeric(sample('Округление чисел',{a:12.56,b:0}),'Результат'),13,'Rounding to whole');
+approx(numeric(sample('Сумма углов треугольника',{a:55,b:65}),'Угол C'),60,'Triangle angles');
+approx(numeric(sample('Теорема Виета',{a:-5,b:6}),'x₁+x₂'),5,'Vieta sum');
+approx(numeric(sample('Теорема Виета',{a:-5,b:6}),'x₁·x₂'),6,'Vieta product');
+approx(numeric(sample('Перестановки размещения и сочетания',{a:5,b:3}),'Размещения Aₙᵏ'),60,'Arrangements');
+approx(numeric(sample('Перестановки размещения и сочетания',{a:5,b:3}),'Сочетания Cₙᵏ'),10,'Combinations');
+approx(numeric(sample('Логарифмические уравнения',{a:2,b:3}),'Единственный корень x'),8,'Log equation');
+approx(numeric(sample('Показательные уравнения',{a:2,b:8}),'Корень x'),3,'Exponential equation');
+approx(numeric(sample('Иррациональные уравнения',{a:3,b:4}),'Предполагаемый корень'),5,'Radical equation');
+const manualReview=c.flatMap((p,course)=>p.topics.flatMap((name,index)=>lookup(course,index).limited?[name]:[]));
+console.log('PASS expert alignment: 16 course mappings, 10 new numeric invariants, '+manualReview.length+' transparently scoped examples');
 console.log('PASS '+count+' topics, '+modes.size+' thematic models, '+checks+' diagram and computation checks');
 console.log('PASS 11 independent numerical invariants');
