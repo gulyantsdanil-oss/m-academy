@@ -96,6 +96,7 @@ function markGrades(){
 }
 for(const mode of [...new Set(all.map(t=>t.mode))].sort()){const sample=all.find(t=>t.mode===mode),op=document.createElement("option");op.value=mode;op.textContent=sample.focus;$("family").append(op)}
 $("statTopics").textContent=all.length+" тем каталога";
+ $("modelTypes").textContent=new Set(all.map(t=>t.mode)).size+" типов экспериментов";
 for(const id of ["search","subject","family"])$(id).addEventListener("input",renderCatalog);
 for(const id of ["hypothesis","conclusion","learningObjective"])$(id).addEventListener("input",save);
 $("quickCheck").addEventListener("click",()=>{
