@@ -10,7 +10,7 @@ power:["Основание",-4,4,2,1,"Показатель",1,7,3,1],polynomial:
 quadraticEq:["Коэффициент p",-6,6,-5,1,"Свободный член q",-9,9,6,1],complex:["Действительная часть",-8,8,3,1,"Мнимая часть",-8,8,4,1],
 limit:["Точка x₀",0,3,1,.05,"Сдвиг b",-4,4,0,.5],
 rounding:["Число",0,99,12.56,.01,"Разряд (0=целые; 1=десятые)",0,1,1,1],
-triangleAngles:["Первый угол A",20,110,55,5,"Второй угол B",20,110,65,5],
+triangleAngles:["Первый угол A",20,100,55,5,"Второй угол B",20,65,65,5],
 logEquation:["Основание логарифма",1.5,5,2,.5,"Правая часть",0,4,3,.5],
 expEquation:["Основание",1.5,5,2,.5,"Правая часть",1,32,8,1],
 radicalEquation:["Правая часть",0,12,3,.5,"Сдвиг под корнем",-8,8,4,1],
@@ -35,7 +35,12 @@ trigEquation:["Значение синуса",-1,1,.5,.1,"Угол, °",0,360,60
 derivative:["Точка x₀",-4,4,1,.25,"Коэффициент",.5,2,1,.25],integral:["Нижняя граница",-3,2,0,.25,"Верхняя граница",.5,5,3,.25],
 applied:["Величина a",1,12,4,1,"Величина b",1,12,6,1]
 };
-function parameters(topic){return P[topic.mode]||B.families[B.pick(topic.topic,topic.subject)].slice(1)}
+function parameters(topic){
+ const d=(P[topic.mode]||B.families[B.pick(topic.topic,topic.subject)].slice(1)).slice();
+ if(topic.grade===5&&["natural","numberOrder","integerOps"].includes(topic.mode)){d[1]=0;d[2]=10;d[3]=2;d[6]=0;d[7]=10;d[8]=5;}
+ if(topic.grade===8&&topic.subject==="algebra"&&topic.mode==="root"){d[5]="Показатель корня (n=2)";d[6]=2;d[7]=2;d[8]=2;d[9]=1;}
+ return d;
+}
 function metric(k,v){return [k,String(v)]}
 const line=(x,y,X,Y,c="#536ba5",width=2)=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+width+'"/>';
 const label=(x,y,v,c="#273b59")=>'<text x="'+x+'" y="'+y+'" font-size="16" fill="'+c+'">'+v+'</text>';
@@ -46,8 +51,9 @@ function picture(mode,a,b,t,base){
  if(mode==="rounding"){
  svg='<rect x="140" y="135" width="480" height="120" rx="12" fill="#edf2ff" stroke="#b5caef" stroke-width="3"/>'+label(185,208,"x = "+fmt(a), "#2455bd")+label(390,208,b===0?"До единиц":"До десятых", "#d67a38");
  }else if(mode==="triangleAngles"){
- const A=Math.min(a,120),B=Math.min(b,Math.max(20,170-A)),C=180-A-B;
- const ax=230,ay=300,L=220,cx=ax+L*Math.cos(A*pi/180),cy=ay-L*Math.sin(A*pi/180);
+ const A=a,B=b,C=180-A-B,rad=pi/180,ax=230,ay=315;
+ const L=Math.min(200,255*Math.sin(C*rad)/Math.sin(B*rad)),AC=L*Math.sin(B*rad)/Math.sin(C*rad);
+ const cx=ax+AC*Math.cos(A*rad),cy=ay-AC*Math.sin(A*rad);
  svg=poly([[ax,ay],[ax+L,ay],[cx,cy]])+label(ax+12,ay-10,"A")+label(ax+L-30,ay-10,"B")+label(cx+7,cy-10,"C");
  }else if(mode==="logEquation"||mode==="expEquation"||mode==="radicalEquation"){
  const fun=mode==="logEquation"?x=>x>0?Math.log(x)/Math.log(a):NaN:mode==="expEquation"?x=>a**x:x=>x+b>=0?Math.sqrt(x+b):NaN;
@@ -105,7 +111,7 @@ function picture(mode,a,b,t,base){
  svg=line(60,210,700,210);for(let n=-10;n<=10;n+=2)svg+=line(370+n*29,205,370+n*29,215)+label(365+n*29,241,n);
  svg+=dot(370+a*29,210)+dot(370+b*29,210,"#e77942");
  }else if(mode==="solid"||mode==="spaceAngles"){
- const sphere=/сфер|шар/.test(t.toLowerCase()),cone=/конус/.test(t.toLowerCase()),cylinder=/цилиндр/.test(t.toLowerCase()),pyramid=/пирамид/.test(t.toLowerCase());
+ const sphere=/сфер|шар/.test(t.toLowerCase()),cone=/конус/.test(t.toLowerCase()),cylinder=/цилиндр|тел вращения|тела вращения/.test(t.toLowerCase()),pyramid=/пирамид/.test(t.toLowerCase());
  const r=55+a*11,h=60+b*19,x=365,y=315;
  if(sphere){
   svg='<circle cx="'+x+'" cy="210" r="'+r+'" fill="#deecff" stroke="#315fd1" stroke-width="3"/><ellipse cx="'+x+'" cy="210" rx="'+r+'" ry="'+(r*.25)+'" fill="none" stroke="#7c9ed0" stroke-width="2"/>'+line(x,210,x+r,210,"#e5814a",3);
@@ -165,7 +171,7 @@ function compute(topic,v){
  set("Округление числа "+fmt(a)+" до "+(digits===0?"единиц":"десятых"),[metric("Результат",fmt(rounded)),metric("Погрешность",fmt(rounded-a))],"Используется обычное школьное округление положительных чисел.");
  break}
  case "triangleAngles":{
- const B=Math.min(b,179-a),C=180-a-B;
+ const B=b,C=180-a-b;
  set("∠A + ∠B + ∠C = 180°",[metric("Угол A",fmt(a)+"°"),metric("Угол B",fmt(B)+"°"),metric("Угол C",fmt(C)+"°")],"Внешний угол при C равен A+B = "+fmt(a+B)+"°.");
  break}
  case "logEquation":{
@@ -248,7 +254,7 @@ function compute(topic,v){
  case "spaceAngles":set("Угол между прямыми",[metric("Угол",fmt(a)+"°"),metric("Длина ребра",fmt(b))],"Объёмная иллюстрация схематична: размеры и углы пространственных объектов зависят от проекции.");break;
  case "spatialCoord":set("d = √(Δx²+Δy²+Δz²)",[metric("Δz (фиксировано)",3),metric("Расстояние",fmt(Math.hypot(a,b,3)))]);break;
  case "solid":{
- const sphere=/сфер|шар/.test(t),cone=/конус/.test(t),cylinder=/цилиндр/.test(t),pyramid=/пирамид/.test(t),frustum=/усеч[её]н/.test(t);
+ const sphere=/сфер|шар/.test(t),cone=/конус/.test(t),cylinder=/цилиндр|тел вращения|тела вращения/.test(t),pyramid=/пирамид/.test(t),frustum=/усеч[её]н/.test(t);
  const V=sphere?4*pi*a**3/3:cone?frustum?7*pi*a*a*b/12:pi*a*a*b/3:pyramid?frustum?7*a*a*b/12:a*a*b/3:cylinder?pi*a*a*b:a*a*b;
  const surface=sphere?4*pi*a*a:cone?pi*a*(a+Math.hypot(a,b)):cylinder?2*pi*a*(a+b):pyramid?a*a+2*a*Math.hypot(a/2,b):2*a*a+4*a*b;
  const surfaceTopic=/площад|поверхност/.test(t);
