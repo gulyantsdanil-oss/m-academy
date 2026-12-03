@@ -57,6 +57,7 @@ function load(){
  $("question").textContent=selected.question+" "+selected.challenge;
  $("taskLink").href="./tasks.html?"+new URLSearchParams({topic:selected.topic,grade:String(selected.grade),subject:selected.subject});
  $("researchLink").href="./research-builder.html?"+new URLSearchParams({topic:selected.topic,grade:String(selected.grade),subject:selected.subject});
+ $("printWorksheet").href="./math-lab-print.html?"+new URLSearchParams({course:String(selected.course),topic:String(selected.row)});
  $("objectiveLookup").href="./learning-objectives.html?"+new URLSearchParams({grade:String(selected.grade),subject:selected.subject,...(selected.profile?{profile:selected.profile}:{}),course:String(selected.course),row:String(selected.row)});
  showPending();
  history.replaceState(null,"","?"+new URLSearchParams({grade:String(selected.grade),course:String(selected.course),topic:String(selected.row),...(pendingRecord()?{objective:pendingCode}:{})}));
