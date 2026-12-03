@@ -11,13 +11,13 @@ function build(topic,values,special){
  const config=special.parameters(topic);
  const current=special.render(topic,values);
  const changed={...values};
- const step=Number(config[5])||1,min=Number(config[2]),max=Number(config[3]);
+ const step=Number(config[4])||1,min=Number(config[1]),max=Number(config[2]);
  let candidate=values.a+step;
  if(candidate>max+1e-9)candidate=values.a-step;
  if(candidate>=min-1e-9&&candidate<=max+1e-9&&Math.abs(candidate-values.a)>1e-9)changed.a=Number(candidate.toFixed(7));
  else {
-  const secondStep=Number(config[10])||1;
-  const lower=Number(config[7]),upper=Number(config[8]);
+  const secondStep=Number(config[9])||1;
+  const lower=Number(config[6]),upper=Number(config[7]);
   candidate=values.b+secondStep;
   if(candidate>upper+1e-9)candidate=values.b-secondStep;
   if(candidate>=lower-1e-9&&candidate<=upper+1e-9&&Math.abs(candidate-values.b)>1e-9)changed.b=Number(candidate.toFixed(7));
