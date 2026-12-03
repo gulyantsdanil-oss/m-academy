@@ -14,7 +14,8 @@ const expected=[
  '20261127120000_admin_school_directory.sql',
  '20261203150000_math_lab_reports.sql',
  '20261203160000_canonical_math_lab_topics.sql',
- '20261203170000_math_lab_reviews.sql'
+ '20261203170000_math_lab_reviews.sql',
+ '20261203180000_math_lab_rubric.sql'
 ];
 test('migration names have unique sortable timestamps and strict dependency order',()=>{
  const found=readdirSync(dir).filter(s=>s.endsWith('.sql')).sort();
@@ -36,6 +37,8 @@ test('base tables precede canonical topics, transactional APIs and privilege che
  assert.match(sql[9],/create or replace function public\.submit_math_lab_report/);
  assert.match(sql[10],/create table public\.math_lab_reviews/);
  assert.match(sql[10],/create function public\.review_math_lab_report/);
+ assert.match(sql[11],/create function public\.review_math_lab_rubric/);
+ assert.match(sql[11],/drop function public\.review_math_lab_report/);
  for(const statement of sql.slice(3)){
   assert.match(statement,/begin;/i);
   assert.match(statement,/commit;/i);
