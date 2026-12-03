@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M-academy · Проверка Math Lab</title><style>body{font:15px/1.5 system-ui;background:#f3f6fc;color:#14223b;margin:0}header{background:#0b1c38;color:white;padding:20px}header a{color:#a6eaff}main{max-width:920px;margin:24px auto;padding:16px}.panel{background:white;border:1px solid #dce5f2;border-radius:14px;padding:20px;margin:12px 0}.numbers{display:flex;gap:14px;flex-wrap:wrap}.numbers b{font-size:30px}button{border:0;border-radius:10px;background:#2563eb;color:white;font:inherit;padding:12px;cursor:pointer}table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}small{color:#60718a}</style></head><body><header><a href="./math-lab.html">← Math Lab</a><h1>Автоматизированный аудит моделей и заданий</h1></header><main><section class="panel"><p>Проверка в браузере перебирает все темы каталога и пытается создать модель и задания A/B/C. Числовые ответы проверяются на совпадение с расчётом движка. Это <strong>не</strong> экспертная валидация всех математических формул и не проверка официальных целей обучения.</p><button id="start">Запустить проверку</button><p id="state" role="status">Проверка не запускалась.</p><div class="numbers" id="numbers"></div></section><section class="panel"><h2>Ошибки и предупреждения</h2><table><thead><tr><th>Тема</th><th>Проблема</th></tr></thead><tbody id="errors"></tbody></table></section></main><script src="./curriculum-data.js"></script><script src="./math-lab-engines.js"></script><script src="./math-lab-topic-specs.js"></script><script src="./math-lab-topic-render.js"></script><script src="./math-lab-inquiry.js"></script><script>
+(function(){"use strict";const $=id=>document.getElementById(id);
+$("start").onclick=()=>{
+ const all=(window.MAcademyCurriculum||[]).flatMap((p,course)=>p.topics.map((topic,row)=>window.MAcademyLabTopics.create(p,topic,course,row)));
+ const errors=[],counts={total:all.length,rendered:0,numeric:0,written:0};
+ for(const t of all){
+  try{
+   const d=window.MAcademyLabSpecial.parameters(t),v={a:d[3],b:d[8]};
+   const model=window.MAcademyLabSpecial.render(t,v);
+   if(typeof model.svg!=="string"||!model.svg.includes("<svg"))throw Error("SVG отсутствует");
+   const x=window.MAcademyInquiry.build(t,v,window.MAcademyLabSpecial);
+   if(!x.stageA||!x.stageB||!x.stageC)throw Error("Не все уровни заданы");
+   if(x.auto){
+    counts.numeric++;
+    if(!window.MAcademyInquiry.check(x,String(x.answer)).ok)throw Error("Правильный числовой ответ не принимается");
+   }else counts.written++;
+   counts.rendered++;
+  }catch(e){errors.push([t.grade+" класс · "+t.topic,String(e.message||e)])}
+ }
+ $("numbers").replaceChildren();
+ for(const [label,value] of [["Каталог",counts.total],["Успешно",counts.rendered],["Числовая C",counts.numeric],["Письменная C",counts.written],["Ошибки",errors.length]]){const x=document.createElement("div");x.style.minWidth="130px";const b=document.createElement("b");b.textContent=value;const p=document.createElement("div");p.textContent=label;x.append(b,p);$("numbers").append(x)}
+ $("errors").replaceChildren();for(const [name,error] of errors.slice(0,100)){const tr=document.createElement("tr");for(const v of [name,error]){const td=document.createElement("td");td.textContent=v;tr.append(td)}$("errors").append(tr)}
+ $("state").textContent="Завершено в этом браузере: "+counts.rendered+" из "+counts.total+" моделей созданы без исключений. "+(errors.length?"Найдены ошибки.":"Исключений не обнаружено.");
+};})();
+</script></body></html>
