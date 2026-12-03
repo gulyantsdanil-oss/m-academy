@@ -4,6 +4,9 @@ const $=id=>document.getElementById(id),db=window.MAcademyObjectives;
 if(!db){$("resultCount").textContent="Источник данных не загрузился.";return}
 const subjectLabel={math:"Математика",algebra:"Алгебра",geometry:"Геометрия",analysis:"Алгебра и начала анализа"};
 const qs=new URLSearchParams(location.search), initialGrade=qs.get("grade"),initialSubject=qs.get("subject"),initialTopic=qs.get("topic");
+const returnCourse=qs.get("course"),returnRow=qs.get("row");
+const canReturn=/^\\d{1,3}$/.test(returnCourse||"")&&/^\\d{1,3}$/.test(returnRow||"")&&initialGrade&&/^(?:[5-9]|10|11)$/.test(initialGrade);
+$("returnHint").hidden=!canReturn;
 for(let n=5;n<=11;n++){const o=document.createElement("option");o.value=String(n);o.textContent=n+" класс";$("grade").append(o)}
 if(initialGrade&&/^(5|6|7|8|9|10|11)$/.test(initialGrade))$("grade").value=initialGrade;
 if(subjectLabel[initialSubject])$("subject").value=initialSubject;
@@ -45,7 +48,13 @@ function render(){
   button.addEventListener("click",async()=>{
    try{await navigator.clipboard.writeText(item.code);button.textContent="Скопировано"}catch{button.textContent="Выделите код для копирования"}
   });
-  h.append(code);foot.append(status,link,button);card.append(h,descr,meta,foot);list.append(card);
+  h.append(code);foot.append(status,link,button);
+  if(canReturn&&String(item.grade)===initialGrade&&(!initialSubject||item.subject===initialSubject)&&(!initialProfile||item.profile===initialProfile||item.grade<10)){
+   const choose=document.createElement("a");choose.className="button";choose.textContent="Выбрать для Math Lab";
+   choose.href="./math-lab.html?"+new URLSearchParams({grade:initialGrade,course:returnCourse,topic:returnRow,objective:item.code});
+   foot.append(choose);
+  }
+  card.append(h,descr,meta,foot);list.append(card);
  }
 }
 for(const id of ["search","grade","subject","profile"])$(id).addEventListener("input",render);
