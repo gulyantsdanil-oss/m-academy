@@ -3,6 +3,10 @@ on:
   push:
     paths:
       - 'curriculum-data.js'
+      - 'lesson.html'
+      - 'lesson-content.js'
+      - 'lesson-curated.js'
+      - 'tests/lesson-accuracy.test.mjs'
       - 'math-lab-*.js'
       - 'math-lab*.html'
       - 'learning-objectives-data.js'
@@ -27,6 +31,10 @@ on:
   pull_request:
     paths:
       - 'curriculum-data.js'
+      - 'lesson.html'
+      - 'lesson-content.js'
+      - 'lesson-curated.js'
+      - 'tests/lesson-accuracy.test.mjs'
       - 'math-lab-*.js'
       - 'math-lab*.html'
       - 'learning-objectives-data.js'
@@ -65,4 +73,4 @@ jobs:
         with:
           node-version: '22'
       - name: Run mathematical catalogue QA
-        run: node --test tests/math-lab-catalogue.test.mjs tests/public-release.test.mjs
+        run: node --test tests/math-lab-catalogue.test.mjs tests/public-release.test.mjs tests/lesson-accuracy.test.mjs
