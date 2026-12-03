@@ -1,7 +1,6 @@
 (function(){"use strict";
-const $=id=>document.getElementById(id),curriculum=window.MAcademyCurriculum||[],engine=window.MAcademyLabEngines,registry=window.MAcademyLabTopics,advanced=window.MAcademyLabSpecial,STORE="m-academy-math-lab-explorer-v1";
+const $=id=>document.getElementById(id),curriculum=window.MAcademyCurriculum||[],engine=window.MAcademyLabEngines,registry=window.MAcademyLabTopics,advanced=window.MAcademyLabSpecial,inquiry=window.MAcademyInquiry,STORE="m-academy-math-lab-explorer-v1";
 if(!engine||!registry||!advanced||!inquiry||!curriculum.length){$("status").textContent="Не удалось загрузить каталог или модели. Обновите страницу.";return}
-const inquiry=window.MAcademyInquiry;
 const all=curriculum.flatMap((p,course)=>p.topics.map((topic,row)=>({...registry.create(p,topic,course,row),course,row,subjectLabel:p.subjectRu,family:engine.pick(topic,p.subject)})));
 let grade="",selected=all[0],values={},records={};
 try{const x=JSON.parse(localStorage.getItem(STORE)||"{}");if(x&&typeof x==="object")records=x}catch{}
