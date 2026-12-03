@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M-academy — исследовательский лист Math Lab</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#edf2f8;color:#17233b;font:14px/1.48 system-ui,"Segoe UI",sans-serif}
+.toolbar{max-width:920px;margin:18px auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 12px}
+.toolbar a,.toolbar button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #c7d4e7;background:white;color:#163a7b;text-decoration:none;cursor:pointer}
+.toolbar .primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.sheet{background:#fff;max-width:210mm;min-height:280mm;margin:0 auto 28px;padding:15mm;box-shadow:0 5px 25px #1e3b6621}
+header{border-bottom:2px solid #1f5adb;padding-bottom:12px;display:flex;justify-content:space-between;gap:15px}
+.brand{font-weight:900;letter-spacing:.2px;font-size:20px}.brand span{color:#2563eb}
+.meta{font-size:12px;text-align:right;color:#52637a}.eyebrow{font-size:11px;letter-spacing:1px;color:#2563eb;font-weight:800;margin-top:15px}
+h1{font-size:23px;line-height:1.3;margin:6px 0 10px}h2{font-size:16px;margin:16px 0 7px}p{margin:5px 0}
+.line{border-bottom:1px solid #aebbd0;min-height:27px;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 3px}
+.wide{min-height:65px}.soft{color:#52637a}.label{font-weight:750}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.task{border-left:3px solid #2563eb;padding:5px 11px;margin:10px 0;break-inside:avoid}
+.task strong{display:block;margin-bottom:5px}.task p{white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}th,td{border:1px solid #aebbd0;padding:7px;overflow-wrap:anywhere;vertical-align:top}th{background:#eff5ff;text-align:left}
+tbody td{height:32px}.results{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0}
+.results div{border:1px solid #d1daea;border-radius:8px;padding:8px}.results b{display:block}
+footer{font-size:10px;color:#64748b;margin-top:18px;border-top:1px solid #d9e2ef;padding-top:9px}
+.note{font-size:12px;color:#5a6270;background:#f7faff;border:1px solid #dbe5f3;border-radius:8px;padding:9px;margin:9px 0}
+@media(max-width:650px){.sheet{margin:0 8px 20px;padding:16px;min-height:0}.fields,.results{grid-template-columns:1fr}.meta{text-align:left}header{flex-direction:column}}
+@page{size:A4;margin:12mm}
+@media print{body{background:white;font:11pt/1.35 "Arial",sans-serif}.toolbar{display:none}.sheet{max-width:none;min-height:0;box-shadow:none;padding:0;margin:0}.task,table tr,.results div{break-inside:avoid}h1{font-size:19pt}h2{font-size:13pt}.line{min-height:22pt}.wide{min-height:50pt}.note{background:white}footer{font-size:8pt}}
+</style></head><body>
+<div class="toolbar"><a id="back" href="./math-lab.html">← Вернуться в Math Lab</a><button id="print" class="primary" type="button">Распечатать / сохранить PDF</button><span class="soft">Формат A4 · ответы не публикуются в сети</span></div>
+<main class="sheet">
+<header><div class="brand"><span>M</span>-academy <small> · Math Lab</small></div><div class="meta" id="classMeta">Исследовательский рабочий лист</div></header>
+<div class="eyebrow">МАТЕМАТИЧЕСКОЕ ИССЛЕДОВАНИЕ · A / B / C</div>
+<h1 id="topicTitle">Загрузка темы…</h1>
+<div class="fields"><div><span class="label">Ученик(ца):</span><div class="line"></div></div><div><span class="label">Дата / класс:</span><div class="line"></div></div></div>
+<p><span class="label">Цель обучения:</span> <span id="objective">Указывается учителем из действующего КТП.</span></p>
+<p class="soft" id="objectiveStatus"></p>
+<div class="note" id="scope">Модель предназначена для исследования и не заменяет математическое доказательство.</div>
+<section class="task"><strong>A — Наблюдение</strong><p id="taskA"></p><div class="label">Гипотеза</div><div id="hypothesis" class="line wide"></div></section>
+<section class="task"><strong>B — Эксперимент и сравнение</strong><p id="taskB"></p>
+<table aria-label="Результаты экспериментов"><thead><tr><th style="width:12%">№</th><th style="width:22%">Параметр a</th><th style="width:22%">Параметр b</th><th>Результат и наблюдение</th></tr></thead><tbody id="observations"></tbody></table></section>
+<section class="task"><strong>C — Прогноз и обоснование</strong><p id="taskC"></p><div class="line wide"></div></section>
+<h2>Математический вывод</h2><div class="line wide" id="conclusion"></div>
+<div class="results"><div><b>Этап A</b><span id="progressA">Не отмечен</span></div><div><b>Этап B</b><span id="progressB">Не отмечен</span></div><div><b>Этап C</b><span id="progressC">Не отмечен</span></div></div>
+<div class="fields"><div><span class="label">Комментарий учителя:</span><div class="line wide"></div></div><div><span class="label">Самооценка ученика:</span><div class="line wide"></div></div></div>
+<footer>Это авторский учебный лист M-academy. Содержание связано с выбранной тематической моделью; при частной иллюстрации вывод не распространяется автоматически на всю тему. Коды учебных целей и их актуальность проверяет педагог. Не указывайте персональные данные в общедоступных материалах.</footer>
+</main>
+<script src="./curriculum-data.js"></script><script src="./math-lab-engines.js"></script><script src="./math-lab-topic-specs.js"></script><script src="./math-lab-topic-render.js"></script><script src="./math-lab-inquiry.js"></script>
+<script src="./math-lab-print.js?v=1" defer></script></body></html>
