@@ -42,7 +42,7 @@ function render(){
 function fileDownload(name,content,type){
  const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200)
 }
-function csvCell(x){const s=String(x??"");return '"'+s.replace(/"/g,'""')+'"'}
+function csvCell(x){let s=String(x??"");if(/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 function exportCSV(){
  const header=["Класс","Предмет","Направление","Тема","Цель","Источник цели","Количество опытов","Этап A","Этап B","Этап C","Гипотеза","Вывод"];
  const lines=[header,...filtered().map(r=>[r.grade,r.subjectRu,r.profile,r.topic,r.data.learningObjective||"",r.data.objectiveMeta?.sourceUrl||"",observations(r.data),!!progress(r.data).a,!!progress(r.data).b,!!progress(r.data).c,r.data.hypothesis||"",r.data.conclusion||""])];
