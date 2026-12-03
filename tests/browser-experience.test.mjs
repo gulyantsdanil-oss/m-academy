@@ -108,6 +108,11 @@ test('Student journey: catalog → exact theory → answers → saved practice a
  assert.equal(await page.locator('#progressBadge').innerText(),'33%');
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('m-academy-lesson-progress-v1::3::10')||'null'));
  assert.equal(saved?.checked?.[0],true);
+ const mastered=await page.evaluate(()=>JSON.parse(localStorage.getItem('m-academy-mastery-v1')||'{}')['3:10']);
+ assert.ok(mastered?.updatedAt,'Started topic must be listed in student dashboard');
+ assert.equal(mastered.confidence,0,'Self-marked practice must not become verified mastery');
+ await page.goto(base+'/student-dashboard.html',{waitUntil:'networkidle'});
+ assert.ok(Number(await page.locator('#studied').innerText())>=1,'Dashboard must show started topic');
  assert.deepEqual(errors,[]);
  await page.close();
 });
