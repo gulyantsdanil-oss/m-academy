@@ -121,5 +121,27 @@ try{
   assert.equal(errors.length,0,'Math Lab runtime errors: '+errors.join('; '));
   await context.close();
  }
+
+ for(const width of [390,1366]){
+  const context=await browser.newContext({viewport:{width,height:850}});
+  const page=await context.newPage(),errs=[];
+  page.on('pageerror',err=>errs.push(String(err)));
+  await page.goto(BASE+'/learning-objectives.html?grade=6&subject=math',{waitUntil:'load'});
+  await page.locator('#goals .goal').first().waitFor({state:'visible'});
+  assert.equal(await page.locator('#goals .goal').count(),18,'Grade 6 mathematics objectives mismatch');
+  await page.locator('#search').fill('6.1.2.16');
+  assert.equal(await page.locator('#goals .goal').count(),1,'Objective 6.1.2.16 missing');
+  assert.match(await page.locator('#goals .goal').first().innerText(),/Деление рациональных/);
+  await page.goto(BASE+'/learning-objectives.html?grade=11&subject=analysis&profile=ogn',{waitUntil:'load'});
+  await page.locator('#goals .goal').first().waitFor({state:'visible'});
+  assert.equal(await page.locator('#goals .goal').count(),3,'Do not mix EMN and OGN grade 11 codes');
+  assert.match(await page.locator('#goals').innerText(),/11.3.1.1/);
+  assert.ok(!(await page.locator('#goals').innerText()).includes('11.4.1.1'));
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+  assert.ok(overflow<=4,'Objectives page horizontal overflow '+width+'px: '+overflow);
+  assert.equal(errs.length,0,'Objectives browser errors '+errs.join('; '));
+  console.log('PASS objectives browser',width+'px','sources and grade/profile filters');
+  await context.close();
+ }
 }finally{await browser.close()}
 console.log('Browser acceptance complete.');
