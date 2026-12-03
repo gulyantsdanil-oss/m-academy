@@ -7,6 +7,10 @@ on:
       - 'math-lab*.html'
       - 'learning-objectives-data.js'
       - 'pre-final*'
+      - 'final.html'
+      - '404.html'
+      - 'teacher-hub.html'
+      - 'tests/public-release.test.mjs'
       - 'index.html'
       - 'tests/math-lab-catalogue.test.mjs'
       - '.github/workflows/public-ci.yml'
@@ -17,6 +21,10 @@ on:
       - 'math-lab*.html'
       - 'learning-objectives-data.js'
       - 'pre-final*'
+      - 'final.html'
+      - '404.html'
+      - 'teacher-hub.html'
+      - 'tests/public-release.test.mjs'
       - 'index.html'
       - 'tests/math-lab-catalogue.test.mjs'
       - '.github/workflows/public-ci.yml'
@@ -37,4 +45,4 @@ jobs:
         with:
           node-version: '22'
       - name: Run mathematical catalogue QA
-        run: node --test tests/math-lab-catalogue.test.mjs
+        run: node --test tests/math-lab-catalogue.test.mjs tests/public-release.test.mjs
