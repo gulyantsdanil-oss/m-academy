@@ -17,6 +17,9 @@ on:
       - 'home-lab-demo.js'
       - 'tests/browser-experience.test.mjs'
       - '.github/workflows/browser-qa.yml'
+concurrency:
+  group: browser-qa-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -33,6 +36,6 @@ jobs:
       - name: Install Playwright
         run: npm install --no-save --no-audit --no-fund playwright axe-core
       - name: Install Chromium and OS libraries
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Desktop + mobile browser acceptance
         run: node --test tests/browser-experience.test.mjs
