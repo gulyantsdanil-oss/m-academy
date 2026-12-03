@@ -80,3 +80,17 @@ test('The seven central pages share visual tokens and keyboard navigation',()=>{
  assert.match(styles,/prefers-reduced-motion/);
  assert.match(styles,/ma-skip:focus/);
 });
+
+test('Local data transparency, public sitemap and core index are published',()=>{
+ const home=readFileSync(path.join(root,'index.html'),'utf8');
+ const privacy=readFileSync(path.join(root,'privacy.html'),'utf8');
+ const sitemap=readFileSync(path.join(root,'sitemap.xml'),'utf8');
+ const robots=readFileSync(path.join(root,'robots.txt'),'utf8');
+ assert.ok(home.includes('href="./privacy.html"'));
+ assert.ok(privacy.includes('не синхронизируются автоматически'));
+ assert.ok(privacy.includes('персональные сведения детей'));
+ assert.match(sitemap,/<urlset /);
+ assert.ok(sitemap.includes('math-lab.html'));
+ assert.ok(sitemap.includes('privacy.html'));
+ assert.ok(robots.includes('Sitemap: '));
+});
