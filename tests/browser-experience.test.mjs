@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import axe from 'axe-core';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const base='http://127.0.0.1:8765';
 let server,browser;
@@ -72,4 +73,18 @@ test('Local data transparency and lab report preview link are discoverable',asyn
  await page.goto(base+'/final.html');
  assert.ok(await page.locator('a[href*="vercel.app/lab-reports"]').count());
  await page.close();
+});
+
+test('WCAG accessibility smoke: landing, catalog and Math Lab',async()=>{
+ const problems=[];
+ for(const name of ['index.html','catalog.html','math-lab.html','student-dashboard.html','teacher-hub.html','final.html']){
+  const {page}=await visit('/'+name);
+  await page.addScriptTag({content:axe.source});
+  const audit=await page.evaluate(async()=>await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+  for(const violation of audit.violations.filter(v=>v.impact==='critical'||v.impact==='serious')){
+   problems.push(name+': '+violation.id+' ('+violation.nodes.length+' elements) '+violation.nodes.slice(0,2).map(n=>n.target.join(' ')).join(', '));
+  }
+  await page.close();
+ }
+ assert.deepEqual(problems,[],'Critical or serious WCAG findings');
 });
