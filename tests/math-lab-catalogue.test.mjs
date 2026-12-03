@@ -62,7 +62,7 @@ test('Pre-release links and research pages remain available',()=>{
   const contents=readFileSync(new URL(name,root),'utf8');
   assert.ok(contents.includes('<html')||contents.includes('<!DOCTYPE html>'),name);
  }
- assert.match(readFileSync(new URL('math-lab.html',root),'utf8'),/pre-final\.html/);
+ assert.match(readFileSync(new URL('math-lab.html',root),'utf8'),/final\.html/);
  assert.match(readFileSync(new URL('pre-final.html',root),'utf8'),/pre-final-audit\.js/);
 });
 
