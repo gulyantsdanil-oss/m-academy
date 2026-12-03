@@ -24,6 +24,7 @@ function isReportRecord(r:unknown):r is LocalRecord{
   &&x.inquiryProgress?.a===true&&x.inquiryProgress?.b===true&&x.inquiryProgress?.c===true;
 }
 function uniqueExperiments(lines:string[]){return new Set(lines.map(line=>line.split(';').slice(0,2).join(';'))).size>=2}
+function csvCell(value:unknown){let v=String(value??'');if(/^[\s\u0000-\u001f]*[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 export default function MathLabReports(){
  const [uid,setUid]=useState('');
  const [memberships,setMemberships]=useState<Membership[]>([]);
@@ -91,7 +92,17 @@ export default function MathLabReports(){
  const selected=useMemo(()=>fileContent&&topicKey?fileContent.records[topicKey]:null,[fileContent,topicKey]);
  const canonicalTopic=topicCatalog.find(t=>t.topic_key===topicKey)||null;
  const reviewLookup=new Map(reviews.map(x=>[x.report_id,x]));
- const reportCount=reports.length;
+ const visibleReports=role==='teacher'&&activeClass?reports.filter(r=>r.class_id===activeClass):reports;
+ const reportCount=visibleReports.length;
+ function exportReviewsCSV(){
+  if(role!=='teacher')return;
+  const header=['Класс','Код темы','Тема','Идентификатор ученика (тест)','Дата сдачи','Балл из 10','Комментарий','Дата проверки'];
+  const rows=[header,...visibleReports.map(x=>{const g=reviewLookup.get(x.id);return [classes.find(c=>c.id===x.class_id)?.label||'',x.topic_key,x.topic_title,x.student_id,x.submitted_at,g?.score??'',g?.feedback||'',g?.reviewed_at||'']})];
+  const output='\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([output],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='M-academy-Math-Lab-teacher-reviews.csv';document.body.append(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1200);
+  setMessage('Экспортированы только доступные вам отчёты ('+visibleReports.length+'). Не публикуйте CSV открыто.');
+ }
  async function submitReview(reportId:string){
   if(!sb||role!=='teacher')return;
   const draft=reviewDrafts[reportId];const score=Number(draft?.score);
@@ -156,9 +167,14 @@ export default function MathLabReports(){
    </>}
   </section>}
   {!!role&&<section className="card"><h2>{role==='student'?'Мои сданные работы':'Работы назначенных классов'} ({reportCount})</h2>
+   {role==='teacher'&&<div className="grid">
+    <div><label htmlFor="reviewClass">Выберите класс для просмотра</label><select id="reviewClass" value={activeClass} onChange={e=>setActiveClass(e.target.value)}>{classes.map(c=><option key={c.id} value={c.id}>{c.label} · {c.academic_year}</option>)}</select></div>
+    <div><p className="muted">Для проверки применяйте рубрику: гипотеза — 0–2; эксперименты — 0–3; математическое обоснование — 0–3; вывод — 0–2. Всего 10 баллов. Это внутренняя исследовательская оценка, не школьная отметка.</p>
+    <button className="btn" type="button" onClick={exportReviewsCSV} disabled={!visibleReports.length}>Экспортировать отчёты класса в CSV</button></div>
+   </div>}
    <p className="muted">Показаны до 500 последних отчётов, доступных вашему аккаунту. Отправка этапов A/B/C — это самоотчёт ученика, а не выставленная оценка учителя.</p>
-   {!reports.length?<p>Пока нет отчётов.</p>:<div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th>Класс</th><th>Тема</th>{role==='teacher'&&<th>Тестовый ID ученика</th>}<th>Дата</th><th>Исследование и проверка</th></tr></thead><tbody>
-    {reports.map(report=><tr key={report.id}><td>{classes.find(c=>c.id===report.class_id)?.label||'Класс'}</td><td>{report.topic_title}</td>{role==='teacher'&&<td>{report.student_id.slice(0,8)}…</td>}<td>{new Date(report.submitted_at).toLocaleDateString('ru-RU')}</td>
+   {!visibleReports.length?<p>Пока нет отчётов.</p>:<div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th>Класс</th><th>Тема</th>{role==='teacher'&&<th>Тестовый ID ученика</th>}<th>Дата</th><th>Исследование и проверка</th></tr></thead><tbody>
+    {visibleReports.map(report=><tr key={report.id}><td>{classes.find(c=>c.id===report.class_id)?.label||'Класс'}</td><td>{report.topic_title}</td>{role==='teacher'&&<td>{report.student_id.slice(0,8)}…</td>}<td>{new Date(report.submitted_at).toLocaleDateString('ru-RU')}</td>
      <td><details><summary>Открыть отчёт</summary><p><b>Цель:</b> {report.learning_objective||'Не указана'}</p><p><b>Гипотеза:</b> {report.hypothesis}</p><p><b>Вывод:</b> {report.conclusion}</p><ol>{report.observations.map((s,i)=><li key={i}>{s}</li>)}</ol>
       {reviewLookup.has(report.id)?<div className="card"><strong>Оценка учителя: {reviewLookup.get(report.id)!.score} / 10</strong><p>{reviewLookup.get(report.id)!.feedback}</p></div>
       :role==='teacher'?<div className="card"><strong>Проверка учителем</strong>
