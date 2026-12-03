@@ -5,7 +5,7 @@ if(!db){$("resultCount").textContent="Источник данных не заг�
 const subjectLabel={math:"Математика",algebra:"Алгебра",geometry:"Геометрия",analysis:"Алгебра и начала анализа"};
 const qs=new URLSearchParams(location.search), initialGrade=qs.get("grade"),initialSubject=qs.get("subject"),initialTopic=qs.get("topic");
 const returnCourse=qs.get("course"),returnRow=qs.get("row");
-const canReturn=/^\\d{1,3}$/.test(returnCourse||"")&&/^\\d{1,3}$/.test(returnRow||"")&&initialGrade&&/^(?:[5-9]|10|11)$/.test(initialGrade);
+const canReturn=/^\d{1,3}$/.test(returnCourse||"")&&/^\d{1,3}$/.test(returnRow||"")&&initialGrade&&/^(?:[5-9]|10|11)$/.test(initialGrade);
 $("returnHint").hidden=!canReturn;
 for(let n=5;n<=11;n++){const o=document.createElement("option");o.value=String(n);o.textContent=n+" класс";$("grade").append(o)}
 if(initialGrade&&/^(5|6|7|8|9|10|11)$/.test(initialGrade))$("grade").value=initialGrade;
