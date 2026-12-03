@@ -66,3 +66,15 @@ test('Teacher reviews are one-time and limited to assigned class, student only r
  assert.match(page,/\.rpc\('review_math_lab_report'/);
  assert.doesNotMatch(page,/\.from\('math_lab_reviews'\)\.insert\(/);
 });
+
+test('Teacher research export is role gated and spreadsheet formula safe',()=>{
+ assert.match(page,/function exportReviewsCSV\(\)/);
+ assert.match(page,/if\(role!=='teacher'\)return/);
+ assert.match(page,/visibleReports\.map\(/);
+ assert.match(page,/reports\.filter\(r=>r\.class_id===activeClass\)/);
+ assert.match(page,/csvCell\(value:unknown\)/);
+ assert.match(page,/\[=\+@-\]/);
+ assert.match(page,/URL\.revokeObjectURL/);
+ assert.match(page,/Гипотеза|гипотеза/);
+ assert.match(page,/0–10|0–2/);
+});
