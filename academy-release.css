@@ -22,3 +22,7 @@ body.ma-release[data-ma-page] .catalog-strip span{color:#46536e!important}
 body.ma-release[data-ma-page] .course .meta{color:#41516d!important}
 body.ma-release[data-ma-page] .stat,body.ma-release[data-ma-page] .source{color:#455471!important}
 body.ma-release:not([data-ma-page]) .tag{color:#4a368f}
+
+/* Final axe-core audit fixes: external source links and footer microcopy. */
+body.ma-release[data-ma-page] .bottom a{color:#5e45b2!important}
+body.ma-release:not([data-ma-page]) footer{color:#48516b!important}
