@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const sql=readFileSync(new URL('../../supabase/migrations/20261203150000_math_lab_reports.sql',import.meta.url),'utf8');
+const rubricMigration=readFileSync(new URL('../../supabase/migrations/20261203180000_math_lab_rubric.sql',import.meta.url),'utf8');
 const reviews=readFileSync(new URL('../../supabase/migrations/20261203170000_math_lab_reviews.sql',import.meta.url),'utf8');
 const topics=readFileSync(new URL('../../supabase/migrations/20261203160000_canonical_math_lab_topics.sql',import.meta.url),'utf8');
 const page=readFileSync(new URL('../app/lab-reports/page.tsx',import.meta.url),'utf8');
@@ -63,7 +64,9 @@ test('Teacher reviews are one-time and limited to assigned class, student only r
  assert.match(reviews,/Only assigned teacher may review this report/);
  assert.match(reviews,/revoke all on public\.math_lab_reviews from public,anon,authenticated/);
  assert.match(reviews,/grant select on public\.math_lab_reviews to authenticated/);
- assert.match(page,/\.rpc\('review_math_lab_report'/);
+ assert.match(rubricMigration,/create function public\.review_math_lab_rubric/);
+ assert.match(rubricMigration,/drop function public\.review_math_lab_report/);
+ assert.match(page,/\.rpc\('review_math_lab_rubric'/);
  assert.doesNotMatch(page,/\.from\('math_lab_reviews'\)\.insert\(/);
 });
 
@@ -77,4 +80,17 @@ test('Teacher research export is role gated and spreadsheet formula safe',()=>{
  assert.match(page,/URL\.revokeObjectURL/);
  assert.match(page,/Гипотеза|гипотеза/);
  assert.match(page,/0–10|0–2/);
+});
+
+test('Four teacher criterion scores are validated in database and match total',()=>{
+ assert.match(rubricMigration,/check\(score=hypothesis_points\+experiments_points\+reasoning_points\+conclusion_points\)/);
+ assert.match(rubricMigration,/p_hypothesis not between 0 and 2/);
+ assert.match(rubricMigration,/p_experiments not between 0 and 3/);
+ assert.match(rubricMigration,/p_reasoning not between 0 and 3/);
+ assert.match(rubricMigration,/p_conclusion not between 0 and 2/);
+ assert.match(page,/p_hypothesis:Number\(draft\.hypothesis\)/);
+ assert.match(page,/p_experiments:Number\(draft\.experiments\)/);
+ assert.match(page,/p_reasoning:Number\(draft\.reasoning\)/);
+ assert.match(page,/p_conclusion:Number\(draft\.conclusion\)/);
+ assert.match(page,/g\?\.hypothesis_points\?\?/);
 });
