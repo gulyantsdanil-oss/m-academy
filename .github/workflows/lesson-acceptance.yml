@@ -12,6 +12,11 @@ on:
       - 'math-lab-explorer.js'
       - 'math-lab-engines.js'
       - 'scripts/math-lab-audit.mjs'
+      - 'scripts/learning-objectives-audit.mjs'
+      - 'learning-objectives-data.js'
+      - 'learning-objectives-ui.js'
+      - 'learning-objectives.html'
+      - 'learning-objectives-sourced.csv'
       - 'math-lab-topic-render.js'
       - 'math-lab-topic-specs.js'
       - 'curriculum-data.js'
@@ -28,6 +33,11 @@ on:
       - 'math-lab-explorer.js'
       - 'math-lab-engines.js'
       - 'scripts/math-lab-audit.mjs'
+      - 'scripts/learning-objectives-audit.mjs'
+      - 'learning-objectives-data.js'
+      - 'learning-objectives-ui.js'
+      - 'learning-objectives.html'
+      - 'learning-objectives-sourced.csv'
       - 'math-lab-topic-render.js'
       - 'math-lab-topic-specs.js'
       - 'curriculum-data.js'
@@ -49,6 +59,8 @@ jobs:
         run: node scripts/lesson-acceptance.mjs
       - name: Verify 342 topic experiments and mathematical invariants
         run: node scripts/math-lab-audit.mjs
+      - name: Check provenance and track alignment of sourced learning objectives
+        run: node scripts/learning-objectives-audit.mjs
 
   classroom-browser:
     runs-on: ubuntu-latest
