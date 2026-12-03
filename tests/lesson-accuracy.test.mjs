@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const root=new URL('../',import.meta.url);
+const W={window:{}};
+for(const file of ['curriculum-data.js','lesson-curated.js','lesson-content.js']){
+ runInNewContext(readFileSync(new URL(file,root),'utf8'),W,{filename:file,timeout:10000});
+}
+const curriculum=W.window.MAcademyCurriculum,lessons=W.window.MAcademyLessons;
+const rows=curriculum.flatMap((p,course)=>p.topics.map((title,topic)=>({title,course,topic,entry:lessons.enriched(lessons.identify(course,topic))})));
+const exact=rows.filter(row=>row.entry.content.quality==='topic-specific'),overview=rows.filter(row=>row.entry.content.quality==='overview');
+test('Every catalog theme resolves, exactly authored packs take precedence',()=>{
+ assert.equal(rows.length,342);
+ assert.equal(Object.keys(W.window.MAcademyCuratedLessons).length,13);
+ assert.equal(exact.length,16,'Three topics appear in both 10th-grade streams');
+ assert.equal(exact.length+overview.length,342);
+ const sample=rows.find(x=>x.title==='Равнобедренный треугольник');
+ assert.match(sample.entry.content.definition,/основани/);
+ assert.match(sample.entry.content.formula,/AB = AC/);
+ assert.equal(sample.entry.content.quality,'topic-specific');
+});
+test('All 13 authored topics have explicit, non-placeholder worked examples and answer keys',()=>{
+ for(const [topic,item] of Object.entries(W.window.MAcademyCuratedLessons)){
+  assert.ok(item.definition.length>120,topic);
+  assert.ok(item.formula.length>20,topic);
+  assert.ok(item.worked.length>35,topic);
+  assert.ok(item.steps.length>55,topic);
+  assert.equal(item.practice.length,3,topic);
+  for(const [question,answer] of item.practice){
+   assert.ok(question.length>=18,topic);
+   assert.ok(answer.length>0&&!answer.includes('Открытое задание'),topic);
+  }
+ }
+});
+test('Broadly matched topics are explicitly described as unverified overviews',()=>{
+ for(const row of overview){
+  assert.match(row.entry.content.verified,/Обзорный материал/);
+  assert.equal(row.entry.content.quality,'overview');
+  assert.ok(row.entry.content.practice.length===3);
+ }
+});
+test('Independent mathematical answer assertions for curated examples',()=>{
+ const byTopic=t=>W.window.MAcademyCuratedLessons[t];
+ assert.ok(byTopic('Арифметическая прогрессия').steps.includes('22'));
+ assert.ok(byTopic('Сумма членов арифметической прогрессии').steps.includes('120'));
+ assert.ok(byTopic('Геометрическая прогрессия').steps.includes('162'));
+ assert.ok(byTopic('Сумма членов геометрической прогрессии').steps.includes('93'));
+ assert.ok(byTopic('Квадратные уравнения').steps.includes('x = 2'));
+ assert.ok(byTopic('Пропорция и её основное свойство').steps.includes('x = 6'));
+ assert.ok(byTopic('Простейшие тригонометрические уравнения').steps.includes('5π/6'));
+ assert.ok(byTopic('Равнобедренный треугольник').steps.includes('70°'));
+});
+test('Lessons load specific curriculum content before overview knowledge base',()=>{
+ const html=readFileSync(new URL('lesson.html',root),'utf8');
+ assert.ok(html.indexOf('lesson-curated.js')<html.indexOf('lesson-content.js'));
+ assert.match(html,/lesson\.content\.quality==="topic-specific"/);
+ assert.match(html,/role="note"/);
+});
