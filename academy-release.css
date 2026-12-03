@@ -1,0 +1,18 @@
+/* M-academy public 1.1: conservative visual harmonization and accessibility.
+   Apply only to pages with .ma-release, without changing layout engines. */
+:root{--ma-brand-deep:#29243f;--ma-brand-dark:#211c37;--ma-brand-violet:#7968d6;--ma-brand-accent:#a995f3;--ma-brand-paper:#f8f7fe;--ma-brand-border:#e6e1f5}
+body.ma-release{--blue:#7968d6;--navy:#211c37;--line:#e6e1f5;--bg:#f8f7fe}
+body.ma-release:not([data-ma-page]){background:var(--ma-brand-paper);color:#211c37}
+body.ma-release:not([data-ma-page]) :is(header.top,header.nav,.top){background:linear-gradient(115deg,#29243f,#382c57)!important;color:#fff}
+body.ma-release:not([data-ma-page]) :is(.hero){background:linear-gradient(115deg,#29243f,#413367 75%,#6252a2)!important}
+body.ma-release:not([data-ma-page]) .brand{color:#fff}
+body.ma-release:not([data-ma-page]) .brand span{color:#bbaaff}
+body.ma-release:not([data-ma-page]) .panel,body.ma-release:not([data-ma-page]) .card{border-color:var(--ma-brand-border)}
+body.ma-release:not([data-ma-page]) .btn.primary,body.ma-release:not([data-ma-page]) .btn.blue,body.ma-release:not([data-ma-page]) button.primary{background:#7968d6;border-color:#7968d6;color:white}
+body.ma-release:not([data-ma-page]) a:focus-visible,body.ma-release:not([data-ma-page]) button:focus-visible,body.ma-release:not([data-ma-page]) input:focus-visible,body.ma-release:not([data-ma-page]) select:focus-visible{outline:3px solid #aa92ff;outline-offset:3px}
+body.ma-release .ma-skip{position:fixed;top:-110px;left:16px;z-index:99999;display:inline-block;padding:12px 18px;border-radius:10px;background:#fff!important;color:#211c37!important;border:3px solid #7968d6;font-weight:800;text-decoration:none}
+body.ma-release .ma-skip:focus{top:12px}
+body.ma-release .ma-local-note{margin:12px 0;padding:11px 13px;background:#f2eefe;color:#393055;border:1px solid #e2d9fa;border-radius:11px;font-size:13px;line-height:1.55}
+body.ma-release .ma-local-note a{color:#5540ad;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){body.ma-release *,body.ma-release *::before,body.ma-release *::after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media print{body.ma-release .ma-skip{display:none!important}}
