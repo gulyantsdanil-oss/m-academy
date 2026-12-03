@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {runInNewContext} from 'node:vm';
@@ -93,4 +93,24 @@ test('Local data transparency, public sitemap and core index are published',()=>
  assert.ok(sitemap.includes('math-lab.html'));
  assert.ok(sitemap.includes('privacy.html'));
  assert.ok(robots.includes('Sitemap: '));
+});
+
+test('All literal static page links resolve across the complete public HTML collection',()=>{
+ const known=new Set(readdirSync(root));
+ const missing=[];
+ let count=0;
+ for(const file of known){
+  if(!file.endsWith('.html'))continue;
+  count++;
+  const html=readFileSync(path.join(root,file),'utf8');
+  for(const match of html.matchAll(/(?:href|src)=["']([^"'#?]+)(?:[?#][^"']*)?["']/g)){
+   const raw=match[1];
+   if(/^(?:https?:|mailto:|data:|javascript:|\/\/|#)/i.test(raw)||raw.includes('{'))continue;
+   const relative=raw.replace(/^\.\//,'');
+   if(!relative||relative==='.')continue;
+   if(!known.has(relative))missing.push(file+' → '+relative);
+  }
+ }
+ assert.ok(count>=39,'Expected at least 39 public HTML routes');
+ assert.deepEqual(missing,[]);
 });
