@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {runInNewContext} from 'node:vm';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const pages=['index.html','final.html','404.html','math-lab.html','math-lab-print.html','math-lab-journal.html','teacher-hub.html','catalog.html','lesson.html','tasks.html'];
 test('Final public routes and diagnostic modules exist',()=>{
@@ -29,4 +30,53 @@ test('Final route does not impersonate approved student production authenticatio
  const home=readFileSync(path.join(root,'index.html'),'utf8');
  assert.match(home,/href="\.\/final\.html"/);
  assert.match(home,/href="\.\/math-lab\.html"/);
+});
+
+test('Landing page contains an accessible bilingual interactive mathematics preview',()=>{
+ const html=readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(html,/id="homeLabDemo"/);
+ assert.match(html,/id="demoCurve"/);
+ assert.match(html,/id="demoA"/);
+ assert.match(html,/id="demoB"/);
+ assert.match(html,/home-lab-demo\\.js/);
+ assert.match(html,/href="#home-content"/);
+ assert.match(html,/Инструменты учителю/);
+ assert.match(html,/data-kk="Мұғалім құралдары"/);
+});
+test('Interactive graph responds to parameters and handles the degenerate a=0 case',()=>{
+ const attrs={};
+ const create=()=>({value:'',textContent:'',listeners:{},setAttribute(k,v){this[k]=v},append(){},addEventListener(k,fn){this.listeners[k]=fn}});
+ const nodes=new Map(['demoA','demoB','demoCurve','demoZero','demoVertex','demoFormula','demoSummary','demoGrid','demoReset'].map(id=>[id,create()]));
+ nodes.get('demoA').value='1';nodes.get('demoB').value='0';
+ const rootElement={querySelector(q){return nodes.get(q.slice(1))}};
+ const document={documentElement:{lang:'ru'},getElementById(id){return id==='homeLabDemo'?rootElement:null},createElementNS(){return create()}};
+ const browser={};
+ const source=readFileSync(path.join(root,'home-lab-demo.js'),'utf8');
+ runInNewContext(source,{document,window:browser});
+ const positive=nodes.get('demoCurve').d;
+ assert.ok(positive&&positive.includes('M'));
+ assert.match(nodes.get('demoSummary').textContent,/Вершина/);
+ nodes.get('demoB').value='2';nodes.get('demoB').listeners.input();
+ assert.match(nodes.get('demoFormula').textContent,/\\+ 2/);
+ assert.notEqual(nodes.get('demoCurve').d,positive);
+ nodes.get('demoA').value='0';nodes.get('demoA').listeners.input();
+ assert.match(nodes.get('demoSummary').textContent,/Постоянная функция/);
+ assert.equal(nodes.get('demoVertex').visibility,'hidden');
+ document.documentElement.lang='kk';
+ browser.MAcademyHomeDemo.refreshLabels();
+ assert.match(nodes.get('demoSummary').textContent,/Тұрақты функция/);
+ nodes.get('demoReset').listeners.click();
+ assert.equal(nodes.get('demoA').value,'1');
+ assert.equal(nodes.get('demoB').value,'0');
+});
+test('The seven central pages share visual tokens and keyboard navigation',()=>{
+ for(const p of ['catalog.html','lesson.html','teacher-hub.html','student-dashboard.html','math-lab.html','math-lab-journal.html','final.html']){
+  const contents=readFileSync(path.join(root,p),'utf8');
+  assert.match(contents,/academy-release\\.css/,p);
+  assert.match(contents,/class="ma-skip"/,p);
+  assert.match(contents,/id="main-content"/,p);
+ }
+ const styles=readFileSync(path.join(root,'academy-release.css'),'utf8');
+ assert.match(styles,/prefers-reduced-motion/);
+ assert.match(styles,/ma-skip:focus/);
 });
