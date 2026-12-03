@@ -266,7 +266,7 @@ declare v_id uuid; v_denied boolean:=false;
 begin
  select id into v_id from public.math_lab_reports limit 1;
  begin
-  perform public.review_math_lab_report(v_id,10,'Самостоятельно выставленная оценка');
+  perform public.review_math_lab_rubric(v_id,2,3,3,2,'Самостоятельно выставленная оценка');
  exception when others then v_denied:=true;
  end;
  if not v_denied then raise exception 'Student graded their own report'; end if;
@@ -284,16 +284,28 @@ begin
  end;
  if not v_denied then raise exception 'Teacher can alter submitted student report'; end if;
  -- Exactly one review, teacher can read it but cannot directly edit the score.
- perform public.review_math_lab_report((select id from public.math_lab_reports limit 1),8,'Хорошее сравнение двух опытов.');
- if (select count(*) from public.math_lab_reviews)<>1 then raise exception 'Teacher cannot read own review';end if;
+ perform public.review_math_lab_rubric((select id from public.math_lab_reports limit 1),2,2,3,1,'Хорошее сравнение двух опытов.');
+ if (select count(*) from public.math_lab_reviews where score=8 and hypothesis_points=2 and experiments_points=2 and reasoning_points=3 and conclusion_points=1)<>1 then raise exception 'Teacher cannot read verified four-part review';end if;
  v_denied:=false;
  begin
-  perform public.review_math_lab_report((select id from public.math_lab_reports limit 1),9,'Повторная оценка запрещена.');
+  perform public.review_math_lab_rubric((select id from public.math_lab_reports limit 1),2,3,3,1,'Повторная оценка запрещена.');
  exception when unique_violation then v_denied:=true;
  end;
  if not v_denied then raise exception 'Second review silently overwrote the first';end if;
 end
 $lab_teacher$;
+-- Invalid rubric must fail even for assigned teacher.
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $lab_bad_rubric$
+declare v_denied boolean:=false;
+begin
+ begin
+  perform public.review_math_lab_rubric((select id from public.math_lab_reports limit 1),3,2,3,1,'Недопустимый балл за гипотезу.');
+ exception when others then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Out-of-range criterion accepted'; end if;
+end
+$lab_bad_rubric$;
 set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
 do $lab_student_reads_review$
 begin
