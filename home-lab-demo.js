@@ -20,7 +20,8 @@ function render(){
  vertex.setAttribute('cx','300');vertex.setAttribute('cy',String(yCoord(b)));
  vertex.setAttribute('visibility',a!==0&&b>=-10&&b<=10?'visible':'hidden');
  const sign=b<0?' − ':' + ';
- equation.textContent='y = '+fmt(a)+'x²'+(b===0?'':sign+fmt(Math.abs(b)));
+ const term=a===0?'':(a===1?'x²':a===-1?'−x²':fmt(a)+'x²');
+ equation.textContent='y = '+(a===0?fmt(b):term+(b===0?'':sign+fmt(Math.abs(b))));
  const roots=a===0?(b===0?(kk?'шексіз көп':'бесконечно много'):(kk?'жоқ':'нет')):(-b/a>=0?(Math.abs(-b/a)<1e-8?'x = 0':'x = ±'+fmt(Math.sqrt(-b/a))):(kk?'жоқ':'нет'));
  const direction=a===0?(kk?'түзу сызық':'горизонтальная прямая'):(a>0?(kk?'жоғары':'вверх'):(kk?'төмен':'вниз'));
  summary.textContent=a===0?(kk?'Тұрақты функция: y = '+fmt(b)+'. Түбірлері: '+roots+'.':'Постоянная функция: y = '+fmt(b)+'. Корни: '+roots+'.'):(kk?'Төбесі (0; '+fmt(b)+'), тармақтары '+direction+'. Түбірлері: '+roots+'.':'Вершина (0; '+fmt(b)+'), ветви направлены '+direction+'. Корни: '+roots+'.');
