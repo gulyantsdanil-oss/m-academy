@@ -1,0 +1,36 @@
+name: M-academy — desktop and mobile browser QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - 'catalog.html'
+      - 'lesson.html'
+      - 'math-lab.html'
+      - 'student-dashboard.html'
+      - 'teacher-hub.html'
+      - 'final.html'
+      - 'privacy.html'
+      - 'academy-release.css'
+      - 'home-lab-demo.js'
+      - 'tests/browser-experience.test.mjs'
+      - '.github/workflows/browser-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright
+        run: npm install --no-save --no-audit --no-fund playwright
+      - name: Install Chromium and OS libraries
+        run: npx playwright install --with-deps chromium
+      - name: Desktop + mobile browser acceptance
+        run: node --test tests/browser-experience.test.mjs
