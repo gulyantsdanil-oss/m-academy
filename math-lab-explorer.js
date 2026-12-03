@@ -47,7 +47,7 @@ function load(){
   const block=document.createElement("div");block.className="slider";const label=document.createElement("label"),name=document.createElement("span"),val=document.createElement("strong");
   name.textContent=d[index];val.textContent=format(values[k]);label.append(name,val);
   const slider=document.createElement("input");slider.type="range";slider.min=d[index+1];slider.max=d[index+2];slider.step=d[index+4];slider.value=values[k];slider.setAttribute("aria-label",d[index]);
-  slider.addEventListener("input",()=>{values[k]=Number(slider.value);val.textContent=format(values[k]);draw();save()});
+  slider.addEventListener("input",()=>{values[k]=Number(slider.value);val.textContent=format(values[k]);const old=records[key()];if(old?.inquiryProgress)old.inquiryProgress.c=false;draw();save()});
   block.append(label,slider);p.append(block)
  }
  $("badge").textContent=selected.grade+" класс · "+selected.subjectLabel;
@@ -157,6 +157,7 @@ for(const id of ["search","subject","family"])$(id).addEventListener("input",ren
 for(const id of ["hypothesis","conclusion","learningObjective"])$(id).addEventListener("input",save);
 for(const [id,k] of [["inquiryMarkA","a"],["inquiryMarkB","b"]])$(id).addEventListener("click",()=>{
  const state=records[key()]?.inquiryProgress||{a:false,b:false,c:false};
+ if(k==="b"&&(records[key()]?.observations||[]).length<2){status("Для этапа B добавьте минимум два наблюдения.");return}
  state[k]=!state[k];
  records[key()]={...(records[key()]||{}),inquiryProgress:state};
  save();renderInquiry();
