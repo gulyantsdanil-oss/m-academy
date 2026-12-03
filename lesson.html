@@ -28,7 +28,11 @@ function trainerId(title){const s=String(title).toLowerCase();if(/арифмет
 function labId(){if(cur.grade===7&&/линейн.*функц/i.test(cur.topic))return "linear";if(cur.grade===8&&/квадратич|парабол/i.test(cur.topic))return "quadratic";if(cur.grade===9&&/арифметическ.*прогресс/i.test(cur.topic))return "sequence";return ""}
 const storageKey=cur?"m-academy-lesson-progress-v1::"+cur.courseIndex+"::"+cur.topicIndex:"";
 let state={checked:[false,false,false],notes:""};if(cur)try{const v=JSON.parse(localStorage.getItem(storageKey)||"null");if(v&&Array.isArray(v.checked)){state.checked=[0,1,2].map(i=>!!v.checked[i]);state.notes=String(v.notes||"").slice(0,3000)}}catch{}
-function persist(){if(!cur)return;try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
+function persist(){if(!cur)return;try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}
+ // A checked exercise indicates activity, NOT verified mastery or a grade.
+ // Create a zero-confidence starting record only if no stronger evidence exists.
+ if(state.checked.some(Boolean)&&window.MAcademyMastery){const id=cur.courseIndex+":"+cur.topicIndex;const prior=window.MAcademyMastery.get(id);if(!prior.updatedAt)window.MAcademyMastery.recordSelf(id,0)}
+}
 function link(course,index){return "./lesson.html?"+new URLSearchParams({course:String(course),topic:String(index)})}
 function updateProgress(){const done=state.checked.filter(Boolean).length;$("progressText").textContent=T("progress")+": "+done+"/3";$("progressBadge").textContent=Math.round(done/3*100)+"%";$("progressFill").style.width=Math.round(done/3*100)+"%"}
 function renderProblems(){
