@@ -1,6 +1,7 @@
 (function(){"use strict";
 const $=id=>document.getElementById(id),curriculum=window.MAcademyCurriculum||[],engine=window.MAcademyLabEngines,registry=window.MAcademyLabTopics,advanced=window.MAcademyLabSpecial,STORE="m-academy-math-lab-explorer-v1";
-if(!engine||!registry||!advanced||!curriculum.length){$("status").textContent="Не удалось загрузить каталог или модели. Обновите страницу.";return}
+if(!engine||!registry||!advanced||!inquiry||!curriculum.length){$("status").textContent="Не удалось загрузить каталог или модели. Обновите страницу.";return}
+const inquiry=window.MAcademyInquiry;
 const all=curriculum.flatMap((p,course)=>p.topics.map((topic,row)=>({...registry.create(p,topic,course,row),course,row,subjectLabel:p.subjectRu,family:engine.pick(topic,p.subject)})));
 let grade="",selected=all[0],values={},records={};
 try{const x=JSON.parse(localStorage.getItem(STORE)||"{}");if(x&&typeof x==="object")records=x}catch{}
@@ -26,22 +27,23 @@ function showPending(){
 
 }
 
+let activity=null;
 const format=n=>Number.isFinite(n)?Number(n.toFixed(3)).toLocaleString("ru-RU"):"—";
 function status(t){$("status").textContent=t}
 function save(){
- try{records[key()]={values:{...values},hypothesis:$("hypothesis").value.slice(0,1200),conclusion:$("conclusion").value.slice(0,1800),learningObjective:$("learningObjective").value.slice(0,500),objectiveMeta:records[key()]?.objectiveMeta?.code===$("learningObjective").value.trim()?records[key()].objectiveMeta:null,observations:(records[key()]?.observations||[]).slice(-25)};localStorage.setItem(STORE,JSON.stringify(records))}
+ try{records[key()]={values:{...values},hypothesis:$("hypothesis").value.slice(0,1200),conclusion:$("conclusion").value.slice(0,1800),learningObjective:$("learningObjective").value.slice(0,500),objectiveMeta:records[key()]?.objectiveMeta?.code===$("learningObjective").value.trim()?records[key()].objectiveMeta:null,inquiryProgress:records[key()]?.inquiryProgress||{a:false,b:false,c:false},observations:(records[key()]?.observations||[]).slice(-25)};localStorage.setItem(STORE,JSON.stringify(records))}
  catch{status("Не удалось сохранить данные. Экспортируйте отчёт TXT.")}
 }
 function load(){
  const d=advanced.parameters(selected),saved=records[key()]||{};
- values={a:Number.isFinite(Number(saved.values?.a))?Number(saved.values.a):d[4],b:Number.isFinite(Number(saved.values?.b))?Number(saved.values.b):d[9]};
- values.a=Math.min(d[3],Math.max(d[2],values.a));
- values.b=Math.min(d[8],Math.max(d[7],values.b));
+ values={a:Number.isFinite(Number(saved.values?.a))?Number(saved.values.a):d[3],b:Number.isFinite(Number(saved.values?.b))?Number(saved.values.b):d[8]};
+ values.a=Math.min(d[2],Math.max(d[1],values.a));
+ values.b=Math.min(d[7],Math.max(d[6],values.b));
  $("hypothesis").value=String(saved.hypothesis||"").slice(0,1200);
  $("conclusion").value=String(saved.conclusion||"").slice(0,1800);
  $("learningObjective").value=String(saved.learningObjective||"").slice(0,500);
  const p=$("params");p.replaceChildren();
- for(const [index,k] of [[1,"a"],[6,"b"]]){
+ for(const [index,k] of [[0,"a"],[5,"b"]]){
   const block=document.createElement("div");block.className="slider";const label=document.createElement("label"),name=document.createElement("span"),val=document.createElement("strong");
   name.textContent=d[index];val.textContent=format(values[k]);label.append(name,val);
   const slider=document.createElement("input");slider.type="range";slider.min=d[index+1];slider.max=d[index+2];slider.step=d[index+4];slider.value=values[k];slider.setAttribute("aria-label",d[index]);
@@ -91,9 +93,24 @@ function sequenceExperiment(){
  const n=9; // test a term not displayed in the 1–8 table
  return {n,answer:geometric?a*b**(n-1):a+(n-1)*b,kind};
 }
+function renderInquiry(){
+ activity=inquiry.build(selected,values,advanced);
+ $("inquiryA").textContent=activity.stageA;
+ $("inquiryB").textContent=activity.stageB;
+ $("inquiryC").textContent=activity.stageC;
+ $("inquiryNote").textContent=activity.note;
+ $("inquiryAnswerRow").hidden=!activity.auto;
+ $("inquiryAnswer").value="";
+ $("inquiryFeedback").textContent=activity.auto?"Ответ вычисляется для нового набора параметров, не показанного на графике.":"Запишите прогноз и обоснование в поле «Вывод».";
+ const p=records[key()]?.inquiryProgress||{};
+ $("inquiryProgress").textContent=["a","b","c"].filter(k=>p[k]).length+" из 3 этапов отмечено. Оценивание не является школьной отметкой.";
+ $("inquiryMarkA").textContent=p.a?"✓ A выполнено":"A выполнено";
+ $("inquiryMarkB").textContent=p.b?"✓ B выполнено":"B выполнено";
+}
 function draw(){
  const result=advanced.render(selected,values);
  const sequence=sequenceExperiment();
+ renderInquiry();
  const numeric=sequence?null:result.metrics.find(([name,value])=>Number.isFinite(Number(String(value).replace(",", "."))));
  window.__mathLabQuickAnswer=sequence?sequence.answer:numeric?Number(String(numeric[1]).replace(",", ".")):null;
  $("quickQuestion").textContent=sequence?"Вычислите "+(sequence.kind==="geomSeq"?"b":"a")+"₉ по общей формуле, используя текущие параметры. В таблице показаны только первые восемь членов.":numeric?"По теме «"+selected.topic+"» вычислите показатель «"+numeric[0]+"» при текущих параметрах. Ответ можно округлить до тысячных.": "По теме «"+selected.topic+"» объясните полученный результат через гипотезу и наблюдения.";
@@ -138,6 +155,21 @@ $("statTopics").textContent=all.length+" тем каталога";
  $("modelTypes").textContent=new Set(all.map(t=>t.mode)).size+" типов экспериментов";
 for(const id of ["search","subject","family"])$(id).addEventListener("input",renderCatalog);
 for(const id of ["hypothesis","conclusion","learningObjective"])$(id).addEventListener("input",save);
+for(const [id,k] of [["inquiryMarkA","a"],["inquiryMarkB","b"]])$(id).addEventListener("click",()=>{
+ const state=records[key()]?.inquiryProgress||{a:false,b:false,c:false};
+ state[k]=!state[k];
+ records[key()]={...(records[key()]||{}),inquiryProgress:state};
+ save();renderInquiry();
+});
+$("inquiryCheck").addEventListener("click",()=>{
+ const result=inquiry.check(activity,$("inquiryAnswer").value);
+ $("inquiryFeedback").textContent=result.message;
+ if(result.ok){
+  const state=records[key()]?.inquiryProgress||{a:false,b:false,c:false};
+  state.c=true;records[key()]={...(records[key()]||{}),inquiryProgress:state};save();
+  $("inquiryProgress").textContent=["a","b","c"].filter(k=>state[k]).length+" из 3 этапов отмечено. Оценивание не является школьной отметкой.";
+ }
+});
 function clearPendingUrl(){
  const params=new URLSearchParams(location.search);params.delete("objective");
  history.replaceState(null,"","?"+params.toString());
@@ -164,9 +196,9 @@ $("capture").addEventListener("click",()=>{
  const entry=records[key()]||{};entry.observations=[...(entry.observations||[]),item].slice(-25);records[key()]=entry;save();renderObservations();status("Наблюдение добавлено.")
 });
 $("clear").addEventListener("click",()=>{if(!confirm("Очистить наблюдения этой темы?"))return;const entry=records[key()]||{};entry.observations=[];records[key()]=entry;save();renderObservations()});
-$("reset").addEventListener("click",()=>{const d=advanced.parameters(selected);values={a:d[4],b:d[9]};save();load()});
+$("reset").addEventListener("click",()=>{const d=advanced.parameters(selected);values={a:d[3],b:d[8]};save();load()});
 $("download").addEventListener("click",()=>{
- const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Тематическая модель: "+selected.focus,"Статус: "+selected.kind,"Цель обучения из КТП: "+(data.learningObjective||"Не указана учителем"),"Источник выбранной цели: "+(data.objectiveMeta?.sourceUrl||"Не зафиксирован"),"Статус проверки: "+(data.objectiveMeta?.status||"Учитель вводил цель вручную / не указана"),"Формулировка из справочника: "+(data.objectiveMeta?.summary||"Не указана"),"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","","Исследовательский вопрос: "+selected.question,"Методическое ограничение: "+(selected.reviewNote||"Модель иллюстрирует свойства, но не заменяет доказательство."),"Эксперимент: "+selected.challenge,"","Математическая иллюстрация не заменяет строгое доказательство."].join("\r\n");
+ const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Тематическая модель: "+selected.focus,"Статус: "+selected.kind,"Цель обучения из КТП: "+(data.learningObjective||"Не указана учителем"),"Источник выбранной цели: "+(data.objectiveMeta?.sourceUrl||"Не зафиксирован"),"Статус проверки: "+(data.objectiveMeta?.status||"Учитель вводил цель вручную / не указана"),"Формулировка из справочника: "+(data.objectiveMeta?.summary||"Не указана"),"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","Этапы A/B/C: "+JSON.stringify(data.inquiryProgress||{}),"Тип проверки C: "+(activity?.auto?"Числовая модель":"Письменное обоснование"),"","Исследовательский вопрос: "+selected.question,"Методическое ограничение: "+(selected.reviewNote||"Модель иллюстрирует свойства, но не заменяет доказательство."),"Эксперимент: "+selected.challenge,"","Математическая иллюстрация не заменяет строгое доказательство."].join("\r\n");
  const blob=new Blob(["\uFEFF"+report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="M-academy-Math-Lab-"+selected.grade+".txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
 });
 markGrades();load();renderCatalog();
