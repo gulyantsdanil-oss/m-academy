@@ -147,9 +147,12 @@
 .ma-home-demo .demo-links :is(a,button):focus-visible{outline:3px solid #7968d6;outline-offset:3px}
 .ma-home-demo .demo-privacy{font-size:12px;color:#685d80}
 @media(max-width:800px){.ma-home-demo{grid-template-columns:1fr;padding:18px;margin:22px 0}.ma-home-demo .demo-chart{max-width:700px}}
+
+.home-skip{position:fixed;z-index:2000;top:-100px;left:12px;background:white;color:#282343;padding:11px 17px;border-radius:10px;border:3px solid #7968d6;font-weight:850;text-decoration:none}.home-skip:focus{top:12px}
 </style>
 </head>
 <body>
+  <a class="home-skip" href="#home-content" data-ru="Перейти к содержанию" data-kk="Негізгі мазмұнға өту">Перейти к содержанию</a>
   <div class="top-area">
     <div class="shell">
       <header class="navbar">
@@ -170,12 +173,12 @@
           <button type="button" id="menuToggle" class="hamburger" aria-controls="mainnav" aria-expanded="false" aria-label="Открыть меню">☰</button>
         </div>
       </header>
-      <main class="hero">
+      <main class="hero" id="home-content">
         <div class="hero-copy">
           <span class="eyebrow" data-ru="Изучай, преподавай, вдохновляй" data-kk="Оқы, үйрет, шабыттандыр">Изучай, преподавай, вдохновляй</span>
-          <h1 data-ru="Современная платформа для изучения и преподавания математики" data-kk="Математиканы үйренуге және оқытуға арналған заманауи платформа">Современная платформа для изучения и преподавания математики</h1>
-          <p data-ru="Уроки и материалы для школьников 5–11 классов, удобные инструменты для преподавателей и пространство для математических открытий." data-kk="5–11 сынып оқушыларына арналған сабақтар мен материалдар, мұғалімдерге қолайлы құралдар және математикалық зерттеулер кеңістігі.">Уроки и материалы для школьников 5–11 классов, удобные инструменты для преподавателей и пространство для математических открытий.</p>
-          <div class="buttons"><a href="./catalog.html" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m7 4 14 8-14 8z"/></svg><span data-ru="Начать учиться" data-kk="Оқуды бастау">Начать учиться</span></a><a href="./teacher-hub.html" class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6c3 3 9 3 12 0v-6M22 10v8"/></svg><span data-ru="Стать преподавателем" data-kk="Мұғалімге арналған">Стать преподавателем</span></a></div>
+          <h1 data-ru="Исследуйте математику. Учитесь. Создавайте уроки." data-kk="Математиканы зерттеңіз. Үйреніңіз. Сабақ құрастырыңыз.">Исследуйте математику. Учитесь. Создавайте уроки.</h1>
+          <p data-ru="Уроки и тренажёры 5–11 классов, интерактивная Math Lab с исследовательскими заданиями и инструменты подготовки уроков для учителя." data-kk="5–11 сыныптарға арналған сабақтар мен жаттығулар, зерттеу тапсырмалары бар интерактивті Math Lab және мұғалімдерге сабақ дайындау құралдары.">Уроки и тренажёры 5–11 классов, интерактивная Math Lab с исследовательскими заданиями и инструменты подготовки уроков для учителя.</p>
+          <div class="buttons"><a href="./catalog.html" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m7 4 14 8-14 8z"/></svg><span data-ru="Начать учиться" data-kk="Оқуды бастау">Начать учиться</span></a><a href="./teacher-hub.html" class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6c3 3 9 3 12 0v-6M22 10v8"/></svg><span data-ru="Инструменты учителю" data-kk="Мұғалім құралдары">Инструменты учителю</span></a></div>
         </div>
         <div class="hero-art" role="img" aria-label="Стилизованный ноутбук с параболой, математическими символами и книгами">
           <div class="art-glow"></div><span class="infinity" aria-hidden="true">∞</span><div class="polyhedron"></div>
