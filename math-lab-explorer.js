@@ -97,7 +97,7 @@ function draw(){
  const numeric=sequence?null:result.metrics.find(([name,value])=>Number.isFinite(Number(String(value).replace(",", "."))));
  window.__mathLabQuickAnswer=sequence?sequence.answer:numeric?Number(String(numeric[1]).replace(",", ".")):null;
  $("quickQuestion").textContent=sequence?"Вычислите "+(sequence.kind==="geomSeq"?"b":"a")+"₉ по общей формуле, используя текущие параметры. В таблице показаны только первые восемь членов.":numeric?"По теме «"+selected.topic+"» вычислите показатель «"+numeric[0]+"» при текущих параметрах. Ответ можно округлить до тысячных.": "По теме «"+selected.topic+"» объясните полученный результат через гипотезу и наблюдения.";
- $("quickAnswer").value="";$("quickFeedback").textContent=numeric?"Введите число и проверьте себя."+(selected.limited?" Это проверка частного примера, а не всей темы.":""):"Для этого вопроса требуется письменное объяснение.";
+ $("quickAnswer").value="";$("quickFeedback").textContent=sequence?"Вычислите девятый член самостоятельно и введите число. Допускается округление до тысячных.":numeric?"Введите число и проверьте себя."+(selected.limited?" Это проверка частного примера, а не всей темы.":""):"Для этого вопроса требуется письменное объяснение.";
  $("model").innerHTML=result.svg;
  $("formula").textContent=result.formula;
  $("metrics").replaceChildren();
