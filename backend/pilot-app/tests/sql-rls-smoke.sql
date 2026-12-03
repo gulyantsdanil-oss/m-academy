@@ -198,4 +198,97 @@ begin
 end
 $$;
 
+
+-- Math Lab canonical-topic, submission and RLS behavioral tests.
+-- This synthetic fixture runs under a transaction rolled back at the end.
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $lab_student$
+declare
+ v_topic record;
+ v_report uuid;
+ v_denied boolean;
+ v_count integer;
+begin
+ select topic_key,topic_title into v_topic from public.math_lab_topics where grade=9 order by topic_key limit 1;
+ if v_topic.topic_key is null then raise exception 'Missing canonical topic catalogue'; end if;
+ v_report:=public.submit_math_lab_report(
+  'cccccccc-cccc-4ccc-8ccc-cccccccccccc',v_topic.topic_key,v_topic.topic_title,
+  '', 'Гипотеза: увеличение первого параметра влияет на результат.',
+  'Вывод основан на сравнении двух различных наборов параметров.',
+  '["a=2; b=3; result=5","a=4; b=3; result=7"]'::jsonb,true,true,true);
+ if v_report is null or (select count(*) from public.math_lab_reports where id=v_report)<>1 then
+  raise exception 'Student cannot submit or read own Math Lab report'; end if;
+ v_denied:=false;
+ begin
+  perform public.submit_math_lab_report(
+   'cccccccc-cccc-4ccc-8ccc-cccccccccccc',v_topic.topic_key,v_topic.topic_title,
+   '', 'Гипотеза о зависимости наблюдаемых значений.',
+   'Проверенный по двум опытам математический вывод.',
+   '["a=2; b=3; x","a=4; b=3; y"]'::jsonb,true,true,true);
+ exception when unique_violation then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Duplicate Math Lab report was accepted'; end if;
+ v_denied:=false;
+ begin
+  perform public.submit_math_lab_report(
+   'cccccccc-cccc-4ccc-8ccc-cccccccccccc',v_topic.topic_key,'Подставная несуществующая тема',
+   '', 'Гипотеза о зависимости наблюдаемых значений.',
+   'Проверенный по двум опытам математический вывод.',
+   '["a=2; b=3; x","a=4; b=3; y"]'::jsonb,true,true,true);
+ exception when others then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Forged topic title was accepted'; end if;
+ v_denied:=false;
+ begin
+  perform public.submit_math_lab_report(
+   'dddddddd-dddd-4ddd-8ddd-dddddddddddd',v_topic.topic_key,v_topic.topic_title,
+   '', 'Гипотеза о зависимости наблюдаемых значений.',
+   'Проверенный по двум опытам математический вывод.',
+   '["a=2; b=3; x","a=4; b=3; y"]'::jsonb,true,true,true);
+ exception when others then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Submission to another school was accepted'; end if;
+ v_denied:=false;
+ begin
+  insert into public.math_lab_reports(school_id,class_id,student_id,topic_key,topic_title,hypothesis,conclusion,observations,stage_a,stage_b,stage_c)
+  values('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','cccccccc-cccc-4ccc-8ccc-cccccccccccc',auth.uid(),v_topic.topic_key,v_topic.topic_title,
+   'Гипотеза о зависимости наблюдаемых значений.','Проверенный по двум опытам математический вывод.',
+   '["a=2; b=3; x","a=4; b=3; y"]'::jsonb,true,true,true);
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Client inserted Math Lab report directly'; end if;
+end
+$lab_student$;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $lab_teacher$
+declare v_count integer; v_denied boolean:=false;
+begin
+ select count(*) into v_count from public.math_lab_reports;
+ if v_count<>1 then raise exception 'Assigned teacher cannot read Math Lab report'; end if;
+ begin
+  update public.math_lab_reports set conclusion='Teacher changed student conclusion';
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Teacher can alter submitted student report'; end if;
+end
+$lab_teacher$;
+set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+do $lab_unassigned$
+declare v_denied boolean:=false; v_topic record;
+begin
+ if (select count(*) from public.math_lab_reports)<>0 then
+  raise exception 'Unassigned account can read Math Lab reports'; end if;
+ select topic_key,topic_title into v_topic from public.math_lab_topics limit 1;
+ begin
+  perform public.submit_math_lab_report(
+   'cccccccc-cccc-4ccc-8ccc-cccccccccccc',v_topic.topic_key,v_topic.topic_title,
+   '', 'Гипотеза о зависимости наблюдаемых значений.',
+   'Проверенный по двум опытам математический вывод.',
+   '["a=2; b=3; x","a=4; b=3; y"]'::jsonb,true,true,true);
+ exception when others then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Unassigned account submitted a Math Lab report'; end if;
+end
+$lab_unassigned$;
+
 rollback;
