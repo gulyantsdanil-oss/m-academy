@@ -6,6 +6,8 @@ on:
       - 'index.html'
       - 'catalog.html'
       - 'lesson.html'
+      - 'lesson-curated.js'
+      - 'lesson-content.js'
       - 'math-lab.html'
       - 'student-dashboard.html'
       - 'teacher-hub.html'
