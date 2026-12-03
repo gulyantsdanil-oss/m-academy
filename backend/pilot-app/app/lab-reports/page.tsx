@@ -6,6 +6,7 @@ import {getSupabase} from '@/lib/supabase';
 type Membership={school_id:string;role:'teacher'|'student'|'admin';active:boolean};
 type ClassRow={id:string;school_id:string;label:string;academic_year:string};
 type Enrollment={class_id:string;school_id:string};
+type TopicMeta={topic_key:string;topic_title:string;grade:number;subject:string;profile:string};
 type Report={id:string;school_id:string;class_id:string;student_id:string;topic_key:string;topic_title:string;learning_objective:string;hypothesis:string;conclusion:string;observations:string[];stage_a:boolean;stage_b:boolean;stage_c:boolean;submitted_at:string};
 type LocalRecord={hypothesis?:string;conclusion?:string;learningObjective?:string;observations?:string[];inquiryProgress?:{a?:boolean;b?:boolean;c?:boolean}};
 type Backup={format:string;version:number;records:Record<string,LocalRecord>};
@@ -32,7 +33,7 @@ export default function MathLabReports(){
  const [activeClass,setActiveClass]=useState('');
  const [fileContent,setFileContent]=useState<Backup|null>(null);
  const [topicKey,setTopicKey]=useState('');
- const [topicTitle,setTopicTitle]=useState('');
+ const [topicCatalog,setTopicCatalog]=useState<TopicMeta[]>([]);
  const [pending,setPending]=useState(false);
  const [error,setError]=useState('');
  const [message,setMessage]=useState('');
@@ -63,15 +64,17 @@ export default function MathLabReports(){
     sb.from('classes').select('id,school_id,label,academic_year').eq('school_id',selectedSchool).limit(500),
     role==='student'?sb.from('class_students').select('class_id,school_id').eq('school_id',selectedSchool).eq('student_id',uid).limit(500):
       sb.from('class_teachers').select('class_id,school_id').eq('school_id',selectedSchool).eq('teacher_id',uid).limit(500),
+    sb.from('math_lab_topics').select('topic_key,topic_title,grade,subject,profile').order('grade').limit(400),
     sb.from('math_lab_reports')
      .select('id,school_id,class_id,student_id,topic_key,topic_title,learning_objective,hypothesis,conclusion,observations,stage_a,stage_b,stage_c,submitted_at')
      .eq('school_id',selectedSchool).order('submitted_at',{ascending:false}).limit(500)
    ]);
    if(!live)return;
-   const [c,e,r]=requests;
-   if(c.error||e.error||r.error){setError(c.error?.message||e.error?.message||r.error?.message||'Ошибка чтения');setPending(false);return}
+   const [c,e,t,r]=requests;
+   if(c.error||e.error||t.error||r.error){setError(c.error?.message||e.error?.message||t.error?.message||r.error?.message||'Ошибка чтения');setPending(false);return}
    const permitted=new Set(((e.data||[]) as Enrollment[]).map(x=>x.class_id));
    setEnrollments((e.data||[]) as Enrollment[]);
+   setTopicCatalog((t.data||[]) as TopicMeta[]);
    setClasses(((c.data||[]) as ClassRow[]).filter(x=>permitted.has(x.id)));
    setReports(((r.data||[]) as Report[]).filter(x=>permitted.has(x.class_id)&&(role==='teacher'||x.student_id===uid)));
    setActiveClass(v=>permitted.has(v)?v:((e.data||[])[0]?.class_id||''));
@@ -79,6 +82,7 @@ export default function MathLabReports(){
   })();return()=>{live=false};
  },[uid,selectedSchool,role,revision]);
  const selected=useMemo(()=>fileContent&&topicKey?fileContent.records[topicKey]:null,[fileContent,topicKey]);
+ const canonicalTopic=topicCatalog.find(t=>t.topic_key===topicKey)||null;
  const reportCount=reports.length;
  async function loadBackup(file:File){
   setMessage('');setError('');
@@ -87,17 +91,17 @@ export default function MathLabReports(){
    const parsed=JSON.parse(await file.text()) as Backup;
    if(parsed.format!=='m-academy-math-lab-backup'||parsed.version!==1||!parsed.records||typeof parsed.records!=='object'||Array.isArray(parsed.records))throw Error('Неподдерживаемый формат. Создайте копию в журнале Math Lab.');
    if(Object.keys(parsed.records).length>342)throw Error('Слишком много исследований.');
-   setFileContent(parsed);setTopicKey('');setTopicTitle('');
+   setFileContent(parsed);setTopicKey('');
    setMessage('Резервная копия прочитана локально. Пока ничего не отправлено на сервер.');
   }catch(e){setFileContent(null);setError(errorText(e))}
  }
  async function submit(){
   if(!sb||!role||role!=='student'||!selected||!activeClass)return;
   if(!isReportRecord(selected)||!uniqueExperiments(selected.observations||[])){setError('Для отправки нужны A/B/C, гипотеза, вывод и два опыта с различными параметрами.');return}
-  if(!/^\d{1,3}:\d{1,3}$/.test(topicKey)||topicTitle.trim().length<3||topicTitle.trim().length>250){setError('Укажите правильный ключ и тему работы.');return}
+  if(!canonicalTopic||!/^\d{1,3}:\d{1,3}$/.test(topicKey)){setError('Тема отсутствует в подтверждённом серверном каталоге.');return}
   setPending(true);setError('');setMessage('');
   const result=await sb.rpc('submit_math_lab_report',{
-   p_class_id:activeClass,p_topic_key:topicKey,p_topic_title:topicTitle.trim(),
+   p_class_id:activeClass,p_topic_key:topicKey,p_topic_title:canonicalTopic.topic_title,
    p_learning_objective:selected.learningObjective||'',p_hypothesis:selected.hypothesis,
    p_conclusion:selected.conclusion,p_observations:selected.observations,
    p_stage_a:true,p_stage_b:true,p_stage_c:true
@@ -124,11 +128,11 @@ export default function MathLabReports(){
    <p className="muted">Сначала сохраните исследование на публичном сайте через «Журнал исследований → Резервная копия JSON». Здесь импортируйте файл и выберите одну тему. Отправка необратима.</p>
    <div className="grid"><div><label htmlFor="labClass">Мой класс</label><select id="labClass" value={activeClass} onChange={e=>setActiveClass(e.target.value)}>{classes.map(c=><option key={c.id} value={c.id}>{c.label} · {c.academic_year}</option>)}</select></div>
    <div><label htmlFor="labBackup">Локальная резервная копия</label><input id="labBackup" type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];if(f)void loadBackup(f)}}/></div></div>
-   {fileContent&&<><label htmlFor="labTopic">Выберите сохранённую тему</label><select id="labTopic" value={topicKey} onChange={e=>setTopicKey(e.target.value)}><option value="">Выберите работу</option>{Object.keys(fileContent.records).filter(k=>/^\d{1,3}:\d{1,3}$/.test(k)).map(k=><option key={k} value={k}>Тема каталога {k}</option>)}</select>
-    {selected&&<><label htmlFor="labTitle">Название темы (проверьте по каталогу)</label><input id="labTitle" value={topicTitle} maxLength={250} onChange={e=>setTopicTitle(e.target.value)} placeholder="Название темы Math Lab"/>
+   {fileContent&&<><label htmlFor="labTopic">Выберите сохранённую тему</label><select id="labTopic" value={topicKey} onChange={e=>setTopicKey(e.target.value)}><option value="">Выберите работу</option>{Object.keys(fileContent.records).filter(k=>topicCatalog.some(t=>t.topic_key===k)).map(k=>{const t=topicCatalog.find(x=>x.topic_key===k)!;return <option key={k} value={k}>{t.grade} кл. · {t.topic_title} · {t.subject}{t.profile?' · '+t.profile.toUpperCase():''}</option>})}</select>
+    {selected&&<><p><strong>Тема из серверного каталога:</strong> {canonicalTopic?.topic_title||"Не найдена"}</p>
      <p className="muted">Наблюдений: {selected.observations?.length||0} · A/B/C: {selected.inquiryProgress?.a?'✓':'—'} / {selected.inquiryProgress?.b?'✓':'—'} / {selected.inquiryProgress?.c?'✓':'—'}</p>
      <p><strong>Гипотеза:</strong> {selected.hypothesis||'—'}</p><p><strong>Вывод:</strong> {selected.conclusion||'—'}</p>
-     <button className="btn" type="button" disabled={pending||!activeClass||!isReportRecord(selected)} onClick={()=>void submit()}>{pending?'Отправляем…':'Отправить выбранную работу'}</button>
+     <button className="btn" type="button" disabled={pending||!activeClass||!canonicalTopic||!isReportRecord(selected)} onClick={()=>void submit()}>{pending?'Отправляем…':'Отправить выбранную работу'}</button>
     </>}
    </>}
   </section>}
