@@ -21,7 +21,8 @@ for(const source of db.sourceIndex){
 }
 function render(){
  const search=$("search").value.trim().toLowerCase(),grade=$("grade").value,subject=$("subject").value;
- const matches=db.records.filter(row=>(!grade||String(row.grade)===grade)&&(!subject||row.subject===subject)&&(!search||row.code.toLowerCase().includes(search)||row.summary.toLowerCase().includes(search)));
+ const profile=new URLSearchParams(location.search).get("profile");
+ const matches=db.records.filter(row=>(!grade||String(row.grade)===grade)&&(!subject||row.subject===subject)&&(!profile||row.profile===profile||row.grade<10)&&(!search||row.code.toLowerCase().includes(search)||row.summary.toLowerCase().includes(search)));
  $("resultCount").textContent="Показано "+matches.length+" из "+db.records.length+" записей. Важна сверка с действующей редакцией.";
  const list=$("goals");list.replaceChildren();
  if(!matches.length){
@@ -37,7 +38,7 @@ function render(){
   const meta=document.createElement("small");meta.textContent=item.grade+" класс · "+subjectLabel[item.subject]+(item.profile==="emn"?" · ЕМН":item.profile==="ogn"?" · ОГН":"");
   const foot=document.createElement("footer");
   const status=document.createElement("span");status.className="flag"+(item.sourceClass==="official"?" official":"");
-  status.textContent=item.sourceClass==="official"?"Опубликовано на gov.kz":"Дополнительный предметный источник";
+  status.textContent=item.sourceClass==="official"?"Поправки к №399 · gov.kz":item.sourceClass==="academy_historical"?"Академия Алтынсарина · материалы 2020 г.":"Вторичный предметный источник";
   const link=document.createElement("a");link.href=item.sourceUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Первоисточник / страница сверки";
   const button=document.createElement("button");button.type="button";button.className="button secondary";button.textContent="Копировать код";
   button.addEventListener("click",async()=>{
