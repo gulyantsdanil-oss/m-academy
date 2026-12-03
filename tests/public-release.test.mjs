@@ -57,7 +57,7 @@ test('Interactive graph responds to parameters and handles the degenerate a=0 ca
  assert.ok(positive&&positive.includes('M'));
  assert.match(nodes.get('demoSummary').textContent,/Вершина/);
  nodes.get('demoB').value='2';nodes.get('demoB').listeners.input();
- assert.match(nodes.get('demoFormula').textContent,/\\+ 2/);
+ assert.ok(nodes.get('demoFormula').textContent.includes('+ 2'));
  assert.notEqual(nodes.get('demoCurve').d,positive);
  nodes.get('demoA').value='0';nodes.get('demoA').listeners.input();
  assert.match(nodes.get('demoSummary').textContent,/Постоянная функция/);
