@@ -1,0 +1,75 @@
+import test,{before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const base='http://127.0.0.1:8765';
+let server,browser;
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+before(async()=>{
+ server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{cwd:root,stdio:'ignore'});
+ let ready=false;
+ for(let n=0;n<60;n++){
+  try{const r=await fetch(base+'/index.html');if(r.ok){ready=true;break}}catch{}
+  await sleep(150);
+ }
+ assert.ok(ready,'Static test server did not start');
+ browser=await chromium.launch({headless:true});
+});
+after(async()=>{await browser?.close();server?.kill('SIGTERM')});
+const visit=async(path,viewport={width:1440,height:900})=>{
+ const page=await browser.newPage({viewport});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const response=await page.goto(base+path,{waitUntil:'networkidle'});
+ assert.equal(response?.status(),200,path+' not served');
+ return{page,errors};
+};
+test('Landing page is functional and keyboard-accessible on desktop',async()=>{
+ const {page,errors}=await visit('/index.html');
+ assert.equal(await page.locator('h1').count(),1);
+ assert.ok((await page.locator('h1').innerText()).includes('математику'));
+ await page.keyboard.press('Tab');
+ assert.ok((await page.locator('.home-skip').evaluate(el=>el===document.activeElement)),'Skip link should get keyboard focus first');
+ await page.locator('#demoA').evaluate(el=>{el.value='-1';el.dispatchEvent(new Event('input',{bubbles:true}))});
+ await page.locator('#demoB').evaluate(el=>{el.value='2';el.dispatchEvent(new Event('input',{bubbles:true}))});
+ assert.match(await page.locator('#demoFormula').innerText(),/−x² \+ 2/);
+ assert.match(await page.locator('#demoSummary').innerText(),/вниз/);
+ await page.locator('#language').click();
+ assert.equal(await page.locator('html').getAttribute('lang'),'kk');
+ assert.match(await page.locator('#demoSummary').innerText(),/төмен/);
+ await page.locator('#demoReset').click();
+ assert.match(await page.locator('#demoFormula').innerText(),/x²/);
+ assert.deepEqual(errors,[],'Uncaught JS exceptions on landing page');
+ await page.close();
+});
+test('Mobile navigation and graph fit within viewport without accidental overflow',async()=>{
+ const {page,errors}=await visit('/index.html',{width:390,height:844});
+ assert.ok(await page.locator('#menuToggle').isVisible());
+ await page.locator('#menuToggle').click();
+ assert.ok(await page.locator('#mainnav').evaluate(el=>el.classList.contains('open')));
+ const widths=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+ assert.ok(widths.scroll<=widths.client+2,'Mobile horizontal overflow: '+JSON.stringify(widths));
+ await page.locator('#menuToggle').click();
+ assert.ok(await page.locator('#homeLabDemo').isVisible());
+ assert.deepEqual(errors,[],'Uncaught JS exceptions on mobile');
+ await page.close();
+});
+test('Core public modules render on 390px screen without global horizontal overflow',async()=>{
+ for(const name of ['catalog.html','lesson.html?course=0&topic=0','math-lab.html','student-dashboard.html','teacher-hub.html','final.html','privacy.html']){
+  const {page,errors}=await visit('/'+name,{width:390,height:844});
+  const dimensions=await page.evaluate(()=>({body:document.body.scrollWidth,document:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
+  assert.ok(dimensions.document<=dimensions.viewport+4,'Overflow in '+name+': '+JSON.stringify(dimensions));
+  assert.deepEqual(errors,[],'Uncaught JS errors in '+name);
+  await page.close();
+ }
+});
+test('Local data transparency and lab report preview link are discoverable',async()=>{
+ const {page}=await visit('/index.html');
+ await page.locator('a[href="./privacy.html"]').click();
+ assert.match(await page.locator('h1').innerText(),/Данные и безопасность/);
+ await page.goto(base+'/final.html');
+ assert.ok(await page.locator('a[href*="vercel.app/lab-reports"]').count());
+ await page.close();
+});
