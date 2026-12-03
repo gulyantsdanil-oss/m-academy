@@ -18,6 +18,7 @@ const workspace=[
  {href:'/admin/roster',label:'Участники',icon:'♙',roles:['admin']},
  {href:'/assignments',label:'Задания',icon:'☑',roles:['admin','teacher','student']},
  {href:'/results',label:'Результаты',icon:'▥',roles:['teacher','student']},
+ {href:'/lab-reports',label:'Исследования',icon:'◉',roles:['teacher','student']},
  {href:'/auth-check',label:'Проверка доступа',icon:'◇',roles:['admin','teacher','student']}
 ];
 export function SiteHeader(){
