@@ -99,6 +99,7 @@ function renderInquiry(){
  $("inquiryC").textContent=activity.stageC;
  $("inquiryNote").textContent=activity.note;
  $("inquiryAnswerRow").hidden=!activity.auto;
+ $("inquiryMarkCWritten").hidden=activity.auto;
  $("inquiryAnswer").value="";
  $("inquiryFeedback").textContent=activity.auto?"Ответ вычисляется для нового набора параметров, не показанного на графике.":"Запишите прогноз и обоснование в поле «Вывод».";
  const p=records[key()]?.inquiryProgress||{};
@@ -153,15 +154,28 @@ for(const mode of [...new Set(all.map(t=>t.mode))].sort()){const sample=all.find
 $("statTopics").textContent=all.length+" тем каталога";
  $("modelTypes").textContent=new Set(all.map(t=>t.mode)).size+" типов экспериментов";
 for(const id of ["search","subject","family"])$(id).addEventListener("input",renderCatalog);
-for(const id of ["hypothesis","conclusion","learningObjective"])$(id).addEventListener("input",save);
+for(const id of ["hypothesis","conclusion","learningObjective"])$(id).addEventListener("input",()=>{
+ if(id==="hypothesis"&&!$("hypothesis").value.trim()&&records[key()]?.inquiryProgress){records[key()].inquiryProgress={a:false,b:false,c:false}}
+ if(id==="conclusion"&&records[key()]?.inquiryProgress){records[key()].inquiryProgress.c=false}
+ save();renderInquiry();
+});
 for(const [id,k] of [["inquiryMarkA","a"],["inquiryMarkB","b"]])$(id).addEventListener("click",()=>{
  const state=records[key()]?.inquiryProgress||{a:false,b:false,c:false};
- if(k==="b"&&(records[key()]?.observations||[]).length<2){status("Для этапа B добавьте минимум два наблюдения.");return}
+ if(k==="a"&&!$("hypothesis").value.trim()){status("Для этапа A сначала сформулируйте гипотезу.");return}
+ if(k==="b"){
+  if(!state.a){status("Сначала завершите этап A.");return}
+  const sample=records[key()]?.observations||[];
+  const unique=new Set(sample.map(x=>String(x).split(";").slice(0,2).join(";")));
+  if(unique.size<2){status("Для этапа B сохраните минимум два опыта с разными параметрами.");return}
+ }
  state[k]=!state[k];
+ if(!state[k]){state.b=false;state.c=false}
  records[key()]={...(records[key()]||{}),inquiryProgress:state};
  save();renderInquiry();
 });
 $("inquiryCheck").addEventListener("click",()=>{
+ const prior=records[key()]?.inquiryProgress||{};
+ if(!prior.a||!prior.b){$("inquiryFeedback").textContent="Завершите этапы A и B перед проверкой C.";return}
  const result=inquiry.check(activity,$("inquiryAnswer").value);
  $("inquiryFeedback").textContent=result.message;
  if(result.ok){
@@ -169,6 +183,14 @@ $("inquiryCheck").addEventListener("click",()=>{
   state.c=true;records[key()]={...(records[key()]||{}),inquiryProgress:state};save();
   $("inquiryProgress").textContent=["a","b","c"].filter(k=>state[k]).length+" из 3 этапов отмечено. Оценивание не является школьной отметкой.";
  }
+});
+$("inquiryMarkCWritten").addEventListener("click",()=>{
+ if(activity?.auto)return;
+ const p=records[key()]?.inquiryProgress||{};
+ if(!p.a||!p.b){status("Сначала завершите этапы A и B.");return}
+ if($("conclusion").value.trim().length<30){status("Для этапа C запишите обоснованный вывод не короче 30 символов.");return}
+ const state={...p,c:true};records[key()]={...(records[key()]||{}),inquiryProgress:state};
+ save();renderInquiry();status("Письменный вывод сохранён. Учитель проверяет математическое обоснование отдельно.");
 });
 function clearPendingUrl(){
  const params=new URLSearchParams(location.search);params.delete("objective");
@@ -195,8 +217,8 @@ $("capture").addEventListener("click",()=>{
  const model=advanced.render(selected,values),item="a="+format(values.a)+"; b="+format(values.b)+"; "+model.formula+"; "+model.metrics.map(x=>x.join(": ")).join("; ");
  const entry=records[key()]||{};entry.observations=[...(entry.observations||[]),item].slice(-25);records[key()]=entry;save();renderObservations();status("Наблюдение добавлено.")
 });
-$("clear").addEventListener("click",()=>{if(!confirm("Очистить наблюдения этой темы?"))return;const entry=records[key()]||{};entry.observations=[];records[key()]=entry;save();renderObservations()});
-$("reset").addEventListener("click",()=>{const d=advanced.parameters(selected);values={a:d[3],b:d[8]};save();load()});
+$("clear").addEventListener("click",()=>{if(!confirm("Очистить наблюдения этой темы?"))return;const entry=records[key()]||{};entry.observations=[];if(entry.inquiryProgress){entry.inquiryProgress.b=false;entry.inquiryProgress.c=false}records[key()]=entry;save();renderObservations();renderInquiry()});
+$("reset").addEventListener("click",()=>{const d=advanced.parameters(selected);values={a:d[3],b:d[8]};if(records[key()]?.inquiryProgress)records[key()].inquiryProgress.c=false;save();load()});
 $("download").addEventListener("click",()=>{
  const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Тематическая модель: "+selected.focus,"Статус: "+selected.kind,"Цель обучения из КТП: "+(data.learningObjective||"Не указана учителем"),"Источник выбранной цели: "+(data.objectiveMeta?.sourceUrl||"Не зафиксирован"),"Статус проверки: "+(data.objectiveMeta?.status||"Учитель вводил цель вручную / не указана"),"Формулировка из справочника: "+(data.objectiveMeta?.summary||"Не указана"),"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","Этапы A/B/C: "+JSON.stringify(data.inquiryProgress||{}),"Тип проверки C: "+(activity?.auto?"Числовая модель":"Письменное обоснование"),"","Исследовательский вопрос: "+selected.question,"Методическое ограничение: "+(selected.reviewNote||"Модель иллюстрирует свойства, но не заменяет доказательство."),"Эксперимент: "+selected.challenge,"","Математическая иллюстрация не заменяет строгое доказательство."].join("\r\n");
  const blob=new Blob(["\uFEFF"+report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="M-academy-Math-Lab-"+selected.grade+".txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
