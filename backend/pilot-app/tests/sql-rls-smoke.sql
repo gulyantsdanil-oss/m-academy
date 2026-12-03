@@ -259,6 +259,19 @@ begin
  if not v_denied then raise exception 'Client inserted Math Lab report directly'; end if;
 end
 $lab_student$;
+-- Student must not be allowed to mark their own report as teacher-graded.
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $lab_student_no_grading$
+declare v_id uuid; v_denied boolean:=false;
+begin
+ select id into v_id from public.math_lab_reports limit 1;
+ begin
+  perform public.review_math_lab_report(v_id,10,'Самостоятельно выставленная оценка');
+ exception when others then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Student graded their own report'; end if;
+end
+$lab_student_no_grading$;
 set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
 do $lab_teacher$
 declare v_count integer; v_denied boolean:=false;
@@ -270,14 +283,31 @@ begin
  exception when insufficient_privilege then v_denied:=true;
  end;
  if not v_denied then raise exception 'Teacher can alter submitted student report'; end if;
+ -- Exactly one review, teacher can read it but cannot directly edit the score.
+ perform public.review_math_lab_report((select id from public.math_lab_reports limit 1),8,'Хорошее сравнение двух опытов.');
+ if (select count(*) from public.math_lab_reviews)<>1 then raise exception 'Teacher cannot read own review';end if;
+ v_denied:=false;
+ begin
+  perform public.review_math_lab_report((select id from public.math_lab_reports limit 1),9,'Повторная оценка запрещена.');
+ exception when unique_violation then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Second review silently overwrote the first';end if;
 end
 $lab_teacher$;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $lab_student_reads_review$
+begin
+ if (select count(*) from public.math_lab_reviews where score=8)<>1 then raise exception 'Student cannot see teacher score';end if;
+end
+$lab_student_reads_review$;
 set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
 do $lab_unassigned$
 declare v_denied boolean:=false; v_topic record;
 begin
  if (select count(*) from public.math_lab_reports)<>0 then
   raise exception 'Unassigned account can read Math Lab reports'; end if;
+ if (select count(*) from public.math_lab_reviews)<>0 then
+  raise exception 'Unassigned account can read Math Lab reviews'; end if;
  select topic_key,topic_title into v_topic from public.math_lab_topics limit 1;
  begin
   perform public.submit_math_lab_report(
