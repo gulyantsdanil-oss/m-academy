@@ -38,7 +38,7 @@ test('Landing page contains an accessible bilingual interactive mathematics prev
  assert.match(html,/id="demoCurve"/);
  assert.match(html,/id="demoA"/);
  assert.match(html,/id="demoB"/);
- assert.match(html,/home-lab-demo\\.js/);
+ assert.ok(html.includes('home-lab-demo.js'));
  assert.match(html,/href="#home-content"/);
  assert.match(html,/Инструменты учителю/);
  assert.match(html,/data-kk="Мұғалім құралдары"/);
@@ -72,7 +72,7 @@ test('Interactive graph responds to parameters and handles the degenerate a=0 ca
 test('The seven central pages share visual tokens and keyboard navigation',()=>{
  for(const p of ['catalog.html','lesson.html','teacher-hub.html','student-dashboard.html','math-lab.html','math-lab-journal.html','final.html']){
   const contents=readFileSync(path.join(root,p),'utf8');
-  assert.match(contents,/academy-release\\.css/,p);
+  assert.ok(contents.includes('academy-release.css'),p);
   assert.match(contents,/class="ma-skip"/,p);
   assert.match(contents,/id="main-content"/,p);
  }
