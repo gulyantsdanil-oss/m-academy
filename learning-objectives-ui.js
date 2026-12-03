@@ -8,6 +8,7 @@ for(let n=5;n<=11;n++){const o=document.createElement("option");o.value=String(n
 if(initialGrade&&/^(5|6|7|8|9|10|11)$/.test(initialGrade))$("grade").value=initialGrade;
 if(subjectLabel[initialSubject])$("subject").value=initialSubject;
 if(initialTopic)$("search").value=initialTopic;
+const initialProfile=qs.get("profile");if(initialProfile==="emn"||initialProfile==="ogn")$("profile").value=initialProfile;
 $("statCount").textContent=db.records.length+" найденных целей";
 $("statSources").textContent=db.sourceIndex.length+" программных источников";
 const sources=$("sources");
@@ -21,7 +22,7 @@ for(const source of db.sourceIndex){
 }
 function render(){
  const search=$("search").value.trim().toLowerCase(),grade=$("grade").value,subject=$("subject").value;
- const profile=new URLSearchParams(location.search).get("profile");
+ const profile=$("profile").value;
  const matches=db.records.filter(row=>(!grade||String(row.grade)===grade)&&(!subject||row.subject===subject)&&(!profile||row.profile===profile||row.grade<10)&&(!search||row.code.toLowerCase().includes(search)||row.summary.toLowerCase().includes(search)));
  $("resultCount").textContent="Показано "+matches.length+" из "+db.records.length+" записей. Важна сверка с действующей редакцией.";
  const list=$("goals");list.replaceChildren();
@@ -39,7 +40,7 @@ function render(){
   const foot=document.createElement("footer");
   const status=document.createElement("span");status.className="flag"+(item.sourceClass==="official"?" official":"");
   status.textContent=item.sourceClass==="official"?"Поправки к №399 · gov.kz":item.sourceClass==="academy_historical"?"Академия Алтынсарина · материалы 2020 г.":"Вторичный предметный источник";
-  const link=document.createElement("a");link.href=item.sourceUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Первоисточник / страница сверки";
+  const link=document.createElement("a");link.href=item.sourceUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.sourceClass==="official"?"Открыть документ gov.kz":item.sourceClass==="academy_historical"?"Открыть архивный методический материал":"Открыть вторичный каталог";
   const button=document.createElement("button");button.type="button";button.className="button secondary";button.textContent="Копировать код";
   button.addEventListener("click",async()=>{
    try{await navigator.clipboard.writeText(item.code);button.textContent="Скопировано"}catch{button.textContent="Выделите код для копирования"}
@@ -47,6 +48,6 @@ function render(){
   h.append(code);foot.append(status,link,button);card.append(h,descr,meta,foot);list.append(card);
  }
 }
-for(const id of ["search","grade","subject"])$(id).addEventListener("input",render);
+for(const id of ["search","grade","subject","profile"])$(id).addEventListener("input",render);
 render();
 })();
