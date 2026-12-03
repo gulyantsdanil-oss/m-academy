@@ -71,11 +71,32 @@ function questionFor(t){
  if(/геометр|угл|треугольн|фигур|окружност/.test(n))return "Какие свойства фигуры сохраняются при изменении угла и масштаба?";
  return "Измените оба параметра. Какие закономерности вы наблюдаете? Сформулируйте гипотезу и проверьте её на трёх наборах.";
 }
+function sequenceExperiment(){
+ const panel=$("sequenceStudy"),kind=selected.mode;
+ const active=kind==="arithSeq"||kind==="geomSeq";
+ panel.hidden=!active;
+ if(!active)return null;
+ const a=values.a,b=values.b,geometric=kind==="geomSeq",rows=$("sequenceRows");
+ rows.replaceChildren();
+ let sum=0;
+ for(let n=1;n<=8;n++){
+  const term=geometric?a*b**(n-1):a+(n-1)*b;sum+=term;
+  const tr=document.createElement("tr");
+  for(const value of [String(n),format(term),format(sum)]){const td=document.createElement("td");td.textContent=value;tr.append(td)}
+  rows.append(tr);
+ }
+ $("sequenceStudyHint").textContent=geometric?
+  "Геометрическая прогрессия: bₙ=b₁·qⁿ⁻¹. Если q=1, то Sₙ=n·b₁; в остальных случаях Sₙ=b₁(1−qⁿ)/(1−q).":
+  "Арифметическая прогрессия: aₙ=a₁+(n−1)d; Sₙ=n(2a₁+(n−1)d)/2.";
+ const n=9; // test a term not displayed in the 1–8 table
+ return {n,answer:geometric?a*b**(n-1):a+(n-1)*b,kind};
+}
 function draw(){
  const result=advanced.render(selected,values);
- const numeric=result.metrics.find(([name,value])=>Number.isFinite(Number(String(value).replace(",", "."))));
- window.__mathLabQuickAnswer=numeric?Number(String(numeric[1]).replace(",", ".")):null;
- $("quickQuestion").textContent=numeric?"По теме «"+selected.topic+"» вычислите показатель «"+numeric[0]+"» при текущих параметрах. Ответ можно округлить до тысячных.": "По теме «"+selected.topic+"» объясните полученный результат через гипотезу и наблюдения.";
+ const sequence=sequenceExperiment();
+ const numeric=sequence?null:result.metrics.find(([name,value])=>Number.isFinite(Number(String(value).replace(",", "."))));
+ window.__mathLabQuickAnswer=sequence?sequence.answer:numeric?Number(String(numeric[1]).replace(",", ".")):null;
+ $("quickQuestion").textContent=sequence?"Вычислите "+(sequence.kind==="geomSeq"?"b":"a")+"₉ по общей формуле, используя текущие параметры. В таблице показаны только первые восемь членов.":numeric?"По теме «"+selected.topic+"» вычислите показатель «"+numeric[0]+"» при текущих параметрах. Ответ можно округлить до тысячных.": "По теме «"+selected.topic+"» объясните полученный результат через гипотезу и наблюдения.";
  $("quickAnswer").value="";$("quickFeedback").textContent=numeric?"Введите число и проверьте себя."+(selected.limited?" Это проверка частного примера, а не всей темы.":""):"Для этого вопроса требуется письменное объяснение.";
  $("model").innerHTML=result.svg;
  $("formula").textContent=result.formula;
