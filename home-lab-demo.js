@@ -18,11 +18,12 @@ function render(){
  if(current.length)segments.push(current.join(' '));
  path.setAttribute('d',segments.join(' '));
  vertex.setAttribute('cx','300');vertex.setAttribute('cy',String(yCoord(b)));
- vertex.setAttribute('visibility',b>=-10&&b<=10?'visible':'hidden');
+ vertex.setAttribute('visibility',a!==0&&b>=-10&&b<=10?'visible':'hidden');
  const sign=b<0?' − ':' + ';
  equation.textContent='y = '+fmt(a)+'x²'+(b===0?'':sign+fmt(Math.abs(b)));
  const roots=a===0?(b===0?(kk?'шексіз көп':'бесконечно много'):(kk?'жоқ':'нет')):(-b/a>=0?(Math.abs(-b/a)<1e-8?'x = 0':'x = ±'+fmt(Math.sqrt(-b/a))):(kk?'жоқ':'нет'));
- summary.textContent=kk?'Төбесі (0; '+fmt(b)+'), тармақтары '+(a>0?'жоғары':'төмен')+'. Түбірлері: '+roots+'.':'Вершина (0; '+fmt(b)+'), ветви направлены '+(a>0?'вверх':'вниз')+'. Корни: '+roots+'.';
+ const direction=a===0?(kk?'түзу сызық':'горизонтальная прямая'):(a>0?(kk?'жоғары':'вверх'):(kk?'төмен':'вниз'));
+ summary.textContent=a===0?(kk?'Тұрақты функция: y = '+fmt(b)+'. Түбірлері: '+roots+'.':'Постоянная функция: y = '+fmt(b)+'. Корни: '+roots+'.'):(kk?'Төбесі (0; '+fmt(b)+'), тармақтары '+direction+'. Түбірлері: '+roots+'.':'Вершина (0; '+fmt(b)+'), ветви направлены '+direction+'. Корни: '+roots+'.');
  const rootsValid=a!==0&&-b/a>=0;
  zero.setAttribute('visibility',rootsValid?'visible':'hidden');
  if(rootsValid){const x=Math.sqrt(-b/a);zero.setAttribute('cx',String(xCoord(x)));zero.setAttribute('cy',String(yCoord(0)))}
