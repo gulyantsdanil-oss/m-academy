@@ -8,6 +8,7 @@ type ClassRow={id:string;school_id:string;label:string;academic_year:string};
 type Enrollment={class_id:string;school_id:string};
 type TopicMeta={topic_key:string;topic_title:string;grade:number;subject:string;profile:string};
 type Report={id:string;school_id:string;class_id:string;student_id:string;topic_key:string;topic_title:string;learning_objective:string;hypothesis:string;conclusion:string;observations:string[];stage_a:boolean;stage_b:boolean;stage_c:boolean;submitted_at:string};
+type Review={report_id:string;score:number;feedback:string;reviewed_at:string;graded_by:string};
 type LocalRecord={hypothesis?:string;conclusion?:string;learningObjective?:string;observations?:string[];inquiryProgress?:{a?:boolean;b?:boolean;c?:boolean}};
 type Backup={format:string;version:number;records:Record<string,LocalRecord>};
 const sb=getSupabase();
@@ -30,6 +31,8 @@ export default function MathLabReports(){
  const [classes,setClasses]=useState<ClassRow[]>([]);
  const [enrollments,setEnrollments]=useState<Enrollment[]>([]);
  const [reports,setReports]=useState<Report[]>([]);
+ const [reviews,setReviews]=useState<Review[]>([]);
+ const [reviewDrafts,setReviewDrafts]=useState<Record<string,{score:string;feedback:string}>>({});
  const [activeClass,setActiveClass]=useState('');
  const [fileContent,setFileContent]=useState<Backup|null>(null);
  const [topicKey,setTopicKey]=useState('');
@@ -58,7 +61,7 @@ export default function MathLabReports(){
  const role=memberships.find(m=>m.school_id===selectedSchool)?.role;
  useEffect(()=>{
   if(!sb||!uid||!selectedSchool||!role)return;
-  let live=true;setPending(true);setError('');setReports([]);setClasses([]);
+  let live=true;setPending(true);setError('');setReports([]);setReviews([]);setClasses([]);
   (async()=>{
    const requests=await Promise.all([
     sb.from('classes').select('id,school_id,label,academic_year').eq('school_id',selectedSchool).limit(500),
@@ -67,23 +70,39 @@ export default function MathLabReports(){
     sb.from('math_lab_topics').select('topic_key,topic_title,grade,subject,profile').order('grade').limit(400),
     sb.from('math_lab_reports')
      .select('id,school_id,class_id,student_id,topic_key,topic_title,learning_objective,hypothesis,conclusion,observations,stage_a,stage_b,stage_c,submitted_at')
-     .eq('school_id',selectedSchool).order('submitted_at',{ascending:false}).limit(500)
+     .eq('school_id',selectedSchool).order('submitted_at',{ascending:false}).limit(500),
+    sb.from('math_lab_reviews').select('report_id,score,feedback,reviewed_at,graded_by').eq('school_id',selectedSchool).limit(500)
    ]);
    if(!live)return;
-   const [c,e,t,r]=requests;
-   if(c.error||e.error||t.error||r.error){setError(c.error?.message||e.error?.message||t.error?.message||r.error?.message||'Ошибка чтения');setPending(false);return}
+   const [c,e,t,r,g]=requests;
+   if(c.error||e.error||t.error||r.error||g.error){setError(c.error?.message||e.error?.message||t.error?.message||r.error?.message||g.error?.message||'Ошибка чтения');setPending(false);return}
    const permitted=new Set(((e.data||[]) as Enrollment[]).map(x=>x.class_id));
    setEnrollments((e.data||[]) as Enrollment[]);
    setTopicCatalog((t.data||[]) as TopicMeta[]);
    setClasses(((c.data||[]) as ClassRow[]).filter(x=>permitted.has(x.id)));
-   setReports(((r.data||[]) as Report[]).filter(x=>permitted.has(x.class_id)&&(role==='teacher'||x.student_id===uid)));
+   const allowedReports=((r.data||[]) as Report[]).filter(x=>permitted.has(x.class_id)&&(role==='teacher'||x.student_id===uid));
+   setReports(allowedReports);
+   const visibleIds=new Set(allowedReports.map(x=>x.id));
+   setReviews(((g.data||[]) as Review[]).filter(x=>visibleIds.has(x.report_id)));
    setActiveClass(v=>permitted.has(v)?v:((e.data||[])[0]?.class_id||''));
    setPending(false);
   })();return()=>{live=false};
  },[uid,selectedSchool,role,revision]);
  const selected=useMemo(()=>fileContent&&topicKey?fileContent.records[topicKey]:null,[fileContent,topicKey]);
  const canonicalTopic=topicCatalog.find(t=>t.topic_key===topicKey)||null;
+ const reviewLookup=new Map(reviews.map(x=>[x.report_id,x]));
  const reportCount=reports.length;
+ async function submitReview(reportId:string){
+  if(!sb||role!=='teacher')return;
+  const draft=reviewDrafts[reportId];const score=Number(draft?.score);
+  if(!draft||!Number.isInteger(score)||score<0||score>10||draft.feedback.trim().length<5||draft.feedback.length>1200){setError('Укажите целый балл от 0 до 10 и комментарий от 5 до 1200 символов.');return}
+  if(!window.confirm('Сохранить оценку исследовательской работы? Повторная оценка пока не предусмотрена.'))return;
+  setPending(true);setError('');setMessage('');
+  const result=await sb.rpc('review_math_lab_report',{p_report:reportId,p_score:score,p_feedback:draft.feedback.trim()});
+  setPending(false);
+  if(result.error){setError(result.error.message);return}
+  setMessage('Оценка сохранена в тестовой базе и доступна ученику.');setRevision(x=>x+1);
+ }
  async function loadBackup(file:File){
   setMessage('');setError('');
   try{
@@ -138,9 +157,17 @@ export default function MathLabReports(){
   </section>}
   {!!role&&<section className="card"><h2>{role==='student'?'Мои сданные работы':'Работы назначенных классов'} ({reportCount})</h2>
    <p className="muted">Показаны до 500 последних отчётов, доступных вашему аккаунту. Отправка этапов A/B/C — это самоотчёт ученика, а не выставленная оценка учителя.</p>
-   {!reports.length?<p>Пока нет отчётов.</p>:<div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th>Класс</th><th>Тема</th>{role==='teacher'&&<th>Тестовый ID ученика</th>}<th>Дата</th><th>Исследование</th></tr></thead><tbody>
+   {!reports.length?<p>Пока нет отчётов.</p>:<div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th>Класс</th><th>Тема</th>{role==='teacher'&&<th>Тестовый ID ученика</th>}<th>Дата</th><th>Исследование и проверка</th></tr></thead><tbody>
     {reports.map(report=><tr key={report.id}><td>{classes.find(c=>c.id===report.class_id)?.label||'Класс'}</td><td>{report.topic_title}</td>{role==='teacher'&&<td>{report.student_id.slice(0,8)}…</td>}<td>{new Date(report.submitted_at).toLocaleDateString('ru-RU')}</td>
-     <td><details><summary>Открыть отчёт</summary><p><b>Цель:</b> {report.learning_objective||'Не указана'}</p><p><b>Гипотеза:</b> {report.hypothesis}</p><p><b>Вывод:</b> {report.conclusion}</p><ol>{report.observations.map((s,i)=><li key={i}>{s}</li>)}</ol></details></td></tr>)}
+     <td><details><summary>Открыть отчёт</summary><p><b>Цель:</b> {report.learning_objective||'Не указана'}</p><p><b>Гипотеза:</b> {report.hypothesis}</p><p><b>Вывод:</b> {report.conclusion}</p><ol>{report.observations.map((s,i)=><li key={i}>{s}</li>)}</ol>
+      {reviewLookup.has(report.id)?<div className="card"><strong>Оценка учителя: {reviewLookup.get(report.id)!.score} / 10</strong><p>{reviewLookup.get(report.id)!.feedback}</p></div>
+      :role==='teacher'?<div className="card"><strong>Проверка учителем</strong>
+       <label htmlFor={'score-'+report.id}>Балл (0–10)</label>
+       <input id={'score-'+report.id} type="number" min={0} max={10} step={1} value={reviewDrafts[report.id]?.score||''} onChange={e=>setReviewDrafts(old=>({...old,[report.id]:{score:e.target.value,feedback:old[report.id]?.feedback||''}}))}/>
+       <label htmlFor={'feedback-'+report.id}>Комментарий</label>
+       <textarea id={'feedback-'+report.id} rows={3} maxLength={1200} value={reviewDrafts[report.id]?.feedback||''} onChange={e=>setReviewDrafts(old=>({...old,[report.id]:{score:old[report.id]?.score||'',feedback:e.target.value}}))}/>
+       <button className="btn" type="button" disabled={pending} onClick={()=>void submitReview(report.id)}>Сохранить оценку</button></div>
+       :<p className="muted">Ожидает проверки учителем</p>}</details></td></tr>)}
    </tbody></table></div>}
   </section>}
   <p><Link href="/results">Обычные задания и результаты</Link></p>
