@@ -12,17 +12,24 @@ if(!grade)grade=String(selected.grade);
 const key=()=>selected.course+":"+selected.row;
 const pendingCode=query.get("objective"),pendingCourse=Number(query.get("course")),pendingTopic=Number(query.get("topic"));
 const pendingAllowed=/^(?:[5-9]|10|11)\.\d+\.\d+\.\d+$/.test(pendingCode||"")&&Number.isInteger(pendingCourse)&&Number.isInteger(pendingTopic);
+const sourceRegistry=window.MAcademyObjectives?.records||[];
+function pendingRecord(){
+ if(!pendingAllowed||selected.course!==pendingCourse||selected.row!==pendingTopic)return null;
+ return sourceRegistry.find(r=>r.code===pendingCode&&Number(r.grade)===Number(selected.grade)&&r.subject===selected.subject&&(Number(r.grade)<10||r.profile===selected.profile))||null;
+}
+
 function showPending(){
- const valid=pendingAllowed&&selected.course===pendingCourse&&selected.row===pendingTopic&&Number(pendingCode.split(".")[0])===Number(selected.grade);
+ const item=pendingRecord();
  const proposal=$("objectiveProposal"),actions=$("objectiveActions");
- proposal.hidden=!valid;actions.hidden=!valid;
- if(valid)proposal.textContent="Выбрана запись "+pendingCode+" из справочника. Перед подтверждением проверьте формулировку, направление обучения и редакцию программы в КТП. Код пока не сохранён.";
+ proposal.hidden=!item;actions.hidden=!item;
+ if(item)proposal.textContent="Код "+item.code+" · "+item.summary+". Источник: "+item.sourceUrl+". Статус: "+item.status+". Сверьте действующую редакцию и КТП перед подтверждением; автоматически код не сохраняется.";
+
 }
 
 const format=n=>Number.isFinite(n)?Number(n.toFixed(3)).toLocaleString("ru-RU"):"—";
 function status(t){$("status").textContent=t}
 function save(){
- try{records[key()]={values:{...values},hypothesis:$("hypothesis").value.slice(0,1200),conclusion:$("conclusion").value.slice(0,1800),learningObjective:$("learningObjective").value.slice(0,500),observations:(records[key()]?.observations||[]).slice(-25)};localStorage.setItem(STORE,JSON.stringify(records))}
+ try{records[key()]={values:{...values},hypothesis:$("hypothesis").value.slice(0,1200),conclusion:$("conclusion").value.slice(0,1800),learningObjective:$("learningObjective").value.slice(0,500),objectiveMeta:records[key()]?.objectiveMeta?.code===$("learningObjective").value.trim()?records[key()].objectiveMeta:null,observations:(records[key()]?.observations||[]).slice(-25)};localStorage.setItem(STORE,JSON.stringify(records))}
  catch{status("Не удалось сохранить данные. Экспортируйте отчёт TXT.")}
 }
 function load(){
@@ -51,7 +58,7 @@ function load(){
  $("researchLink").href="./research-builder.html?"+new URLSearchParams({topic:selected.topic,grade:String(selected.grade),subject:selected.subject});
  $("objectiveLookup").href="./learning-objectives.html?"+new URLSearchParams({grade:String(selected.grade),subject:selected.subject,...(selected.profile?{profile:selected.profile}:{}),course:String(selected.course),row:String(selected.row)});
  showPending();
- history.replaceState(null,"","?"+new URLSearchParams({grade:String(selected.grade),course:String(selected.course),topic:String(selected.row),...(pendingAllowed&&selected.course===pendingCourse&&selected.row===pendingTopic?{objective:pendingCode}:{})}));
+ history.replaceState(null,"","?"+new URLSearchParams({grade:String(selected.grade),course:String(selected.course),topic:String(selected.row),...(pendingRecord()?{objective:pendingCode}:{})}));
  renderObservations();draw()
 }
 function questionFor(t){
@@ -116,8 +123,11 @@ function clearPendingUrl(){
  $("objectiveProposal").hidden=true;$("objectiveActions").hidden=true;
 }
 $("acceptObjective").addEventListener("click",()=>{
- if(!pendingAllowed||selected.course!==pendingCourse||selected.row!==pendingTopic||Number(pendingCode.split(".")[0])!==Number(selected.grade))return;
- $("learningObjective").value=pendingCode;save();clearPendingUrl();status("Код перенесён по вашему подтверждению. Проверьте полную формулировку цели по действующему КТП.");
+ const item=pendingRecord();if(!item)return;
+ $("learningObjective").value=item.code;save();
+ records[key()].objectiveMeta={code:item.code,summary:item.summary,sourceUrl:item.sourceUrl,status:item.status,profile:item.profile||""};
+ try{localStorage.setItem(STORE,JSON.stringify(records))}catch{status("Не удалось сохранить источник цели; скачайте отчёт.")}
+ clearPendingUrl();status("Цель выбрана и источник записан. Сверьте код и полную формулировку по действующей учебной программе.");
 });
 $("dismissObjective").addEventListener("click",()=>{clearPendingUrl();status("Выбор цели отменён.")});
 $("quickCheck").addEventListener("click",()=>{
@@ -135,7 +145,7 @@ $("capture").addEventListener("click",()=>{
 $("clear").addEventListener("click",()=>{if(!confirm("Очистить наблюдения этой темы?"))return;const entry=records[key()]||{};entry.observations=[];records[key()]=entry;save();renderObservations()});
 $("reset").addEventListener("click",()=>{const d=advanced.parameters(selected);values={a:d[4],b:d[9]};save();load()});
 $("download").addEventListener("click",()=>{
- const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Тематическая модель: "+selected.focus,"Статус: "+selected.kind,"Цель обучения из КТП: "+(data.learningObjective||"Не указана учителем"),"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","","Исследовательский вопрос: "+selected.question,"Методическое ограничение: "+(selected.reviewNote||"Модель иллюстрирует свойства, но не заменяет доказательство."),"Эксперимент: "+selected.challenge,"","Математическая иллюстрация не заменяет строгое доказательство."].join("\r\n");
+ const data=records[key()]||{},report=["M-ACADEMY · MATHEMATICS LAB",selected.grade+" класс · "+selected.subjectLabel,"Тема: "+selected.topic,"Тематическая модель: "+selected.focus,"Статус: "+selected.kind,"Цель обучения из КТП: "+(data.learningObjective||"Не указана учителем"),"Источник выбранной цели: "+(data.objectiveMeta?.sourceUrl||"Не зафиксирован"),"Статус проверки: "+(data.objectiveMeta?.status||"Учитель вводил цель вручную / не указана"),"Формулировка из справочника: "+(data.objectiveMeta?.summary||"Не указана"),"","Гипотеза:",data.hypothesis||"Не записана","","Наблюдения:",...(data.observations||[]).map((v,i)=>(i+1)+". "+v),"","Вывод:",data.conclusion||"Не записан","","Исследовательский вопрос: "+selected.question,"Методическое ограничение: "+(selected.reviewNote||"Модель иллюстрирует свойства, но не заменяет доказательство."),"Эксперимент: "+selected.challenge,"","Математическая иллюстрация не заменяет строгое доказательство."].join("\r\n");
  const blob=new Blob(["\uFEFF"+report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="M-academy-Math-Lab-"+selected.grade+".txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
 });
 markGrades();load();renderCatalog();
