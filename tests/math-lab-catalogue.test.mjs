@@ -65,3 +65,22 @@ test('Pre-release links and research pages remain available',()=>{
  assert.match(readFileSync(new URL('math-lab.html',root),'utf8'),/pre-final\.html/);
  assert.match(readFileSync(new URL('pre-final.html',root),'utf8'),/pre-final-audit\.js/);
 });
+
+test('Independent numerical identities: arithmetic, geometric, Pythagorean and similarity',()=>{
+ function metricsFor(mode,a,b){
+  const t=all.find(x=>x.mode===mode);
+  assert.ok(t,'Missing mode '+mode);
+  return new Map(active.render(t,{a,b}).metrics.map(([label,value])=>[label,String(value)]));
+ }
+ let m=metricsFor('arithSeq',2,3);
+ assert.equal(Number(m.get('a₆')),17);
+ assert.equal(Number(m.get('S₆')),57);
+ m=metricsFor('geomSeq',2,2);
+ assert.equal(Number(m.get('b₆')),64);
+ assert.equal(Number(m.get('S₆')),126);
+ m=metricsFor('pythagorean',3,4);
+ assert.equal(Number(m.get('c')),5);
+ m=metricsFor('triangleSimilarity',3,2);
+ assert.equal(Number(m.get('Новая сторона')),6);
+ assert.equal(Number(m.get('Площадь ×')),4);
+});
