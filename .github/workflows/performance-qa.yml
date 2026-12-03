@@ -1,0 +1,44 @@
+name: M-academy — Lighthouse public performance QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - 'home-lab-demo.js'
+      - 'academy-release.css'
+      - 'privacy.html'
+      - 'tests/lighthouse-report.mjs'
+      - '.github/workflows/performance-qa.yml'
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test browser and Lighthouse
+        run: npm install --no-save --no-audit --no-fund lighthouse playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Audit local build
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/macademy-http.log 2>&1 &
+          sleep 2
+          export CHROME_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
+          npx lighthouse http://127.0.0.1:8765/index.html --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=./lighthouse-home.json --quiet
+          node tests/lighthouse-report.mjs lighthouse-home.json
+      - name: Save report for independent inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-home
+          path: lighthouse-home.json
+          if-no-files-found: ignore
+          retention-days: 14
