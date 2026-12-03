@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const sql=readFileSync(new URL('../../supabase/migrations/20261203150000_math_lab_reports.sql',import.meta.url),'utf8');
+const page=readFileSync(new URL('../app/lab-reports/page.tsx',import.meta.url),'utf8');
+const header=readFileSync(new URL('../components/SiteHeader.tsx',import.meta.url),'utf8');
+test('Math Lab reports are restricted to active enrolled students or assigned teachers',()=>{
+ assert.match(sql,/enable row level security/i);
+ assert.match(sql,/force row level security/i);
+ assert.match(sql,/for select to authenticated/i);
+ assert.match(sql,/student_id\s*=\s*\(select auth\.uid\(\)\)/i);
+ assert.match(sql,/app_private\.is_teacher_of\(class_id\)/i);
+ assert.match(sql,/app_private\.is_student_of\(class_id\)/i);
+ assert.match(sql,/app_private\.has_role\(school_id,array\['teacher'\]\)/i);
+ assert.match(sql,/app_private\.has_role\(school_id,array\['student'\]\)/i);
+});
+test('Report submission uses authenticated protected RPC and not direct client insert',()=>{
+ assert.match(sql,/create function public\.submit_math_lab_report/i);
+ assert.match(sql,/v_student uuid := \(select auth\.uid\(\)\)/i);
+ assert.match(sql,/Class enrollment required/i);
+ assert.match(sql,/revoke all on public\.math_lab_reports from public,anon,authenticated/i);
+ assert.match(sql,/grant select on public\.math_lab_reports to authenticated/i);
+ assert.match(sql,/revoke all on function public\.submit_math_lab_report/i);
+ assert.match(sql,/grant execute on function public\.submit_math_lab_report/i);
+ assert.match(page,/\.rpc\('submit_math_lab_report'/);
+ assert.doesNotMatch(page,/\.from\('math_lab_reports'\)\.insert\(/);
+});
+test('Input limits and duplicate prevention are enforced at database boundary',()=>{
+ assert.match(sql,/unique\(class_id,student_id,topic_key\)/i);
+ assert.match(sql,/jsonb_array_length\(p_observations\) not between 2 and 25/i);
+ assert.match(sql,/octet_length\(p_observations::text\)>16000/i);
+ assert.match(sql,/length\(pg_catalog\.btrim\(p_hypothesis\)\) not between 10 and 1200/i);
+ assert.match(sql,/p_stage_a is distinct from true/i);
+});
+test('Client requires explicit import and school selection, with no automatic upload',()=>{
+ assert.match(page,/await file\.text\(\)/);
+ assert.match(page,/setFileContent\(parsed\)/);
+ assert.match(page,/onClick=\{\(\)=>void submit\(\)\}/);
+ assert.match(page,/p_class_id:activeClass/);
+ assert.match(header,/href:'\/lab-reports'/);
+});
