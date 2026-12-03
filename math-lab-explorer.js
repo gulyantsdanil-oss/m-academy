@@ -10,6 +10,15 @@ if(Number.isInteger(startCourse)&&Number.isInteger(startTopic)&&all.some(x=>x.co
 else if(grade)selected=all.find(x=>String(x.grade)===grade)||all[0];
 if(!grade)grade=String(selected.grade);
 const key=()=>selected.course+":"+selected.row;
+const pendingCode=query.get("objective"),pendingCourse=Number(query.get("course")),pendingTopic=Number(query.get("topic"));
+const pendingAllowed=/^(?:[5-9]|10|11)\\.\\d+\\.\\d+\\.\\d+$/.test(pendingCode||"")&&Number.isInteger(pendingCourse)&&Number.isInteger(pendingTopic);
+function showPending(){
+ const valid=pendingAllowed&&selected.course===pendingCourse&&selected.row===pendingTopic&&Number(pendingCode.split(".")[0])===Number(selected.grade);
+ const proposal=$("objectiveProposal"),actions=$("objectiveActions");
+ proposal.hidden=!valid;actions.hidden=!valid;
+ if(valid)proposal.textContent="Выбрана запись "+pendingCode+" из справочника. Перед подтверждением проверьте формулировку, направление обучения и редакцию программы в КТП. Код пока не сохранён.";
+}
+
 const format=n=>Number.isFinite(n)?Number(n.toFixed(3)).toLocaleString("ru-RU"):"—";
 function status(t){$("status").textContent=t}
 function save(){
@@ -40,8 +49,9 @@ function load(){
  $("question").textContent=selected.question+" "+selected.challenge;
  $("taskLink").href="./tasks.html?"+new URLSearchParams({topic:selected.topic,grade:String(selected.grade),subject:selected.subject});
  $("researchLink").href="./research-builder.html?"+new URLSearchParams({topic:selected.topic,grade:String(selected.grade),subject:selected.subject});
- $("objectiveLookup").href="./learning-objectives.html?"+new URLSearchParams({grade:String(selected.grade),subject:selected.subject,...(selected.profile?{profile:selected.profile}:{})});
- history.replaceState(null,"","?"+new URLSearchParams({grade:String(selected.grade),course:String(selected.course),topic:String(selected.row)}));
+ $("objectiveLookup").href="./learning-objectives.html?"+new URLSearchParams({grade:String(selected.grade),subject:selected.subject,...(selected.profile?{profile:selected.profile}:{}),course:String(selected.course),row:String(selected.row)});
+ showPending();
+ history.replaceState(null,"","?"+new URLSearchParams({grade:String(selected.grade),course:String(selected.course),topic:String(selected.row),...(pendingAllowed&&selected.course===pendingCourse&&selected.row===pendingTopic?{objective:pendingCode}:{})}));
  renderObservations();draw()
 }
 function questionFor(t){
@@ -100,6 +110,16 @@ $("statTopics").textContent=all.length+" тем каталога";
  $("modelTypes").textContent=new Set(all.map(t=>t.mode)).size+" типов экспериментов";
 for(const id of ["search","subject","family"])$(id).addEventListener("input",renderCatalog);
 for(const id of ["hypothesis","conclusion","learningObjective"])$(id).addEventListener("input",save);
+function clearPendingUrl(){
+ const params=new URLSearchParams(location.search);params.delete("objective");
+ history.replaceState(null,"","?"+params.toString());
+ $("objectiveProposal").hidden=true;$("objectiveActions").hidden=true;
+}
+$("acceptObjective").addEventListener("click",()=>{
+ if(!pendingAllowed||selected.course!==pendingCourse||selected.row!==pendingTopic||Number(pendingCode.split(".")[0])!==Number(selected.grade))return;
+ $("learningObjective").value=pendingCode;save();clearPendingUrl();status("Код перенесён по вашему подтверждению. Проверьте полную формулировку цели по действующему КТП.");
+});
+$("dismissObjective").addEventListener("click",()=>{clearPendingUrl();status("Выбор цели отменён.")});
 $("quickCheck").addEventListener("click",()=>{
  const answer=window.__mathLabQuickAnswer;
  if(answer===null||!Number.isFinite(answer)){ $("quickFeedback").textContent="Сформулируйте математическое объяснение в поле «Вывод».";return }
