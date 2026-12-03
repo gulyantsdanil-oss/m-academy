@@ -88,3 +88,33 @@ test('WCAG accessibility smoke: landing, catalog and Math Lab',async()=>{
  }
  assert.deepEqual(problems,[],'Critical or serious WCAG findings');
 });
+
+test('Student journey: catalog → exact theory → answers → saved practice after reload',async()=>{
+ const {page,errors}=await visit('/catalog.html',{width:1280,height:900});
+ const link=page.locator('a.study[href*="course=3&topic=10"]').first();
+ await link.waitFor();
+ await link.click();
+ await page.waitForURL(/lesson\.html\?course=3&topic=10/);
+ assert.match(await page.locator('#lessonTitle').innerText(),/Равнобедренный треугольник/);
+ assert.match(await page.locator('#quality').innerText(),/специально для этой темы/);
+ assert.match(await page.locator('#definition').innerText(),/основани/);
+ assert.equal(await page.locator('#problems article.problem').count(),3);
+ const first=page.locator('#problems article.problem').first();
+ await first.locator('button').first().click();
+ assert.ok(await first.locator('.answer').isVisible());
+ await first.locator('input[type="checkbox"]').check();
+ assert.equal(await page.locator('#progressBadge').innerText(),'33%');
+ await page.reload({waitUntil:'networkidle'});
+ assert.equal(await page.locator('#progressBadge').innerText(),'33%');
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('m-academy-lesson-progress-v1::3::10')||'null'));
+ assert.equal(saved?.checked?.[0],true);
+ assert.deepEqual(errors,[]);
+ await page.close();
+});
+test('Generic lessons disclose overview scope instead of claiming exact-topic validation',async()=>{
+ const {page,errors}=await visit('/lesson.html?course=7&topic=11');
+ assert.match(await page.locator('#quality').innerText(),/Обзорная теория/);
+ assert.equal(await page.locator('#problems article.problem').count(),3);
+ assert.deepEqual(errors,[]);
+ await page.close();
+});
