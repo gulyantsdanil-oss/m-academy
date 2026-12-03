@@ -11,7 +11,7 @@ else if(grade)selected=all.find(x=>String(x.grade)===grade)||all[0];
 if(!grade)grade=String(selected.grade);
 const key=()=>selected.course+":"+selected.row;
 const pendingCode=query.get("objective"),pendingCourse=Number(query.get("course")),pendingTopic=Number(query.get("topic"));
-const pendingAllowed=/^(?:[5-9]|10|11)\\.\\d+\\.\\d+\\.\\d+$/.test(pendingCode||"")&&Number.isInteger(pendingCourse)&&Number.isInteger(pendingTopic);
+const pendingAllowed=/^(?:[5-9]|10|11)\.\d+\.\d+\.\d+$/.test(pendingCode||"")&&Number.isInteger(pendingCourse)&&Number.isInteger(pendingTopic);
 function showPending(){
  const valid=pendingAllowed&&selected.course===pendingCourse&&selected.row===pendingTopic&&Number(pendingCode.split(".")[0])===Number(selected.grade);
  const proposal=$("objectiveProposal"),actions=$("objectiveActions");
