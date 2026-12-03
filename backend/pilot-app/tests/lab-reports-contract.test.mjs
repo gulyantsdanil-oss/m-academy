@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const sql=readFileSync(new URL('../../supabase/migrations/20261203150000_math_lab_reports.sql',import.meta.url),'utf8');
+const reviews=readFileSync(new URL('../../supabase/migrations/20261203170000_math_lab_reviews.sql',import.meta.url),'utf8');
 const topics=readFileSync(new URL('../../supabase/migrations/20261203160000_canonical_math_lab_topics.sql',import.meta.url),'utf8');
 const page=readFileSync(new URL('../app/lab-reports/page.tsx',import.meta.url),'utf8');
 const header=readFileSync(new URL('../components/SiteHeader.tsx',import.meta.url),'utf8');
@@ -50,4 +51,18 @@ test('Canonical topic catalogue includes every school topic and blocks forged ti
  assert.match(page,/\.from\('math_lab_topics'\)/);
  assert.match(page,/canonicalTopic\.topic_title/);
  assert.doesNotMatch(page,/setTopicTitle/);
+});
+
+test('Teacher reviews are one-time and limited to assigned class, student only reads own',()=>{
+ assert.match(reviews,/create table public\.math_lab_reviews/);
+ assert.match(reviews,/force row level security/i);
+ assert.match(reviews,/app_private\.is_teacher_of\(class_id\)/);
+ assert.match(reviews,/app_private\.is_student_of\(class_id\)/);
+ assert.match(reviews,/r\.student_id=\(select auth\.uid\(\)\)/);
+ assert.match(reviews,/p_score not between 0 and 10/);
+ assert.match(reviews,/Only assigned teacher may review this report/);
+ assert.match(reviews,/revoke all on public\.math_lab_reviews from public,anon,authenticated/);
+ assert.match(reviews,/grant select on public\.math_lab_reviews to authenticated/);
+ assert.match(page,/\.rpc\('review_math_lab_report'/);
+ assert.doesNotMatch(page,/\.from\('math_lab_reviews'\)\.insert\(/);
 });
