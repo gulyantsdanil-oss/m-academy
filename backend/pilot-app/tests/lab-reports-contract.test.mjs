@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const sql=readFileSync(new URL('../../supabase/migrations/20261203150000_math_lab_reports.sql',import.meta.url),'utf8');
+const topics=readFileSync(new URL('../../supabase/migrations/20261203160000_canonical_math_lab_topics.sql',import.meta.url),'utf8');
 const page=readFileSync(new URL('../app/lab-reports/page.tsx',import.meta.url),'utf8');
 const header=readFileSync(new URL('../components/SiteHeader.tsx',import.meta.url),'utf8');
 test('Math Lab reports are restricted to active enrolled students or assigned teachers',()=>{
@@ -41,11 +42,11 @@ test('Client requires explicit import and school selection, with no automatic up
 });
 
 test('Canonical topic catalogue includes every school topic and blocks forged titles',()=>{
- assert.match(sql,/create table public\.math_lab_topics/i);
- assert.match(sql,/force row level security/i);
- assert.match(sql,/grant select on public\.math_lab_topics to authenticated/i);
- assert.match(sql,/Unknown Math Lab topic or mismatched title/i);
- assert.match(sql,/p_topic_title is distinct from v_topic/i);
+ assert.match(topics,/create table public\.math_lab_topics/i);
+ assert.match(topics,/force row level security/i);
+ assert.match(topics,/grant select on public\.math_lab_topics to authenticated/i);
+ assert.match(topics,/Unknown Math Lab topic or mismatched title/i);
+ assert.match(topics,/p_topic_title is distinct from v_topic/i);
  assert.match(page,/\.from\('math_lab_topics'\)/);
  assert.match(page,/canonicalTopic\.topic_title/);
  assert.doesNotMatch(page,/setTopicTitle/);
