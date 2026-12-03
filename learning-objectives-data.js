@@ -114,7 +114,18 @@ const RECS=[
 [10,"analysis","10.2.3.17","Простейшие тригонометрические неравенства","https://telly.kz/uchebnye-programmy/algebra-i-nachala-analiza/10-klass"],
 [10,"analysis","10.2.3.18","Тригонометрические неравенства","https://telly.kz/uchebnye-programmy/algebra-i-nachala-analiza/10-klass"]
 ];
-const records=RECS.map(([grade,subject,code,summary,url])=>({grade,subject,code,summary,sourceUrl:url,sourceClass:url===GOV?"official":"secondary",profile:grade>=10?"emn":"",status:"source_found_needs_2026_2027_confirmation"}));
-const overview={order:"№ 399 от 16.09.2022",normativeUrl:REG,amendmentUrl:GOV,readme:"Список выборочный; текст формулировок сокращён, коды получены из опубликованных источников. НЕ утверждение актуальности каждого кода на 2026–2027. Для 11 классов и геометрии 7–8 установлены источники, но подтверждённые пары код—цель ещё не внесены. Все ссылки на вторичные каталоги требуют сверки с Әділет.",sourceIndex:SOURCES,records};
+/* Historical methodical tables from the National Academy of Education (2020);
+ do not assume they reflect the 2026–2027 edition. Profiles MUST NOT be merged. */
+const ACADEMY="https://uba.edu.kz/storage/app/media/Metod%20usynymdama/2020/po-izucheniyu-uchebnogo-predmeta-algebra-i-nachala-analiza-10-11-klassy.pdf";
+const ADDITIONAL=[
+{grade:11,subject:"analysis",profile:"emn",code:"11.4.1.1",summary:"Первообразная и неопределённый интеграл",sourceUrl:ACADEMY,sourceClass:"academy_historical",status:"historical_2020_needs_current_confirmation"},
+{grade:11,subject:"analysis",profile:"emn",code:"11.4.1.2",summary:"Свойства неопределённого интеграла",sourceUrl:ACADEMY,sourceClass:"academy_historical",status:"historical_2020_needs_current_confirmation"},
+{grade:11,subject:"analysis",profile:"emn",code:"11.4.1.3",summary:"Основные табличные неопределённые интегралы",sourceUrl:ACADEMY,sourceClass:"academy_historical",status:"historical_2020_needs_current_confirmation"},
+{grade:11,subject:"analysis",profile:"ogn",code:"11.3.1.1",summary:"Определение первообразной и неопределённого интеграла",sourceUrl:ACADEMY,sourceClass:"academy_historical",status:"historical_2020_needs_current_confirmation"},
+{grade:11,subject:"analysis",profile:"ogn",code:"11.3.1.2",summary:"Свойства неопределённого интеграла",sourceUrl:ACADEMY,sourceClass:"academy_historical",status:"historical_2020_needs_current_confirmation"},
+{grade:11,subject:"analysis",profile:"ogn",code:"11.3.1.3",summary:"Основные неопределённые интегралы",sourceUrl:ACADEMY,sourceClass:"academy_historical",status:"historical_2020_needs_current_confirmation"}
+];
+const records=RECS.map(([grade,subject,code,summary,url])=>({grade,subject,code,summary,sourceUrl:url,sourceClass:url===GOV?"official":"secondary",profile:grade>=10?"emn":"",status:"source_found_needs_2026_2027_confirmation"})).concat(ADDITIONAL);
+const overview={order:"№ 399 от 16.09.2022",normativeUrl:REG,amendmentUrl:GOV,readme:"Список выборочный; текст формулировок сокращён, коды получены из опубликованных источников. НЕ утверждение актуальности каждого кода на 2026–2027. Для 11 класса внесены только исторические цели первообразной/интеграла отдельно по ЕМН и ОГН. Для геометрии 7–8 подтверждённые пары код—цель не внесены. Все ссылки на вторичные каталоги требуют сверки с Әділет.",sourceIndex:SOURCES,records};
 window.MAcademyObjectives=overview;
 })();
