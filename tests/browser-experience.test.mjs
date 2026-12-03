@@ -82,7 +82,7 @@ test('WCAG accessibility smoke: landing, catalog and Math Lab',async()=>{
   await page.addScriptTag({content:axe.source});
   const audit=await page.evaluate(async()=>await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
   for(const violation of audit.violations.filter(v=>v.impact==='critical'||v.impact==='serious')){
-   problems.push(name+': '+violation.id+' ('+violation.nodes.length+' elements) '+violation.nodes.slice(0,2).map(n=>n.target.join(' ')).join(', '));
+   problems.push(name+': '+violation.id+' ('+violation.nodes.length+' elements) '+violation.nodes.slice(0,24).map(n=>n.target.join(' ')).join(', '));
   }
   await page.close();
  }
