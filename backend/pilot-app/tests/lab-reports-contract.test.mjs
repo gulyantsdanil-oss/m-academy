@@ -39,3 +39,14 @@ test('Client requires explicit import and school selection, with no automatic up
  assert.match(page,/p_class_id:activeClass/);
  assert.match(header,/href:'\/lab-reports'/);
 });
+
+test('Canonical topic catalogue includes every school topic and blocks forged titles',()=>{
+ assert.match(sql,/create table public\.math_lab_topics/i);
+ assert.match(sql,/force row level security/i);
+ assert.match(sql,/grant select on public\.math_lab_topics to authenticated/i);
+ assert.match(sql,/Unknown Math Lab topic or mismatched title/i);
+ assert.match(sql,/p_topic_title is distinct from v_topic/i);
+ assert.match(page,/\.from\('math_lab_topics'\)/);
+ assert.match(page,/canonicalTopic\.topic_title/);
+ assert.doesNotMatch(page,/setTopicTitle/);
+});
