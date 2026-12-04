@@ -20,6 +20,14 @@ test('Every catalog theme resolves, exactly authored packs take precedence',()=>
  assert.match(sample.entry.content.formula,/AB = AC/);
  assert.equal(sample.entry.content.quality,'topic-specific');
 });
+test('No duplicate authored lesson definitions or false full-coverage claims',()=>{
+ const source=readFileSync(new URL('lesson-curated.js',root),'utf8');
+ const names=[...source.matchAll(/add\("([^"]+)"/g)].map(x=>x[1]);
+ assert.equal(names.length,new Set(names).size,'Each authored topic must be defined exactly once');
+ assert.equal(names.length,37);
+ assert.equal(rows.filter(x=>x.entry.content.quality==='topic-specific').length,42);
+ assert.equal(rows.filter(x=>x.entry.content.quality==='overview').length,300);
+});
 test('All 37 authored topics have explicit, non-placeholder worked examples and answer keys',()=>{
  for(const [topic,item] of Object.entries(W.window.MAcademyCuratedLessons)){
   assert.ok(item.definition.length>120,topic);
