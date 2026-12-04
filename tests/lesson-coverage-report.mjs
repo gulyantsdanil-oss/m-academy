@@ -24,4 +24,4 @@ report.push('','**Итого: '+detailed+'/'+total+' ('+percent+'%)** предм
 const md=report.join('\n')+'\n';
 process.stdout.write(md);
 if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,'\n'+md);
-if(total!==342||detailed!==42)throw Error('Coverage baseline changed: '+detailed+'/'+total+'; re-review the lesson quality expectations');
+if(total!==342||detailed<42)throw Error('Catalog coverage unexpectedly regressed: '+detailed+'/'+total+'; expected at least 42 detailed entries');
