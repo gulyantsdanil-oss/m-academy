@@ -12,15 +12,15 @@ const rows=curriculum.flatMap((p,course)=>p.topics.map((title,topic)=>({title,co
 const exact=rows.filter(row=>row.entry.content.quality==='topic-specific'),overview=rows.filter(row=>row.entry.content.quality==='overview');
 test('Every catalog theme resolves, exactly authored packs take precedence',()=>{
  assert.equal(rows.length,342);
- assert.equal(Object.keys(W.window.MAcademyCuratedLessons).length,13);
- assert.equal(exact.length,16,'Three topics appear in both 10th-grade streams');
+ assert.equal(Object.keys(W.window.MAcademyCuratedLessons).length,25);
+ assert.equal(exact.length,28,'25 exact lesson topics cover 28 entries, including repeated curricula');
  assert.equal(exact.length+overview.length,342);
  const sample=rows.find(x=>x.title==='Равнобедренный треугольник');
  assert.match(sample.entry.content.definition,/основани/);
  assert.match(sample.entry.content.formula,/AB = AC/);
  assert.equal(sample.entry.content.quality,'topic-specific');
 });
-test('All 13 authored topics have explicit, non-placeholder worked examples and answer keys',()=>{
+test('All 25 authored topics have explicit, non-placeholder worked examples and answer keys',()=>{
  for(const [topic,item] of Object.entries(W.window.MAcademyCuratedLessons)){
   assert.ok(item.definition.length>120,topic);
   assert.ok(item.formula.length>20,topic);
@@ -50,6 +50,14 @@ test('Independent mathematical answer assertions for curated examples',()=>{
  assert.ok(byTopic('Пропорция и её основное свойство').steps.includes('x = 6'));
  assert.ok(byTopic('Простейшие тригонометрические уравнения').steps.includes('5π/6'));
  assert.ok(byTopic('Равнобедренный треугольник').steps.includes('70°'));
+ 
+ assert.ok(byTopic('Проценты').steps.includes('25%'));
+ assert.ok(byTopic('Теорема Пифагора').steps.includes('10 см'));
+ assert.ok(byTopic('Теорема косинусов').steps.includes('√39'));
+ assert.ok(byTopic('Производная функции').steps.includes('7'));
+ assert.ok(byTopic('Первообразная').steps.includes('3x²−4x+C'));
+ assert.ok(byTopic('Логарифм числа').steps.includes('log₂32=5'));
+ assert.ok(byTopic('Метод математической индукции').steps.includes('(k+1)(k+2)/2'));
 });
 test('Lessons load specific curriculum content before overview knowledge base',()=>{
  const html=readFileSync(new URL('lesson.html',root),'utf8');
