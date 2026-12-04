@@ -12,15 +12,15 @@ const rows=curriculum.flatMap((p,course)=>p.topics.map((title,topic)=>({title,co
 const exact=rows.filter(row=>row.entry.content.quality==='topic-specific'),overview=rows.filter(row=>row.entry.content.quality==='overview');
 test('Every catalog theme resolves, exactly authored packs take precedence',()=>{
  assert.equal(rows.length,342);
- assert.equal(Object.keys(W.window.MAcademyCuratedLessons).length,33);
- assert.equal(exact.length,37,'33 exact lesson topics cover 37 catalog entries');
+ assert.equal(Object.keys(W.window.MAcademyCuratedLessons).length,37);
+ assert.equal(exact.length,42,'37 exact lesson topics cover 42 catalog entries');
  assert.equal(exact.length+overview.length,342);
  const sample=rows.find(x=>x.title==='Равнобедренный треугольник');
  assert.match(sample.entry.content.definition,/основани/);
  assert.match(sample.entry.content.formula,/AB = AC/);
  assert.equal(sample.entry.content.quality,'topic-specific');
 });
-test('All 33 authored topics have explicit, non-placeholder worked examples and answer keys',()=>{
+test('All 37 authored topics have explicit, non-placeholder worked examples and answer keys',()=>{
  for(const [topic,item] of Object.entries(W.window.MAcademyCuratedLessons)){
   assert.ok(item.definition.length>120,topic);
   assert.ok(item.formula.length>20,topic);
@@ -66,6 +66,11 @@ test('Independent mathematical answer assertions for curated examples',()=>{
  assert.ok(byTopic('Бесконечно убывающая геометрическая прогрессия').steps.includes('24'));
  assert.ok(byTopic('Уравнение касательной').steps.includes('4x−4'));
  assert.ok(byTopic('Определённый интеграл').steps.includes('9−0=9'));
+ assert.ok(byTopic('Линейные неравенства').steps.includes('x≥−3'));
+ assert.ok(byTopic('Системы линейных неравенств').steps.includes('(−2;4]'));
+ assert.ok(byTopic('Площадь треугольника').steps.includes('42 см²'));
+ assert.ok(byTopic('Объёмы многогранников').steps.includes('60 см³'));
+
 });
 test('Lessons load specific curriculum content before overview knowledge base',()=>{
  const html=readFileSync(new URL('lesson.html',root),'utf8');
