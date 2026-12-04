@@ -91,7 +91,9 @@ test('WCAG accessibility smoke: landing, catalog and Math Lab',async()=>{
 
 test('Student journey: catalog → exact theory → answers → saved practice after reload',async()=>{
  const {page,errors}=await visit('/catalog.html',{width:1280,height:900});
- const link=page.locator('a.study[href*="course=3&topic=10"]').first();
+ assert.ok(await page.locator('.lesson-ready').count()>=1,'Catalog should identify detailed lessons');
+ assert.ok(await page.locator('.lesson-overview').count()>=1,'Catalog should distinguish overview-only content');
+  const link=page.locator('a.study[href*="course=3&topic=10"]').first();
  await link.waitFor();
  await link.click();
  await page.waitForURL(/lesson\.html\?course=3&topic=10/);
