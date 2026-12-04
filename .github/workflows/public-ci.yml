@@ -7,6 +7,7 @@ on:
       - 'lesson-content.js'
       - 'lesson-curated.js'
       - 'tests/lesson-accuracy.test.mjs'
+      - 'tests/lesson-coverage-report.mjs'
       - 'math-lab-*.js'
       - 'math-lab*.html'
       - 'learning-objectives-data.js'
@@ -74,3 +75,5 @@ jobs:
           node-version: '22'
       - name: Run mathematical catalogue QA
         run: node --test tests/math-lab-catalogue.test.mjs tests/public-release.test.mjs tests/lesson-accuracy.test.mjs
+      - name: Report exact lesson coverage by class
+        run: node tests/lesson-coverage-report.mjs
