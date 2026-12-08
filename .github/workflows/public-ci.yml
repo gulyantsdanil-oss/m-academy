@@ -16,6 +16,7 @@ on:
       - '404.html'
       - 'teacher-hub.html'
       - 'tests/public-release.test.mjs'
+      - 'competition.html'
       - 'home-lab-demo.js'
       - 'academy-release.css'
       - 'privacy.html'
