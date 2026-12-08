@@ -125,3 +125,22 @@ test('Competition demonstration has safe reproducible slides and live learning r
  assert.match(h,/Никаких вымышленных/);
  assert.match(readFileSync(path.join(root,'final.html'),'utf8'),/href="\.\/competition\.html"/);
 });
+
+test('Competition portfolio has scripts and private-by-default evidence collection',()=>{
+ for(const name of ['competition.html','competition-evidence.html','competition-lesson-15min.md','competition-video-5min.md'])assert.ok(existsSync(path.join(root,name)),name);
+ const page=readFileSync(path.join(root,'competition.html'),'utf8');
+ const evidence=readFileSync(path.join(root,'competition-evidence.html'),'utf8');
+ assert.ok(page.includes('href="./competition-evidence.html"'));
+ assert.ok(page.includes('href="./competition-lesson-15min.md"'));
+ assert.ok(page.includes('href="./competition-video-5min.md"'));
+ assert.ok(evidence.includes('Все четыре критерия'));
+ assert.ok(evidence.includes('URL.createObjectURL'));
+ assert.ok(evidence.includes('Нет полных пар'));
+ assert.ok(!evidence.includes('localStorage.setItem'));
+ assert.ok(!evidence.includes('fetch('));
+ assert.ok(!evidence.includes('XMLHttpRequest'));
+ const lesson=readFileSync(path.join(root,'competition-lesson-15min.md'),'utf8');
+ assert.match(lesson,/Класс:\*\* 7/);
+ assert.match(lesson,/0:00–1:00/);
+ assert.match(lesson,/13:30–15:00/);
+});
