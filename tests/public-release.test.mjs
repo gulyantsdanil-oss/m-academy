@@ -114,3 +114,14 @@ test('All literal static page links resolve across the complete public HTML coll
  assert.ok(count>=39,'Expected at least 39 public HTML routes');
  assert.deepEqual(missing,[]);
 });
+
+test('Competition demonstration has safe reproducible slides and live learning route',()=>{
+ const h=readFileSync(path.join(root,'competition.html'),'utf8');
+ assert.match(h,/Конкурсная демонстрация/);
+ assert.equal((h.match(/class="stage"/g)||[]).length,6);
+ assert.match(h,/index\.html#homeLabDemo/);
+ assert.match(h,/aria-hidden="false"/);
+ assert.match(h,/ArrowRight/);
+ assert.match(h,/Никаких вымышленных/);
+ assert.match(readFileSync(path.join(root,'final.html'),'utf8'),/href="\.\/competition\.html"/);
+});
