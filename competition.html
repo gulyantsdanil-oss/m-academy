@@ -58,7 +58,7 @@
 (()=>{'use strict';const pages=[...document.querySelectorAll('.stage')];let i=0;const prev=document.getElementById('previous'),next=document.getElementById('next'),count=document.getElementById('count');
 function show(n){i=Math.max(0,Math.min(pages.length-1,n));pages.forEach((p,j)=>{p.setAttribute('aria-hidden',String(i!==j));p.inert=i!==j});count.textContent=(i+1)+' / '+pages.length;prev.disabled=i===0;next.disabled=i===pages.length-1;next.textContent=i===pages.length-1?'Завершено':'Далее';}
 prev.addEventListener('click',()=>show(i-1));next.addEventListener('click',()=>show(i+1));
-document.addEventListener('keydown',e=>{if(e.target?.matches?.('input,textarea,select,button'))return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
+document.addEventListener('keydown',e=>{if(e.target?.matches?.('input,textarea,select'))return;if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
 const q=new URLSearchParams(location.search).get('slide');if(q&&/^\d+$/.test(q))show(Number(q)-1);else show(0);
 })();
 </script>
