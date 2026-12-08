@@ -125,3 +125,40 @@ test('Generic lessons disclose overview scope instead of claiming exact-topic va
  assert.deepEqual(errors,[]);
  await page.close();
 });
+
+test('Contest presentation has six keyboard-controlled scenes and linked resources',async()=>{
+ const {page,errors}=await visit('/competition.html',{width:1280,height:800});
+ assert.equal(await page.locator('section.stage').count(),6);
+ assert.equal(await page.locator('section.stage[aria-hidden="false"]').count(),1);
+ await page.locator('#next').click();
+ assert.equal(await page.locator('#count').innerText(),'2 / 6');
+ await page.keyboard.press('ArrowRight');
+ assert.equal(await page.locator('#count').innerText(),'3 / 6');
+ await page.locator('#previous').click();
+ assert.equal(await page.locator('#count').innerText(),'2 / 6');
+ assert.ok(await page.locator('a[href="./competition-evidence.html"]').count());
+ assert.deepEqual(errors,[]);
+ await page.close();
+});
+test('Anonymous contest rubric calculates only complete real-data pairs',async()=>{
+ const {page,errors}=await visit('/competition-evidence.html',{width:390,height:844});
+ assert.equal(await page.locator('#count').innerText(),'0');
+ const first=page.locator('#rows tr').first();
+ await first.locator('input.code').fill('A01');
+ const nums=first.locator('input[type="number"]');
+ for(let i=0;i<8;i++)await nums.nth(i).fill(String([1,2,2,1,2,3,3,2][i]));
+ assert.equal(await first.locator('.before-total').innerText(),'6');
+ assert.equal(await first.locator('.after-total').innerText(),'10');
+ assert.equal(await first.locator('.delta').innerText(),'4');
+ assert.equal(await page.locator('#count').innerText(),'1');
+ assert.equal(await page.locator('#before').innerText(),'6,00');
+ assert.equal(await page.locator('#after').innerText(),'10,00');
+ assert.equal(await page.locator('#difference').innerText(),'4,00');
+ const second=page.locator('#rows tr').nth(1);
+ await second.locator('input.code').fill('A01');
+ assert.match(await page.locator('#status').innerText(),/повторяющиеся коды/);
+ assert.equal(await page.locator('#count').innerText(),'1');
+ assert.equal(await page.evaluate(()=>Object.keys(localStorage).length),0,'No local storage of contest pupils');
+ assert.deepEqual(errors,[]);
+ await page.close();
+});
